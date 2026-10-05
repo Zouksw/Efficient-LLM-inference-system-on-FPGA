@@ -27,7 +27,15 @@
 1. SD 卡烧写：`build/sdcard/` 下 BOOT.BIN + image.ub 拷入 FAT 分区（≥1GB）
 2. 上板：SW6 拨到 SD 启动模式，串口 115200，默认 root/root
 3. **WP0 基线测量**（`bench/README.md` 四项清单）：llama-cli tok/s、DDR 带宽、功耗 → roofline 校准图
-4. M1：HLS 流式 GEMV 算子（C-sim 可先行，不依赖板卡）
+4. M1 v2：GEMV 宽读优化（v1 已定标 II=8 问题，见 `hls/gemv/RESULTS.md`）
+
+### ✅ M1 进行中（2026-10-05 启动）
+
+- v1 算子（1024×1024 INT8，UNROLL=8）：**C 仿真精确通过，综合完成**
+- 首轮指标：延迟 1.05M cycles @10ns；**II=8（资源受限，展开被吃掉）**；
+  等效带宽 ~0.1GB/s → v2 计划显式 64 位宽读（详见 `hls/gemv/RESULTS.md`）
+- 打通 Vitis HLS 2026.1 命令行全链路（中文 Windows UTF-8 坑、
+  时间戳工作区、`C_SIMULATION` 操作名等，均记录在 run_hls.py 注释）
 
 ## 磁盘空间备忘（2026-10-05 维护记录）
 
