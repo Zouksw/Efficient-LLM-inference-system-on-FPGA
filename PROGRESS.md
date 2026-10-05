@@ -1,9 +1,9 @@
 # 项目进度看板
 
 > 研究主题：**高效大模型推理系统**（ZCU102 平台）· 方案书：[docs/llm-on-zcu102-proposal.md](docs/llm-on-zcu102-proposal.md)
-> 更新：2026-10-05
+> 更新：2026-10-05（下午）
 
-## 总体状态：M0（基线与上板）进行中 ✅~70%
+## 总体状态：M0 环境全部就绪 ✅ 100%（待上板）
 
 ### ✅ 已完成
 
@@ -18,17 +18,24 @@
 | PetaLinux 2026.1 安装（WSL） | `~/petalinux/2026.1`（含 multilib 冲突解法，见 stage0 文档） |
 | BD 平台：PS + hw_health @0xA000_0000，bit+XSA | `build/export/llm_platform.xsa`，脚本 `scripts/create_bd_llm_top.tcl` |
 | PetaLinux 工程 zcu102_llm（XSA 已导入） | WSL `~/plnx/zcu102_llm` |
-
-### ⏳ 进行中
-
-- `petalinux-build`（WSL 后台，2026-10-05 启动，预计 1-3h）→ 产出内核/根文件系统
+| **系统构建成功（6352 任务全过）** | WSL `~/plnx/zcu102_llm/images/linux/` |
+| **BOOT.BIN(28MB) + image.ub(43MB) 打包完成** | **`build/sdcard/`（拷入 SD 卡 FAT 分区即可启动）** |
+| WSL 空间维护（缓存清理 ~10G + sparse 标志） | 详见下方"磁盘空间" |
 
 ### ⬜ 下一步（按序）
 
-1. 构建完成后 `petalinux-package --boot --fpga ... --u-boot` 生成 BOOT.BIN
-2. SD 卡烧写（BOOT.BIN + image.ub，FAT 分区），板上电验证（SW6=SD 启动，串口 115200）
+1. SD 卡烧写：`build/sdcard/` 下 BOOT.BIN + image.ub 拷入 FAT 分区（≥1GB）
+2. 上板：SW6 拨到 SD 启动模式，串口 115200，默认 root/root
 3. **WP0 基线测量**（`bench/README.md` 四项清单）：llama-cli tok/s、DDR 带宽、功耗 → roofline 校准图
 4. M1：HLS 流式 GEMV 算子（C-sim 可先行，不依赖板卡）
+
+## 磁盘空间备忘（2026-10-05 维护记录）
+
+- WSL VHDX 位于 `G:\Ubuntu-22.04\ext4.vhdx`（99G，G 盘剩 39G）
+- 已做：uv/pip/apt 缓存清理（~10G）、fstrim、稀疏标志（`fsutil` 确认已设）
+- **待手动**：双击 `scripts\compact_wsl_vhdx.bat`（一次 UAC）可再回收若干 GB
+- 大头分析：`~/plnx` 构建缓存 ~50G（M0 稳定后可选清理，会拖慢重构建）、
+  用户科研数据 Recommender-System 17G（未动）、PetaLinux 13G（必需）
 
 ## 环境速查
 
@@ -38,4 +45,4 @@
 | PetaLinux | WSL `~/petalinux/2026.1` | `source settings.sh`；注意 source 别放管道里 |
 | 交叉工具链 | WSL apt | 与 gcc-multilib 互斥，勿同时装 |
 | llama.cpp 源码 | WSL `~/llm_build/llama.cpp` | build-arm-static 为静态产物 |
-| 板卡工程 | WSL `~/plnx/zcu102_llm` | XSA 来自 `build/export/llm_platform.xsa` |
+| 板卡工程 | WSL `~/plnx/zcu102_llm` | 启动镜像副本在 `build/sdcard/` |
