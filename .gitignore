@@ -1,0 +1,27 @@
+# Vivado 生成产物
+build/
+*.jou
+*.log
+*.str
+*.bak
+.Xil/
+xsim.dir/
+*.wdb
+*.zip
+
+# Vitis
+.metadata/
+*.xsa.user
+Debug/
+Release/
+
+# ChipDoctor
+chipdoctor/models/*.gguf
+chipdoctor/deploy/out/
+chipdoctor/**/__pycache__/
+*.pyc
+/tmp/
+
+# 系统
+Thumbs.db
+desktop.ini

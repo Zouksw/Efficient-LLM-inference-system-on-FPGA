@@ -1,0 +1,14 @@
+[Unit]
+Description=ChipDoctor on-board hardware doctor (LLM agent)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/chipdoctor
+ExecStartPre=/opt/chipdoctor/bin/llama-server -m /opt/chipdoctor/models/Qwen3-0.6B-Q4_K_M.gguf --host 127.0.0.1 --port 8080 -c 2048 --daemonize
+ExecStart=/usr/bin/python3 /opt/chipdoctor/agent/doctor.py --backend server --server-url http://127.0.0.1:8080 --patrol 30 --auto-confirm
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
