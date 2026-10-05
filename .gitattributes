@@ -1,0 +1,15 @@
+# 换行符策略：WSL/Linux 脚本必须 LF，Windows 脚本保持 CRLF
+* text=auto
+*.sh text eol=lf
+*.bash text eol=lf
+*.py text eol=lf
+*.tcl text eol=lf
+*.v text eol=lf
+*.sv text eol=lf
+*.xdc text eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.md text
+*.gguf binary
+*.bit binary
+*.xsa binary
