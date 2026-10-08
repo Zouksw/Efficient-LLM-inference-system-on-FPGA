@@ -22,6 +22,10 @@ chipdoctor/**/__pycache__/
 *.pyc
 /tmp/
 
+# 课程材料（含成员个人信息，勿推送到公开仓库）
+专业实践文件/
+docs/*.docx
+
 # 系统
 Thumbs.db
 desktop.ini
