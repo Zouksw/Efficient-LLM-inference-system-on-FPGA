@@ -1,7 +1,7 @@
 # 项目进度看板
 
 > 研究主题：**高效大模型推理系统**（ZCU102 平台）· 方案书：[docs/llm-on-zcu102-proposal.md](docs/llm-on-zcu102-proposal.md)
-> 更新：2026-10-05（下午）
+> 更新：2026-10-15
 
 ## 总体状态：M0 环境全部就绪 ✅ 100%（待上板）
 
@@ -11,15 +11,16 @@
 |----|-----------|
 | Vivado 2026.1 + CORE 许可修复（zcu102 板卡可见） | `scripts/vivado_env.bat`，用户级环境变量 |
 | 方案书 v2.0（roofline/里程碑/风险） | `docs/llm-on-zcu102-proposal.md` |
-| 演示层 ChipDoctor（意图路由/工具白名单） | `chipdoctor/`，单测 18/18 通过 |
-| hw_health AXI-Lite IP（仿真 12/12） | `rtl/hw_health.v` + `sim/tb_hw_health.sv` |
+| 控制面/演示层基础框架（regio+意图路由+工具白名单） | `chipdoctor/`，单测 16/16 通过 |
 | 模型 Qwen3-0.6B-Q4_K_M（379MB） | `chipdoctor/models/` |
 | llama.cpp aarch64 静态编译（16MB 单文件×2） | `chipdoctor/deploy/out/aarch64/` |
 | PetaLinux 2026.1 安装（WSL） | `~/petalinux/2026.1`（含 multilib 冲突解法，见 stage0 文档） |
-| BD 平台：PS + hw_health @0xA000_0000，bit+XSA | `build/export/llm_platform.xsa`，脚本 `scripts/create_bd_llm_top.tcl` |
+| BD 平台底座（纯 PS，GP0 控制面/HP 数据面预留），bit+XSA | `build/export/llm_platform.xsa`，脚本 `scripts/create_bd_llm_top.tcl` |
+| **2026-10-15 清理：hw_health 健康监测链已移除**（rtl/sim/ip/doctor） | 本表及 README 已同步；commit 见 git log |
 | PetaLinux 工程 zcu102_llm（XSA 已导入） | WSL `~/plnx/zcu102_llm` |
 | **系统构建成功（6352 任务全过）** | WSL `~/plnx/zcu102_llm/images/linux/` |
 | **BOOT.BIN(28MB) + image.ub(43MB) 打包完成** | **`build/sdcard/`（拷入 SD 卡 FAT 分区即可启动）** |
+| （注：该 BOOT.BIN 含清理前平台比特流，休眠 IP 无害；M1 集成后重出） | |
 | WSL 空间维护（缓存清理 ~10G + sparse 标志） | 详见下方"磁盘空间" |
 
 ### ⬜ 下一步（按序）

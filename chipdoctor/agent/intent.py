@@ -16,7 +16,7 @@ from typing import Dict, Any, List, Optional
 from llm_backend import LLMBackend
 
 SYSTEM_PROMPT = (
-    "你是 FPGA 板载运维助手的意图分类器。根据用户话语从工具白名单中选择一个工具，"
+    "你是 FPGA 加速器控制助手的意图分类器。根据用户话语从工具白名单中选择一个工具，"
     "只输出一个 JSON 对象，不要输出任何其他文字。格式：\n"
     '{"tool": "工具名", "args": {参数字典}, "confidence": 0到1的小数}\n'
     "没有合适工具时输出：\n"
@@ -24,18 +24,15 @@ SYSTEM_PROMPT = (
 )
 
 FEWSHOT = [
-    {"role": "user", "content": "板子现在温度多少？"},
-    {"role": "assistant",
-     "content": '{"tool": "read_sensors", "args": {}, "confidence": 0.95}'},
-    {"role": "user", "content": "FPGA 还活着吗？"},
-    {"role": "assistant",
-     "content": '{"tool": "read_heartbeat", "args": {}, "confidence": 0.95}'},
     {"role": "user", "content": "帮我读一下 0x14 地址的寄存器"},
     {"role": "assistant",
      "content": '{"tool": "reg_read", "args": {"offset": 20}, "confidence": 0.9}'},
-    {"role": "user", "content": "把心跳停掉模拟一次死机"},
+    {"role": "user", "content": "把 0x14 寄存器写成 3"},
     {"role": "assistant",
-     "content": '{"tool": "inject_fault", "args": {"kind": "stall"}, "confidence": 0.9}'},
+     "content": '{"tool": "reg_write", "args": {"offset": 20, "value": 3}, "confidence": 0.9}'},
+    {"role": "user", "content": "加速器现在忙不忙？"},
+    {"role": "assistant",
+     "content": '{"tool": "reg_read", "args": {"offset": 0}, "confidence": 0.8}'},
 ]
 
 CONFIDENCE_THRESHOLD = 0.6
@@ -105,22 +102,31 @@ def route_llm(backend: LLMBackend, utterance: str,
 
 
 # ---------------------------------------------------------------- 规则通道
+_ADDR_RE = re.compile(r"0x([0-9a-fA-F]+)")
+_VAL_RE = re.compile(r"(?:=|写成?|设为?|置为?|value)\s*(\d+)")
+
+
+def _args_offset(m) -> Dict[str, int]:
+    a = _ADDR_RE.search(m.string)
+    return {"offset": int(a.group(1), 16)} if a else {"offset": 0}
+
+
+def _args_offset_value(m) -> Dict[str, int]:
+    a = _ADDR_RE.search(m.string)
+    v = _VAL_RE.search(m.string)
+    return {"offset": int(a.group(1), 16) if a else 0,
+            "value": int(v.group(1)) if v else 0}
+
+
 _RULES: List = [
     # (正则, 工具名, 参数提取函数)
-    (r"(温度|电压|功耗|传感器|temp(erature)?|volt|power|sensor)", "read_sensors",
-     lambda m: {}),
-    (r"(活着|心跳|健康|卡死|挂了|alive|heartbeat|health|hang)", "read_heartbeat",
-     lambda m: {}),
-    (r"(快照|全部状态|整体状态|snapshot|overview)", "hw_snapshot",
-     lambda m: {}),
-    (r"(故障注入|注入故障|模拟.*死机|simulate.*(fault|hang)|inject)", "inject_fault",
-     lambda m: {"kind": "stall"} if re.search(r"死机|hang|stall|停", m.string)
-               else {"kind": "error"}),
-    (r"(恢复|清除错误|清除故障|修复|clear|recover|fix)", "clear_fault",
+    (r"(读|读取|看看|查询).*(寄存器|0x[0-9a-fA-F]+)|read.*(reg|0x)", "reg_read",
+     _args_offset),
+    (r"(?=.*(写|写入|设置|write))(?=.*(寄存器|0x[0-9a-fA-F]+|reg)).*",
+     "reg_write", _args_offset_value),
+    (r"(帮助|怎么用|用法|help|usage)", "help",
      lambda m: {}),
 ]
-
-_ADDR_RE = re.compile(r"0x([0-9a-fA-F]+)")
 
 
 def route_rule(utterance: str, known_tools: List[str]) -> Optional[RouteResult]:

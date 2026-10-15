@@ -9,7 +9,7 @@
 | 1 | llama.cpp CPU 基线 | 板上 `llama-cli -m Qwen3-0.6B-Q4_K_M.gguf -p ... -n 128`，ctx=128/1024/2048 三组 | decode tok/s、prefill tok/s、首 token 延迟表 |
 | 2 | DDR 实测带宽 | 板端 mmap+memcpy 流写测试（`dd`/自写工具），校准 roofline | GB/s 实测值 |
 | 3 | S_AXI_HP 口裸带宽 | DMA 回环 PL 设计（M1 前置） | GB/s 实测值 |
-| 4 | 功耗 | XADC 采样（复用 chipdoctor/tools 传感器代码），空闲 vs 推理满载 | W 与 tok/J |
+| 4 | 功耗 | XADC 采样（板上 sysfs/iio 节点直接读取），空闲 vs 推理满载 | W 与 tok/J |
 
 ## 环境备忘
 

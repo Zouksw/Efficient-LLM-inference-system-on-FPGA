@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# install.sh —— ChipDoctor 板上一键安装（PetaLinux / 任意 aarch64 Linux）
+# install.sh —— 板上一键安装推理环境（PetaLinux / 任意 aarch64 Linux）
+# 内容：llama.cpp 可执行文件 + GGUF 模型（WP0 基线 / M4 演示层共用）
 # 用法：在板上执行 bash install.sh
 set -euo pipefail
 
@@ -10,9 +11,9 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 [ "$ARCH" = "aarch64" ] || { echo "本脚本面向 aarch64 板卡，当前: $ARCH"; exit 1; }
 
 echo "== 创建 $INSTALL_DIR =="
-mkdir -p "$INSTALL_DIR"/{bin,models,agent,tools}
+mkdir -p "$INSTALL_DIR"/{bin,models}
 
-echo "== 1/4 安装 llama.cpp（若 deploy/out/aarch64 随包存在则拷贝） =="
+echo "== 1/3 安装 llama.cpp（若 deploy/out/aarch64 随包存在则拷贝） =="
 if [ -x "$HERE/out/aarch64/llama-server" ]; then
     cp "$HERE/out/aarch64/llama-server" "$INSTALL_DIR/bin/"
     cp "$HERE/out/aarch64/llama-cli"    "$INSTALL_DIR/bin/" 2>/dev/null || true
@@ -26,7 +27,7 @@ else
     cp /tmp/llama.cpp/build/bin/llama-server "$INSTALL_DIR/bin/"
 fi
 
-echo "== 2/4 模型 =="
+echo "== 2/3 模型 =="
 MODEL_SRC="${CHIPDOCTOR_MODEL:-$HERE/../models/Qwen3-0.6B-Q4_K_M.gguf}"
 if [ -f "$MODEL_SRC" ]; then
     cp "$MODEL_SRC" "$INSTALL_DIR/models/"
@@ -34,23 +35,13 @@ else
     echo "未找到模型 $MODEL_SRC（可用环境变量 CHIPDOCTOR_MODEL 指定）"
 fi
 
-echo "== 3/5 agent/tools =="
-cp "$HERE/../agent/"*.py  "$INSTALL_DIR/agent/"
-cp "$HERE/../tools/"*.py  "$INSTALL_DIR/tools/"
-
-echo "== 4/5 systemd 服务（阶段3 巡检） =="
-cp "$HERE/chipdoctor.service" /etc/systemd/system/ 2>/dev/null \
-    && systemctl daemon-reload \
-    && echo "已安装 chipdoctor.service（systemctl start chipdoctor 启动）" \
-    || echo "（跳过 systemd，手动运行即可）"
-
-echo "== 5/5 完成。手动启动示例： =="
+echo "== 3/3 完成。手动启动示例： =="
 cat <<'EOF'
-  # 终端1：起模型服务
+  # 起 llama-server（HTTP 服务，供基线测量与后续演示层对接）
   /opt/chipdoctor/bin/llama-server \
       -m /opt/chipdoctor/models/Qwen3-0.6B-Q4_K_M.gguf \
       --host 0.0.0.0 --port 8080 -c 2048
-  # 终端2：起医生
-  python3 /opt/chipdoctor/agent/doctor.py \
-      --backend server --server-url http://127.0.0.1:8080
+  # 或直接命令行问答（WP0 基线测量用）
+  /opt/chipdoctor/bin/llama-cli \
+      -m /opt/chipdoctor/models/Qwen3-0.6B-Q4_K_M.gguf -p "你好" -n 128
 EOF

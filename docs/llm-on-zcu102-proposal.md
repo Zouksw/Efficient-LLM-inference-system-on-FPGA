@@ -10,11 +10,12 @@
 
 ## 0. v1 → v2 变更说明（为什么重构）
 
-v1（ChipDoctor 板载硬件医生）的核心贡献在 **Agent 应用层**（意图路由/工具调用），
+v1（板载硬件医生 Agent）的核心贡献在 **Agent 应用层**（意图路由/工具调用），
 LLM 推理本身只是"把 llama.cpp 跑起来"，与"高效大模型推理系统"的研究主题不匹配。
 
-v2 把推理效率提为主轴，v1 的全部产出转为基础设施（见 §6 复用清单）；
-ChipDoctor 保留为**演示层**（答辩展示用），不再是研究贡献点。
+v2 把推理效率提为主轴。2026-10-15 起，健康监测链（hw_health IP 与医生主程序）
+已从项目移除；意图路由/工具白名单/regio 框架保留为 M2 控制面与 M4 演示层基础设施
+（见 §6 复用清单）。
 
 ---
 
@@ -78,7 +79,7 @@ ZCU102 整板 10-25W 量级 → 目标 **~1 tok/J** 级能效；对比 A53 基�
 1. WSL 交叉编译 llama.cpp → 板上跑通 Qwen3-0.6B-Q4_K_M；
 2. 基线测试矩阵：decode tok/s（ctx=128/1024/2048）、prefill tok/s、首 token 延迟；
 3. DDR 实测带宽（板端流写测试程序），校准 roofline 曲线；
-4. 功耗/电流（板载 XADC 采样，hw_health IP 已有传感器读取代码可复用）；
+4. 功耗/电流（板载 XADC 采样，经 PetaLinux sysfs/iio 节点直接读取）；
 5. 产出：`bench/` 目录 + 一张"CPU 实测 vs roofline"motivation 图的数据。
 
 ### WP1：HLS 流式 GEMV/GEMM 算子（研究核心）
@@ -97,8 +98,8 @@ ZCU102 整板 10-25W 量级 → 目标 **~1 tok/J** 级能效；对比 A53 基�
 研究透明度远高于在 llama.cpp 里挖洞；权重直接解析 GGUF（格式公开），
 tokenizer 复用 llama.cpp 导出。FlightLLM/DFX 同样走自研 runtime 路线。
 
-- 控制面：A53 裸机/Linux 程序经 AXI-Lite 配置引擎（复用 hw_health 演化出的
-  控制寄存器接口：启动/忙闲/层号/性能计数器）；
+- 控制面：A53 裸机/Linux 程序经 AXI-Lite 配置引擎
+  （复用 regio.py 白名单读写库：启动/忙闲/层号/性能计数器）；
 - 数据面：权重常驻 DDR 流式过 PL，激活/KV 在 PS DDR 与 URAM 间分派；
 - 里程碑：单层在板上跑通 → 28 层全网络 → 端到端 tok/s 超过 CPU 基线。
 
@@ -144,9 +145,8 @@ M1 与 M0 可部分并行（HLS C-sim 不需要板子）。
 | v1 资产 | v2 去向 |
 |---------|---------|
 | llama.cpp 交叉编译/部署脚本、模型 GGUF | WP0 基线，原样复用 |
-| hw_health AXI-Lite IP + TB 流程 | 演化为加速器**控制/状态寄存器接口**（启停、忙闲、性能计数器） |
-| regio.py（/dev/mem 白名单访问） | 引擎用户态驱动 |
-| ChipDoctor Agent 全套 | 演示层（M4） |
+| regio.py（/dev/mem 白名单访问） | 引擎用户态驱动 + 加速器**控制/状态寄存器接口** |
+| 意图路由/工具白名单框架（agent/） | 演示层（M4） |
 | Vivado 工程流/板卡许可修复 | 所有 PL 开发 |
 | PetaLinux on WSL 路线文档 | M0 |
 
