@@ -32,7 +32,7 @@ F:\FPGA\
 ├── chipdoctor\                  # 板端部署与控制面工具（regio 寄存器读写、意图路由框架，16/16 单测）
 │   ├── deploy\                  #   llama.cpp WSL 交叉编译脚本 + aarch64 静态产物
 │   └── models\                  #   Qwen3-0.6B-Q4_K_M.gguf（不入库）
-├── bench\                       # WP0 基线测量清单（tok/s、DDR 带宽、功耗）
+├── bench\                       # WP0 基线：上板手册 + 测量清单 + 结果模板
 ├── petalinux\ sw\               # PetaLinux 构建与裸机流程说明
 ├── PROGRESS.md                  # 项目进度看板（实时更新）
 └── build\                       # 生成产物（已 gitignore）
@@ -78,4 +78,5 @@ cd ~/llm_build/llama.cpp && cmake -B build-arm-static -DCMAKE_TOOLCHAIN_FILE=too
 - [研究方案书 v2.0](docs/llm-on-zcu102-proposal.md) — roofline 论证、四个工作包、里程碑与风险
 - [进度看板](PROGRESS.md) — 各里程碑实时状态与证据位置
 - [GEMV 实验记录](hls/gemv/RESULTS.md) — v1→v4 迭代（0.10→7.95 GB/s）：宽读、双端口、循环扁平化的瓶颈-对策全过程
+- [WP0 上板实验手册](bench/WP0-runbook.md) — SD 卡制作、SW6/串口、llama 基线/DDR/XADC 测量、roofline 校准与故障排查
 - [板端部署与控制面工具](chipdoctor/README.md) — llama.cpp 部署、regio 寄存器读写框架与离线测试

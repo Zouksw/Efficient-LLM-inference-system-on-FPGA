@@ -13,7 +13,7 @@
 | 方案书 v2.0（roofline/里程碑/风险） | `docs/llm-on-zcu102-proposal.md` |
 | 控制面/演示层基础框架（regio+意图路由+工具白名单） | `chipdoctor/`，单测 16/16 通过 |
 | 模型 Qwen3-0.6B-Q4_K_M（379MB） | `chipdoctor/models/` |
-| llama.cpp aarch64 静态编译（16MB 单文件×2） | `chipdoctor/deploy/out/aarch64/` |
+| llama.cpp aarch64 交叉编译（16MB×2，**动态链接**——板上依赖自检见 runbook 第 4/10 步） | `chipdoctor/deploy/out/aarch64/` |
 | PetaLinux 2026.1 安装（WSL） | `~/petalinux/2026.1`（含 multilib 冲突解法，见 stage0 文档） |
 | BD 平台底座（纯 PS，GP0 控制面/HP 数据面预留），bit+XSA | `build/export/llm_platform.xsa`，脚本 `scripts/create_bd_llm_top.tcl` |
 | **2026-10-15 清理：hw_health 健康监测链已移除**（rtl/sim/ip/doctor） | 本表及 README 已同步；commit 见 git log |
@@ -25,10 +25,10 @@
 
 ### ⬜ 下一步（按序）
 
-1. SD 卡烧写：`build/sdcard/` 下 BOOT.BIN + image.ub 拷入 FAT 分区（≥1GB）
-2. 上板：SW6 拨到 SD 启动模式，串口 115200，默认 root/root
-3. **WP0 基线测量**（`bench/README.md` 四项清单）：llama-cli tok/s、DDR 带宽、功耗 → roofline 校准图
-4. M1 收尾：GEMV cosim → BD 集成（双 HP 口）→ 上板实测 ≥8 GB/s
+1. **上板（手册：`bench/WP0-runbook.md`，含 SD 制作/SW6/串口/故障排查）**：
+   BOOT.BIN+image.ub+llama 双件+模型 一卡带走，板卡启动后按手册测 WP0
+2. **WP0 基线回填 `bench/RESULTS-WP0.md`**：三组 ctx tok/s、DDR 带宽、roofline 四数
+3. M1 收尾：GEMV cosim → BD 集成（双 HP 口）→ 上板实测 ≥8 GB/s
 
 ### ✅ M1 优化迭代完成（2026-10-15，v4 定稿）
 
