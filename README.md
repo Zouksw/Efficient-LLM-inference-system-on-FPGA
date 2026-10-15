@@ -25,13 +25,10 @@ F:\FPGA\
 │   ├── gemv_tb.cpp              #   LCG 确定性黄金参考测试平台
 │   ├── run_hls.py               #   Vitis HLS 2026.1 命令行驱动脚本
 │   └── RESULTS.md               #   v1→v4 迭代记录（0.1→7.95 GB/s，79.5×）
-├── rtl\                         # Verilog（LED 示例遗留；M1 算子 RTL 由 HLS 导出）
-├── sim\                         # SystemVerilog 测试平台
-├── constraints\                 # 引脚/时序约束（zcu102_led.xdc）
-├── scripts\                     # Vivado/HLS 自动化：环境加载、BD 平台生成、烧写
+├── scripts\                     # Vivado/HLS 自动化：环境加载、BD 平台生成
 │   ├── vivado_env.bat           #   一键加载 Vivado 2026.1 + 许可环境
 │   ├── create_bd_llm_top.tcl    #   BD 平台底座（纯 PS → bitstream → XSA；M1 挂算子）
-│   └── build_bitstream.tcl / program_fpga.tcl 等
+│   └── compact_wsl_vhdx.bat     #   WSL 虚拟磁盘压缩（手动，需 UAC）
 ├── chipdoctor\                  # 板端部署与控制面工具（regio 寄存器读写、意图路由框架，16/16 单测）
 │   ├── deploy\                  #   llama.cpp WSL 交叉编译脚本 + aarch64 静态产物
 │   └── models\                  #   Qwen3-0.6B-Q4_K_M.gguf（不入库）
