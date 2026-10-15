@@ -11,7 +11,7 @@
 | 里程碑 | 内容 | 状态 |
 |--------|------|------|
 | M0 | 工具链、PetaLinux 系统与 SD 启动镜像 | ✅ 完成（BOOT.BIN + image.ub 就绪，待上板验证） |
-| M1 | HLS INT8 GEMV 流式加速算子 | 🔄 v1 完成（C 仿真逐位一致；综合 II=8 已归因），v2 宽读优化中 |
+| M1 | HLS INT8 GEMV 流式加速算子 | ✅ v4 完成（C 仿真逐位一致；综合 II=1、7.95 GB/s ≈ 端口理论上限 99%；待 cosim/上板） |
 | M2 | 自研 decode 引擎（单层 → 28 层全网络） | ⬜ 计划中 |
 | M3/M4 | 调优（目标 ≥15 tok/s）、评估与论文 | ⬜ 计划中 |
 
@@ -21,10 +21,10 @@
 F:\FPGA\
 ├── docs\                        # 方案书 v2.0（roofline/工作包/里程碑/风险）
 ├── hls\gemv\                    # M1 加速算子：INT8 GEMV 源码/测试/配置/实验记录
-│   ├── gemv_int8.{hpp,cpp}      #   1024×1024、UNROLL=8 的模板化 GEMV 核
+│   ├── gemv_int8.{hpp,cpp}      #   v4：双 128bit 宽读 + 扁平化段循环（II=1）
 │   ├── gemv_tb.cpp              #   LCG 确定性黄金参考测试平台
 │   ├── run_hls.py               #   Vitis HLS 2026.1 命令行驱动脚本
-│   └── RESULTS.md               #   v1 指标（II=8 诊断）与 v2 优化计划
+│   └── RESULTS.md               #   v1→v4 迭代记录（0.1→7.95 GB/s，79.5×）
 ├── rtl\                         # Verilog（LED 示例遗留；M1 算子 RTL 由 HLS 导出）
 ├── sim\                         # SystemVerilog 测试平台
 ├── constraints\                 # 引脚/时序约束（zcu102_led.xdc）
@@ -80,5 +80,5 @@ cd ~/llm_build/llama.cpp && cmake -B build-arm-static -DCMAKE_TOOLCHAIN_FILE=too
 
 - [研究方案书 v2.0](docs/llm-on-zcu102-proposal.md) — roofline 论证、四个工作包、里程碑与风险
 - [进度看板](PROGRESS.md) — 各里程碑实时状态与证据位置
-- [GEMV 实验记录](hls/gemv/RESULTS.md) — v1 指标、II=8 根因与 v2 宽读优化计划
+- [GEMV 实验记录](hls/gemv/RESULTS.md) — v1→v4 迭代（0.10→7.95 GB/s）：宽读、双端口、循环扁平化的瓶颈-对策全过程
 - [板端部署与控制面工具](chipdoctor/README.md) — llama.cpp 部署、regio 寄存器读写框架与离线测试

@@ -28,15 +28,17 @@
 1. SD 卡烧写：`build/sdcard/` 下 BOOT.BIN + image.ub 拷入 FAT 分区（≥1GB）
 2. 上板：SW6 拨到 SD 启动模式，串口 115200，默认 root/root
 3. **WP0 基线测量**（`bench/README.md` 四项清单）：llama-cli tok/s、DDR 带宽、功耗 → roofline 校准图
-4. M1 v2：GEMV 宽读优化（v1 已定标 II=8 问题，见 `hls/gemv/RESULTS.md`）
+4. M1 收尾：GEMV cosim → BD 集成（双 HP 口）→ 上板实测 ≥8 GB/s
 
-### ✅ M1 进行中（2026-10-05 启动）
+### ✅ M1 优化迭代完成（2026-10-15，v4 定稿）
 
-- v1 算子（1024×1024 INT8，UNROLL=8）：**C 仿真精确通过，综合完成**
-- 首轮指标：延迟 1.05M cycles @10ns；**II=8（资源受限，展开被吃掉）**；
-  等效带宽 ~0.1GB/s → v2 计划显式 64 位宽读（详见 `hls/gemv/RESULTS.md`）
-- 打通 Vitis HLS 2026.1 命令行全链路（中文 Windows UTF-8 坑、
-  时间戳工作区、`C_SIMULATION` 操作名等，均记录在 run_hls.py 注释）
+- v1（UNROLL=8 逐字节）→ v2（64bit 宽读）→ v2a（128bit 宽读）→
+  v3（双 128bit 端口）→ **v4（段循环扁平化 + 宽 x 预取）**
+- **v4 最终：32,877 cycles @250MHz = 0.132ms，等效带宽 7.95 GB/s**
+  （= 2×128bit 端口理论值 8 GB/s 的 99.4%，v1→v4 提速 79.5×）
+- C 仿真全版本逐位一致；时序 est 2.92ns @4ns 通过；资源 LUT 1.9%/DSP 0.7%
+- 完整演进与方法论见 `hls/gemv/RESULTS.md`，报告 `reports/csynth_v4.rpt`
+- M1 剩余（需板卡/下一阶段）：C/RTL 协同仿真 → BD 挂 GEMV 双 HP 口 → 上板实测
 
 ## 磁盘空间备忘（2026-10-05 维护记录）
 

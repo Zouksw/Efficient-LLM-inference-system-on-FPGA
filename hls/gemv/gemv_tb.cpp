@@ -27,7 +27,8 @@ int main() {
         y_ref[o] = acc;
     }
 
-    gemv_1024(W, x, y);
+    // v3 双端口：W1 = W0 + 16 字节（行内奇偶 128bit 字交错）
+    gemv_1024(W, W + 16, x, y);
 
     int err = 0;
     for (int o = 0; o < N; o++) {
