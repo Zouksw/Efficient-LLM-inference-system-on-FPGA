@@ -1,23 +1,23 @@
 # ZCU102 上板手册（简版）
 
-> 更新：2026-11-27 · 原始详细手册归档在 docs/archive/zcu102-board-bringup-guide.md
+> 更新：2026-11-27 · 原始详细手册归档在 docs/archive/zcu102-board-bringup-guide.md；官方规格与来源索引见 [board-reference.md](board-reference.md)
 
 上手顺序：做卡→开机→ssh→拷模型→跑推理。**已验证**：启动、串口、ssh；**未验证**：正常启动路径推理与 WP0 基线（一直未回填，实测仅 10-27 一次）。
 
 ## 一、板卡与系统一句话
 
-ZCU102（XCZU9EG，PS 侧 4×Cortex-A53＋4GB DDR4）跑自制 PetaLinux 2026.1 的 aarch64 Linux；推理栈＝llama.cpp 静态四件（自带库、免装）＋Qwen 家族 GGUF 模型（llama.cpp 模型格式，一件一模型），启动件/二进制/模型都在卡上。**initramfs**：根文件系统在内存、掉电即丢；持久层只有 SD 卡 FAT32 分区（`/mnt/sd`）。
+ZCU102（XCZU9EG，PS 侧 4×Cortex-A53＋**4 GB PS DDR4**；板上另有 512 MB PL DDR4，本工程未用）跑自制 PetaLinux 2026.1 的 aarch64 Linux；推理栈＝llama.cpp 静态四件（自带库、免装）＋Qwen 家族 GGUF 模型（llama.cpp 模型格式，一件一模型），启动件/二进制/模型都在卡上。**initramfs**：根文件系统在内存、掉电即丢；持久层只有 SD 卡 FAT32 分区（`/mnt/sd`）。PS DDR4 是 J1 上的 260-pin SODIMM（官方现行条 Micron MTA4ATF51264HZ-2G6E1，4 GB，最高 DDR4-2666，无 ECC；旧板可能还是 PC4-2133 条）。版本差异与出处见 [board-reference.md](board-reference.md)。
 
 ## 二、开机与连接
 
-1. **SW6 拨码**：SD 启动＝**仅 1 号拨 ON，2/3/4 全 OFF**（UG1182 Table 2-4，拨向 ON＝0）。拨完对丝印 SD 行复核；旧口诀「1 号 OFF、2/3/4 ON」错。
-2. **串口 J83**：micro-USB 接 J83（CP2108 USB-UART 桥）；**J2 是纯 JTAG、无串口**（实测黑屏）。装 CP210x 驱动 ≥6.7；**Interface 0 的 COM＝控制台**，putty（`tools/putty.exe`）选 Serial/115200 8N1。
+1. **SW6 拨码**：SD 启动＝**仅 1 号拨 ON，2/3/4 全 OFF**（UG1182 v1.6 Table 2-4，拨向 ON＝0）。拨完对丝印 SD 行复核；旧口诀「1 号 OFF、2/3/4 ON」错。
+2. **串口 J83**：micro-USB 接 J83（CP2108 四路 USB-UART 桥）；**J2 是 Digilent USB-JTAG，无串口**（实测黑屏）。装 CP210x 驱动 **≥6.7.0**（官方要求）；**CP2108 port0（PS UART0）的 COM＝控制台**，putty（`tools/putty.exe`）选 Serial/115200 8N1。port1/2/3 分别是 PS UART1、PL UART、MSP430（UG1182 v1.6 Table 3-25）。
 3. **账号**：`root`，**密码留空直接回车**（实测）；任何密码都进不去＝旧镜像 root 锁定，换现行网络版。
-4. **网络**：板 end0 直连主机，板固定 IP **192.168.137.50/24** 开机自动配，主机侧配 **192.168.137.1/24**（实测）。`ssh root@192.168.137.50`。远程 root 空密码可达，接交换机前须重出加固镜像（设密码＋摘 debug-tweaks 同轮）。
+4. **网络**：板 end0 直连主机，板固定 IP **192.168.137.50/24** 开机自动配，主机侧配 **192.168.137.1/24**（实测）。`ssh root@192.168.137.50`。远程 root 空密码可达，接交换机前须重出加固镜像（设密码＋摘 debug-tweaks 同轮）。板上以太网只有 GEM3→TI DP83867IRPAP 一路（UG1182 v1.6）。
 
 ## 三、SD 卡制作
 
-1. Windows 把卡格式化为 **FAT32 单分区**；默认备 16GB 卡。
+1. Windows 把卡格式化为 **FAT32 单分区**；默认备 16GB 卡。卡座 J100，SD1 支持 SD3.0/SDR104（UG1182 v1.6）。
 2. Git Bash 执行（自动逐件 md5 复核→拷卡→复核）：
 
 ```bash
@@ -37,7 +37,7 @@ bash scripts/make_sd.sh /e p1p2      # E: 盘、p1p2 档
 
 ## 四、上板操作顺序（启动 → 自检 → 拷贝 → 跑模型）
 
-**① 启动**：12V 接 J52（先不开 SW1）→ 插卡 → 开 SW1。串口依次 U-Boot、extlinux、image.ub（内核＋设备树＋initramfs）→登录提示。
+**① 启动**：12V 接 J52（先不开 SW1）→ 插卡 → 开 SW1。串口依次 U-Boot、extlinux、image.ub（内核＋设备树＋initramfs）→登录提示。**J52 是 6-pin mini-fit；官方警告：绝不能插 PC 的 ATX 6-pin（引脚不同，会烧板并失保）。**
 
 **② 自检**（实验门槛）：
 
@@ -99,3 +99,5 @@ done
 5. **ARM 专用量化档全灭**：A53 无 dotprod/i8mm，Q4_0_4_4 已被移除；统一 Q4_K_M/Q5_K_M/Q8_0。
 6. **推测解码**：`-md` 必须配 `--spec-type draft-simple`，否则静默失效；跨代不能配（tokenizer 不同）；先试零内存 `--spec-type ngram-simple`。
 7. **旧旗标/端口**：`--no-mmap`/`--mlock`→`-lm`；llama-server 端口 9931、只绑本机、无 HTTPS。
+8. **板卡版本与 SODIMM 换料**：官方现行条 MTA4ATF51264HZ-2G6E1（x16，最高 DDR4-2666）；套件标签 0432055-01～04 是旧条、-05 起是新条（AR#71961）。本工程 FSBL 开了动态 SPD（`PSU_DYNAMIC_DDR_CONFIG_EN=1`），同一镜像应兼容两种条，但首次上板要记录版本/SODIMM；换条后 DDR 训练偶发失败见 AR#72113。
+9. **温度**：官方工作环境 0～+45 °C；长时间满载推理注意散热与风道（U1 带散热器、板载风扇上电即转）。

@@ -4,7 +4,7 @@
 
 ## 总述
 
-项目在 Xilinx ZCU102（XCZU9EG，PS 侧 4 核 A53＋4GB DDR4）上做 batch=1 大模型解码加速：以 roofline 为纲，
+项目在 Xilinx ZCU102（XCZU9EG，PS 侧 4 核 A53＋4 GB PS DDR4；另有 512 MB PL DDR4 未用）上做 batch=1 大模型解码加速：以 roofline 为纲，
 用 PL 侧权重流式 GEMV 把 decode 推向 PS DDR 带宽上限。2026-11-24 起主线是「Qwen3-8B 在 ZCU102
 上的优化部署」，11-26 定稿：llama.cpp 当运行时、PL 只做 K-quant GEMV 直读 PS DDR、位宽压到 Q2_K 级。
 其他线的停因：M0/M1 是主线底座（M0 已上板但 WP0 基线未回填，M1 停在综合、未验收）；2026-10-26 测试窗口收窄为
@@ -20,7 +20,7 @@ Qwen 家族（≤4B 共 8 件），hls4ml 与 Vitis AI DPU 被移出；Hummingbi
 - **现在**：系统已上板（10-27 首启、10-29 串口登录、11-12 修好 GEM3 网口后固定 IP 192.168.137.50、ssh
   可达），仍欠 root 空密码加固；WP0 基线一个数都没回填；现役比特流是纯 PS 版、4 个 HP 口未使能，数据面要重出。
 - **关键数字**：BOOT.BIN 28,475,568 B、image.ub 62,254,935 B（板上核对）；MemTotal 预期约 3.9GB（仓库无板上
-  实测记录）；DDR 文档口径约 17.06 GB/s（PC4-2133），板上带宽实测为零。
+  实测记录）；PS DDR4 理论峰值约 17.06 GB/s（2133 MT/s×64 bit，工程配置；官方现行条支持到 DDR4-2666，见 [board-reference.md](board-reference.md)），板上带宽实测为零。
 - **材料**：build/sdcard/、build/export/llm_platform.xsa、scripts/make_sd.sh、scripts/create_bd_llm_top.tcl。
 
 ### M1：自研 INT8 GEMV 算子
