@@ -1,59 +1,52 @@
-# 项目进度看板
+# 进度看板
 
-> 研究主题：**高效大模型推理系统**（ZCU102 平台）· 方案书：[docs/llm-on-zcu102-proposal.md](docs/llm-on-zcu102-proposal.md)
-> 更新：2026-10-15
+> 更新：2026-11-27 · 当前主线计划：[docs/plan-qwen3-8b.md](docs/plan-qwen3-8b.md)
 
-## 总体状态：M0 环境全部就绪 ✅ 100%（待上板）
+## 一句话
 
-### ✅ 已完成
+Qwen3-8B 部署方案已定稿，主机侧基础工作完成大半；板上正式数据还没开始测。
+旧线（Qwen 家族基线矩阵、M1 算子、ReAct、Hummingbird、hls4ml、DPU）都已收口或移出测试范围。
 
-| 项 | 证据/位置 |
-|----|-----------|
-| Vivado 2026.1 + CORE 许可修复（zcu102 板卡可见） | `scripts/vivado_env.bat`，用户级环境变量 |
-| 方案书 v2.0（roofline/里程碑/风险） | `docs/llm-on-zcu102-proposal.md` |
-| 控制面/演示层基础框架（regio+意图路由+工具白名单） | `chipdoctor/`，单测 16/16 通过 |
-| 模型 Qwen3-0.6B-Q4_K_M（379MB） | `chipdoctor/models/` |
-| llama.cpp aarch64 交叉编译（16MB×2，**动态链接**——板上依赖自检见 runbook 第 4/10 步） | `chipdoctor/deploy/out/aarch64/` |
-| PetaLinux 2026.1 安装（WSL） | `~/petalinux/2026.1`（含 multilib 冲突解法，见 stage0 文档） |
-| BD 平台底座（纯 PS，GP0 控制面/HP 数据面预留），bit+XSA | `build/export/llm_platform.xsa`，脚本 `scripts/create_bd_llm_top.tcl` |
-| **2026-10-15 清理：hw_health 健康监测链已移除**（rtl/sim/ip/doctor） | 本表及 README 已同步；commit 见 git log |
-| PetaLinux 工程 zcu102_llm（XSA 已导入） | WSL `~/plnx/zcu102_llm` |
-| **系统构建成功（6352 任务全过）** | WSL `~/plnx/zcu102_llm/images/linux/` |
-| **BOOT.BIN(28MB) + image.ub(43MB) 打包完成** | **`build/sdcard/`（拷入 SD 卡 FAT 分区即可启动）** |
-| （注：该 BOOT.BIN 含清理前平台比特流，休眠 IP 无害；M1 集成后重出） | |
-| WSL 空间维护（缓存清理 ~10G + sparse 标志） | 详见下方"磁盘空间" |
+## 当前主线：Qwen3-8B @ ZCU102
 
-### ⬜ 下一步（按序）
+| 阶段 | 状态 | 说明 |
+|---|---|---|
+| 内存账与方案 | ✅ | Q2_K 级可放下（余量：主机读数口径约 259 MiB，任务口径约 44 MiB） |
+| 主机/交叉工具链 | ✅ | llama.cpp f5027fb 主机版 + aarch64 静态版（带 FPGA 后端）；产物在 `build/qwen3-8b/{host,aarch64}/bin/` |
+| v5 K-quant GEMV 核 | 🔶 | 可移植 C 黄金模型 + HLS 实现 + 主机逐位对拍 + C 仿真测试平台已有；综合/协同仿真报告还没有 |
+| llama.cpp FPGA 后端 | ✅ 仿真 | `chipdoctor/ggml-fpga/`：补丁、仿真模式、验收脚本；板上路径未验证 |
+| 带宽探针比特流 | ✅ | 4 读 + 1 写通道；`build/export/llm_k_probe.bit` / `.xsa` |
+| 最终比特流（v5 核进 BD） | ⬜ | 还没成功跑过一次 `write_bitstream` |
+| BOOT.BIN 与板上脚本包 | ⬜ | 依赖最终比特流；板上事实采集脚本还没写 |
+| 板上测量 | ⬜ | 全部未做（零正式数据） |
 
-1. **上板（手册：`bench/WP0-runbook.md`，含 SD 制作/SW6/串口/故障排查）**：
-   BOOT.BIN+image.ub+llama 双件+模型 一卡带走，板卡启动后按手册测 WP0
-2. **WP0 基线回填 `bench/RESULTS-WP0.md`**：三组 ctx tok/s、DDR 带宽、roofline 四数
-3. M1 收尾：GEMV cosim → BD 集成（双 HP 口）→ 上板实测 ≥8 GB/s
+## 旧线状态
 
-### ✅ M1 优化迭代完成（2026-10-15，v4 定稿）
+| 线 | 状态 | 结论 / 位置 |
+|---|---|---|
+| M0 系统与启动镜像 | ✅ | 自制 PetaLinux 镜像可启动、网络已通；`build/sdcard/` |
+| M1 INT8 GEMV v4 | ✅ 综合定稿 | 7.95 GB/s（综合口径，双 128bit 口理论上限的 99.4%），未上板；`hls/gemv/` |
+| Qwen 家族测试矩阵 | 🔶 材料齐 | 14 件 GGUF 在 `chipdoctor/models/`（约 14.6 GB，不入库）；正式基线未测 |
+| ReAct 端侧复现 | 🔶 主机侧完成 | 代码与离线测试完成；板上正式 100 题待跑；`react/` |
+| Hummingbird 8B 部署方案 | 📄 仅文档 | 与 8B 主线部分重叠；原文已归档 |
+| hls4ml Jet-Tagger | 📄 已移出 | C 仿真通过、未综合；材料在 `hls4ml/` |
+| Vitis AI DPU | 📄 已移出 | 模型与镜像在 `vitisai/`，不再上板 |
 
-- v1（UNROLL=8 逐字节）→ v2（64bit 宽读）→ v2a（128bit 宽读）→
-  v3（双 128bit 端口）→ **v4（段循环扁平化 + 宽 x 预取）**
-- **v4 最终：32,877 cycles @250MHz = 0.132ms，等效带宽 7.95 GB/s**
-  （= 2×128bit 端口理论值 8 GB/s 的 99.4%，v1→v4 提速 79.5×）
-- C 仿真全版本逐位一致；时序 est 2.92ns @4ns 通过；资源 LUT 1.9%/DSP 0.7%
-- 完整演进与方法论见 `hls/gemv/RESULTS.md`，报告 `reports/csynth_v4.rpt`
-- M1 剩余（需板卡/下一阶段）：C/RTL 协同仿真 → BD 挂 GEMV 双 HP 口 → 上板实测
+## 下一步（按顺序）
 
-## 磁盘空间备忘（2026-10-05 维护记录）
+1. **质量门**：重新下载 Qwen3-8B Q2_K / UD-IQ2_M（清理时随临时目录删掉了，来源与 sha256 见计划文档），
+   跑全集困惑度与 10 条 prompt 的格式合法率，确认 Q2_K 能不能用。
+2. **内存闭合**：用主机实测运行时开销确定位宽档；不一定非要用 Q2_K。
+3. **v5 核收尾**：C 仿真 → 综合 → 协同仿真（验收：每条突发 ≥64 拍）。
+4. **最终比特流**：v5 IP 进 BD，综合/实现/`write_bitstream`；然后再做新 BOOT.BIN。
+5. **上板**：只读事实包 → 纯 PS 基线 → 探针带宽 → 端到端（先 0.6B 再 8B）。
+6. 旧线如有需要：补 WP0 基线数据（0.6B/0.5B/1.5B/1.7B）。
 
-- WSL VHDX 位于 `G:\Ubuntu-22.04\ext4.vhdx`（99G，G 盘剩 39G）
-- 已做：uv/pip/apt 缓存清理（~10G）、fstrim、稀疏标志（`fsutil` 确认已设）
-- **待手动**：双击 `scripts\compact_wsl_vhdx.bat`（一次 UAC）可再回收若干 GB
-- 大头分析：`~/plnx` 构建缓存 ~50G（M0 稳定后可选清理，会拖慢重构建）、
-  用户科研数据 Recommender-System 17G（未动）、PetaLinux 13G（必需）
+## 已知阻塞 / 坑
 
-## 环境速查
-
-| 环境 | 位置 | 说明 |
-|------|------|------|
-| Vivado 2026.1 | `E:\Vivado\2026.1` | 桌面快捷方式已指向；CORE 许可经 `XILINXD_LICENSE_FILE` |
-| PetaLinux | WSL `~/petalinux/2026.1` | `source settings.sh`；注意 source 别放管道里 |
-| 交叉工具链 | WSL apt | 与 gcc-multilib 互斥，勿同时装 |
-| llama.cpp 源码 | WSL `~/llm_build/llama.cpp` | build-arm-static 为静态产物 |
-| 板卡工程 | WSL `~/plnx/zcu102_llm` | 启动镜像副本在 `build/sdcard/` |
+- 板上正式数据为零。唯一一次板端 sweep（2026-10-27）口径不全（裸 shell 调试路径、没记 ctx/线程），只作量级参考。
+- `write_bitstream` 没有成功先例；协同仿真没跑过。
+- 本机 WSL 只有 archlinux，旧文档假设的 Ubuntu-22.04 + PetaLinux 构建环境已不可用；重出启动镜像暂时受阻。
+- 第二张 SD 卡还没准备（上板实验要求原卡不动）。
+- 控制面吞吐（每 token 约 7.2 MB 要在 PS↔PL 间搬）没有实测。
+- 提醒：清理期间同一目录还有另一个 AI 会话（ZCode）在跑构建；若 `build/` 又变大，直接删即可（全部可再生成）。

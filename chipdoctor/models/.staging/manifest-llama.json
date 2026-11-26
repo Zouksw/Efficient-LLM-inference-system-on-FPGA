@@ -1,0 +1,66 @@
+[
+  {
+    "path": "chipdoctor/models/TinyLlama-1.1B-Chat-v1.0-Q4_K_M.gguf",
+    "bytes": 668788096,
+    "md5": "b30399b3b7f64bc3f34cab330e0900fc",
+    "source": "TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF",
+    "status": "ok",
+    "note": "bartowski仓API返回401不可访问，按预案改用TheBloke备选源(远端文件名tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf)；实际668788096字节=0.669GB(637.9MiB)，低于0.7-0.81GB口径但在±25%容差内"
+  },
+  {
+    "path": "chipdoctor/models/Llama-3.2-1B-Instruct-Q4_K_M.gguf",
+    "bytes": 807694464,
+    "md5": "ed67c6a506f90c1f5284cdaa0fec3e13",
+    "source": "bartowski/Llama-3.2-1B-Instruct-GGUF",
+    "status": "ok",
+    "note": "实际807694464字节=0.808GB，符合≈0.81GB(-0.3%)"
+  },
+  {
+    "path": "chipdoctor/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+    "bytes": 2019377696,
+    "md5": "879ae97f5886c0b224211a3519df4193",
+    "source": "bartowski/Llama-3.2-3B-Instruct-GGUF",
+    "status": "ok",
+    "note": "实际2019377696字节=2.019GB，符合≈2.02GB；P2探针提前备料，上板仍受D0内存门"
+  },
+  {
+    "path": "chipdoctor/models/Llama-3.2-1B-Instruct-Q5_K_M.gguf",
+    "bytes": 911503488,
+    "md5": "229c8474eb271995468601cff13fcd57",
+    "source": "bartowski/Llama-3.2-1B-Instruct-GGUF",
+    "status": "ok",
+    "note": "实际911503488字节=0.912GB，符合≈0.91GB(+0.2%)"
+  },
+  {
+    "path": "chipdoctor/models/Llama-3.2-1B-Instruct-Q8_0.gguf",
+    "bytes": 1321083008,
+    "md5": "85cbddab190a86de3aa3907aeb9142fd",
+    "source": "bartowski/Llama-3.2-1B-Instruct-GGUF",
+    "status": "ok",
+    "note": "实际1321083008字节=1.321GB，符合≈1.32GB(+0.1%)"
+  },
+  {
+    "path": "chipdoctor/models/Llama-3.2-1B-Instruct-Q4_0_4_4.gguf",
+    "bytes": 770928768,
+    "md5": "50b75fc80285cb10e9bacc28df3625f6",
+    "source": "bartowski/Llama-3.2-1B-Instruct-GGUF",
+    "status": "ok",
+    "note": "bartowski仓存在该档位(下载前API已确认)；实际770928768字节=0.771GB，符合≈0.77GB(+0.1%)"
+  },
+  {
+    "path": "chipdoctor/models/Qwen3-0.6B-Q5_K_M.gguf",
+    "bytes": 444415680,
+    "md5": "4d5e032254295a0c307e4f213725fe09",
+    "source": "unsloth/Qwen3-0.6B-GGUF",
+    "status": "ok",
+    "note": "实际444415680字节=423.8MiB，与期望精确一致"
+  },
+  {
+    "path": "chipdoctor/models/Qwen3-0.6B-Q8_0.gguf",
+    "bytes": 639446688,
+    "md5": "fcd6e70c809c010b283b3f6b4ecc91fe",
+    "source": "Qwen/Qwen3-0.6B-GGUF",
+    "status": "ok",
+    "note": "官方Qwen仓有Q8_0档位，直接采用官方源；实际639446688字节=609.8MiB，与期望精确一致"
+  }
+]

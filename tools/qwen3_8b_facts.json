@@ -1,0 +1,4415 @@
+{
+ "schema": "qwen3-8b-facts/v1",
+ "subject": "Qwen/Qwen3-8B",
+ "purpose": "事实清单：供 tools/qwen3_8b_budget.py 复算「Qwen3-8B 在 ZCU102 上放不放得下」。每个数字标来源 URL 或仓库文档 path:line。",
+ "fetch": {
+  "proxy": "http://127.0.0.1:7897",
+  "method": "curl -x；HF API 取文件列表；config.json / README / index 用 raw；GGUF 只用 HTTP Range 读头部，未下载任何完整模型文件",
+  "configAndListingsFetchedAtUtc": "2026-11-24T04:29:52Z",
+  "ggufHeaderFetchWindowUtc": ["2026-11-24T05:06:03Z", "2026-11-24T10:33:44Z"],
+  "ggufHeadersBytesFetchedTotal": 249561088
+ },
+ "config": {
+  "architectures": ["Qwen3ForCausalLM"],
+  "attention_bias": false,
+  "attention_dropout": 0.0,
+  "bos_token_id": 151643,
+  "eos_token_id": 151645,
+  "head_dim": 128,
+  "hidden_act": "silu",
+  "hidden_size": 4096,
+  "initializer_range": 0.02,
+  "intermediate_size": 12288,
+  "max_position_embeddings": 40960,
+  "max_window_layers": 36,
+  "model_type": "qwen3",
+  "num_attention_heads": 32,
+  "num_hidden_layers": 36,
+  "num_key_value_heads": 8,
+  "rms_norm_eps": 1e-06,
+  "rope_scaling": null,
+  "rope_theta": 1000000,
+  "sliding_window": null,
+  "tie_word_embeddings": false,
+  "torch_dtype": "bfloat16",
+  "transformers_version": "4.51.0",
+  "use_cache": true,
+  "use_sliding_window": false,
+  "vocab_size": 151936
+ },
+ "configSource": {
+  "repoId": "Qwen/Qwen3-8B",
+  "url": "https://huggingface.co/Qwen/Qwen3-8B/raw/main/config.json",
+  "httpStatus": 200,
+  "repoRevision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "repoLastModified": "2025-07-26T03:49:13.000Z",
+  "sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+  "note": "config 字段为原文逐字拷贝"
+ },
+ "official": {
+  "totalParamsB": 8.2,
+  "nonEmbeddingParamsB": 6.95,
+  "source": {
+   "repoId": "Qwen/Qwen3-8B-GGUF",
+   "url": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/raw/main/README.md",
+   "totalParamsLine": "Qwen/Qwen3-8B-GGUF/README.md:29: - Number of Parameters: 8.2B",
+   "nonEmbeddingParamsLine": "Qwen/Qwen3-8B-GGUF/README.md:30: - Number of Paramaters (Non-Embedding): 6.95B"
+  },
+  "note": "官方只给到 0.01B 精度（四舍五入口径）；本文件 config + GGUF 张量清单可算出精确值"
+ },
+ "safetensors": {
+  "indexUrl": "https://huggingface.co/Qwen/Qwen3-8B/raw/main/model.safetensors.index.json",
+  "indexEntries": 399,
+  "indexMetadataTotalSizeBytes": 16381470720,
+  "shards": [
+   {
+    "path": "model-00001-of-00005.safetensors",
+    "bytes": 3996250744
+   },
+   {
+    "path": "model-00002-of-00005.safetensors",
+    "bytes": 3993160032
+   },
+   {
+    "path": "model-00003-of-00005.safetensors",
+    "bytes": 3959604768
+   },
+   {
+    "path": "model-00004-of-00005.safetensors",
+    "bytes": 3187841392
+   },
+   {
+    "path": "model-00005-of-00005.safetensors",
+    "bytes": 1244659840
+   }
+  ],
+  "shardBytesSum": 16381516776,
+  "nonLayerTensors": ["lm_head.weight", "model.embed_tokens.weight", "model.norm.weight"],
+  "perLayerTensorNames": ["input_layernorm.weight", "mlp.down_proj.weight", "mlp.gate_proj.weight", "mlp.up_proj.weight", "post_attention_layernorm.weight", "self_attn.k_norm.weight", "self_attn.k_proj.weight", "self_attn.o_proj.weight", "self_attn.q_norm.weight", "self_attn.q_proj.weight", "self_attn.v_proj.weight"]
+ },
+ "ggufRepos": [
+  {
+   "repoId": "Qwen/Qwen3-8B-GGUF",
+   "apiUrl": "https://huggingface.co/api/models/Qwen/Qwen3-8B-GGUF?blobs=true",
+   "httpStatus": 200,
+   "revision": "7c41481f57cb95916b40956ab2f0b139b296d974",
+   "lastModified": "2025-05-21T06:31:50.000Z",
+   "gated": false,
+   "ggufFileCount": 5,
+   "files": [
+    {
+     "path": "Qwen3-8B-Q4_K_M.gguf",
+     "bytes": 5027783488,
+     "lfsSha256": "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785",
+     "variantName": "Qwen/Qwen3-8B-Q4_K_M",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-Q5_0.gguf",
+     "bytes": 5720761152,
+     "lfsSha256": "c034cdfb0ad5b3edc5cf4ac07bff3b1b214aa541e633b37191c19c3a7b119727",
+     "variantName": "Qwen/Qwen3-8B-Q5_0",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-Q5_K_M.gguf",
+     "bytes": 5851112224,
+     "lfsSha256": "068bae163faa96ad48032daf4e071a6a28fe67d8dcc95367609c2ff165e52738",
+     "variantName": "Qwen/Qwen3-8B-Q5_K_M",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-Q6_K.gguf",
+     "bytes": 6725899040,
+     "lfsSha256": "cb042ccd76795a8830d6be6bd4165245847cc68e41797b13bd61aed4c2cfbce6",
+     "variantName": "Qwen/Qwen3-8B-Q6_K",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-Q8_0.gguf",
+     "bytes": 8709518112,
+     "lfsSha256": "408b955510e196121c1c375201744783b5c9a43c7956d73fc78df54c66e883d6",
+     "variantName": "Qwen/Qwen3-8B-Q8_0",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    }
+   ]
+  },
+  {
+   "repoId": "unsloth/Qwen3-8B-GGUF",
+   "apiUrl": "https://huggingface.co/api/models/unsloth/Qwen3-8B-GGUF?blobs=true",
+   "httpStatus": 200,
+   "revision": "a6adef130ffb23ddaf1a62fec9dced968c9bc482",
+   "lastModified": "2025-06-08T08:09:00.000Z",
+   "gated": false,
+   "ggufFileCount": 25,
+   "files": [
+    {
+     "path": "Qwen3-8B-BF16.gguf",
+     "bytes": 16388044384,
+     "lfsSha256": "5e416a2020fe63e76ea13c8979be35fc6070aaf3578f7876400c55c2f5c3eb30",
+     "variantName": "unsloth/Qwen3-8B-BF16",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-IQ4_NL.gguf",
+     "bytes": 4793624384,
+     "lfsSha256": "07ffccc29bbbf5e11c608d82269bff77a2580ef3a6d60e84707a9f5af6b2e833",
+     "variantName": "unsloth/Qwen3-8B-IQ4_NL",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-IQ4_XS.gguf",
+     "bytes": 4581287744,
+     "lfsSha256": "30a433372c4c986754e30cfaa05848ab78896d38d34b6b275b24c409857801cb",
+     "variantName": "unsloth/Qwen3-8B-IQ4_XS",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-Q2_K.gguf",
+     "bytes": 3281733440,
+     "lfsSha256": "7226e0183d31dca14d81c6f799ada2944be62160b8b7549a70254fba4124a5cf",
+     "variantName": "unsloth/Qwen3-8B-Q2_K",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-Q2_K_L.gguf",
+     "bytes": 3427592000,
+     "lfsSha256": "1eae4d41378cc03410ada9c79fc434e772a81067e4c5f016fe5695fbb0646566",
+     "variantName": "unsloth/Qwen3-8B-Q2_K_L",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-Q3_K_M.gguf",
+     "bytes": 4124161856,
+     "lfsSha256": "4924cf38a3b3c4b27ead5ccb93e27027f9418738506ac50a24a70dfe8581a007",
+     "variantName": "unsloth/Qwen3-8B-Q3_K_M",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-Q3_K_S.gguf",
+     "bytes": 3769612096,
+     "lfsSha256": "d9ba948815c357eb7c2c6013ddc22085fb0b2d7802a4fab138ac155c14827f15",
+     "variantName": "unsloth/Qwen3-8B-Q3_K_S",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-Q4_1.gguf",
+     "bytes": 5247756096,
+     "lfsSha256": "26ed2f8ea60cdbcb99f2d1f3ef38fc5a62198a056e1bf2145ecb431a092aa5ee",
+     "variantName": "unsloth/Qwen3-8B-Q4_1",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-Q4_K_M.gguf",
+     "bytes": 5027784512,
+     "lfsSha256": "120307ba529eb2439d6c430d94104dabd578497bc7bfe7e322b5d9933b449bd4",
+     "variantName": "unsloth/Qwen3-8B-Q4_K_M",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-Q4_K_S.gguf",
+     "bytes": 4802012992,
+     "lfsSha256": "a0f19938dcdc036ac66a817a34a694fc64d1e2301653a2aaa0380f35df3dcb3c",
+     "variantName": "unsloth/Qwen3-8B-Q4_K_S",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-Q5_K_M.gguf",
+     "bytes": 5851113280,
+     "lfsSha256": "159c694b93271e4edc1dc2a305b10cf981032c8f3035a7da00973312f0331504",
+     "variantName": "unsloth/Qwen3-8B-Q5_K_M",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-Q5_K_S.gguf",
+     "bytes": 5720762176,
+     "lfsSha256": "fa08eab86c1d27dafcfb4357759de84b62eaade0a614fadcd644227e4ca0237a",
+     "variantName": "unsloth/Qwen3-8B-Q5_K_S",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-Q6_K.gguf",
+     "bytes": 6725900096,
+     "lfsSha256": "0eaec718fdeab0f429dfa0ec481c090388811f5e63785ddb582292f4ef3c3827",
+     "variantName": "unsloth/Qwen3-8B-Q6_K",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-Q8_0.gguf",
+     "bytes": 8709519168,
+     "lfsSha256": "0cfbf745760f07a76ddeb358dd025a27f2e11d1ca9c9a4169a373d52990fe86e",
+     "variantName": "unsloth/Qwen3-8B-Q8_0",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-UD-IQ1_M.gguf",
+     "bytes": 2396489536,
+     "lfsSha256": "04d2d05a45283155fabfaa410731dcf20c90fd3c182b1fda5a1ad6abb034cbe6",
+     "variantName": "unsloth/Qwen3-8B-UD-IQ1_M",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-UD-IQ1_S.gguf",
+     "bytes": 2275379008,
+     "lfsSha256": "210ada67841bb71977b869095daf9ca70e93592eec9857144f7821ce0fce6f5d",
+     "variantName": "unsloth/Qwen3-8B-UD-IQ1_S",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-UD-IQ2_M.gguf",
+     "bytes": 3110897472,
+     "lfsSha256": "1dfd67f311a5a82f57ecc1763b54884066ccf1727c45cbe1a619f85ac96368b2",
+     "variantName": "unsloth/Qwen3-8B-UD-IQ2_M",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-UD-IQ2_XXS.gguf",
+     "bytes": 2605221696,
+     "lfsSha256": "b22bc929d9d093bf7a4f3b4086873a02f7dc4731d135a215429c60d27ce27a89",
+     "variantName": "unsloth/Qwen3-8B-UD-IQ2_XXS",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-UD-IQ3_XXS.gguf",
+     "bytes": 3410265920,
+     "lfsSha256": "495e28b50d2373d0f29a439be9c568074596a296e67eccb69330f27ffb4be28a",
+     "variantName": "unsloth/Qwen3-8B-UD-IQ3_XXS",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-UD-Q2_K_XL.gguf",
+     "bytes": 3501975360,
+     "lfsSha256": "e1b3da4b0b69ece74bc46cbcc4e43177b16366508864230f49b226b800168b0c",
+     "variantName": "unsloth/Qwen3-8B-UD-Q2_K_XL",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-UD-Q3_K_XL.gguf",
+     "bytes": 4307052352,
+     "lfsSha256": "2d8549afad63087f6a78af667aff4834e71fba597830c8806b4edbf5af463e79",
+     "variantName": "unsloth/Qwen3-8B-UD-Q3_K_XL",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-UD-Q4_K_XL.gguf",
+     "bytes": 5135722304,
+     "lfsSha256": "34a514d08f7449cb4a694a707aaa2eedccb7bb68290121bf5e5a569b2abe71c3",
+     "variantName": "unsloth/Qwen3-8B-UD-Q4_K_XL",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-UD-Q5_K_XL.gguf",
+     "bytes": 5878081344,
+     "lfsSha256": "4b8feb9b20477613883ad2b6aa0a2e8a697fb9576d3a62d909f4f7991275c22e",
+     "variantName": "unsloth/Qwen3-8B-UD-Q5_K_XL",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-UD-Q6_K_XL.gguf",
+     "bytes": 7490549568,
+     "lfsSha256": "61201e42b1c1021ce15936f23682e56e873bb4af3e8e5aae7558bc1c53a1dd91",
+     "variantName": "unsloth/Qwen3-8B-UD-Q6_K_XL",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-UD-Q8_K_XL.gguf",
+     "bytes": 10824038208,
+     "lfsSha256": "67df3caf1ccc9c9aacff028410e4d5ad9a3a4870f19822a22aa3ac14dcab051b",
+     "variantName": "unsloth/Qwen3-8B-UD-Q8_K_XL",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    }
+   ]
+  },
+  {
+   "repoId": "ggml-org/Qwen3-8B-GGUF",
+   "apiUrl": "https://huggingface.co/api/models/ggml-org/Qwen3-8B-GGUF?blobs=true",
+   "httpStatus": 200,
+   "revision": "f437082300e3441b3c9247d181dfa1c27fc13eed",
+   "lastModified": "2026-10-19T15:35:31.000Z",
+   "gated": false,
+   "ggufFileCount": 6,
+   "files": [
+    {
+     "path": "Qwen3-8B-BF16.gguf",
+     "bytes": 16388044096,
+     "lfsSha256": "38e40ea3a4b944a34f15ce902ba2daae353efeeea54096e9912c47b7e2523732",
+     "variantName": "ggml-org/Qwen3-8B-BF16",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "Qwen3-8B-Q8_0.gguf",
+     "bytes": 8709518656,
+     "lfsSha256": "2f98cff159bcdf01431829406d43363ccacb76ed6b76d18bd9d6ab20976792c0",
+     "variantName": "ggml-org/Qwen3-8B-Q8_0",
+     "isQwen3_8BWeights": true,
+     "excludeReason": null
+    },
+    {
+     "path": "dflash-Qwen3-8B-BF16.gguf",
+     "bytes": 2103290336,
+     "lfsSha256": "049b75d57a0f54b92784c56da7c0de045ff45f2497eb10f62501efe3e17fbd37",
+     "variantName": "ggml-org/dflash-Qwen3-8B-BF16",
+     "isQwen3_8BWeights": false,
+     "excludeReason": "投机解码草稿模型的旁车文件，不是 Qwen3-8B 主权重（GGUF general.architecture=dflash、size_label 1.0B/1.1B、张量数 58/62，已读头部核实），不计入档位"
+    },
+    {
+     "path": "dflash-Qwen3-8B-Q8_0.gguf",
+     "bytes": 1120250336,
+     "lfsSha256": "89a3d462b8e945c602599a91ab2329aa387f677d88383d0e23253b9f0082e502",
+     "variantName": "ggml-org/dflash-Qwen3-8B-Q8_0",
+     "isQwen3_8BWeights": false,
+     "excludeReason": "投机解码草稿模型的旁车文件，不是 Qwen3-8B 主权重（GGUF general.architecture=dflash、size_label 1.0B/1.1B、张量数 58/62，已读头部核实），不计入档位"
+    },
+    {
+     "path": "dspark-Qwen3-8B-BF16.gguf",
+     "bytes": 2258881504,
+     "lfsSha256": "75ff5ecc1b8148e95a2cd7f062a8ce94c4d283ce26d24f691e4d97ab27b1d540",
+     "variantName": "ggml-org/dspark-Qwen3-8B-BF16",
+     "isQwen3_8BWeights": false,
+     "excludeReason": "投机解码草稿模型的旁车文件，不是 Qwen3-8B 主权重（GGUF general.architecture=dflash、size_label 1.0B/1.1B、张量数 58/62，已读头部核实），不计入档位"
+    },
+    {
+     "path": "dspark-Qwen3-8B-Q8_0.gguf",
+     "bytes": 1202912192,
+     "lfsSha256": "441880f9a7f10021c2f50702d845702ce39fab95753d2264f27011f32e649252",
+     "variantName": "ggml-org/dspark-Qwen3-8B-Q8_0",
+     "isQwen3_8BWeights": false,
+     "excludeReason": "投机解码草稿模型的旁车文件，不是 Qwen3-8B 主权重（GGUF general.architecture=dflash、size_label 1.0B/1.1B、张量数 58/62，已读头部核实），不计入档位"
+    }
+   ]
+  }
+ ],
+ "ggufReposUnavailable": [
+  {
+   "repoId": "bartowski/Qwen3-8B-GGUF",
+   "apiUrl": "https://huggingface.co/api/models/bartowski/Qwen3-8B-GGUF?blobs=true",
+   "httpStatus": 401,
+   "response": "{\"error\":\"Invalid username or password.\"}",
+   "note": "经代理匿名访问返回 401，未取得文件列表；本账不含 bartowski 档位（替代口径：Qwen 官方 + unsloth + ggml-org，共 32 个 GGUF 文件）"
+  }
+ ],
+ "ggmlTypes": {
+  "F32": {
+   "typeId": 0,
+   "blockElements": 1,
+   "bytesPerBlock": 4
+  },
+  "Q4_1": {
+   "typeId": 3,
+   "blockElements": 32,
+   "bytesPerBlock": 20
+  },
+  "Q5_0": {
+   "typeId": 6,
+   "blockElements": 32,
+   "bytesPerBlock": 22
+  },
+  "Q8_0": {
+   "typeId": 8,
+   "blockElements": 32,
+   "bytesPerBlock": 34
+  },
+  "Q2_K": {
+   "typeId": 10,
+   "blockElements": 256,
+   "bytesPerBlock": 84
+  },
+  "Q3_K": {
+   "typeId": 11,
+   "blockElements": 256,
+   "bytesPerBlock": 110
+  },
+  "Q4_K": {
+   "typeId": 12,
+   "blockElements": 256,
+   "bytesPerBlock": 144
+  },
+  "Q5_K": {
+   "typeId": 13,
+   "blockElements": 256,
+   "bytesPerBlock": 176
+  },
+  "Q6_K": {
+   "typeId": 14,
+   "blockElements": 256,
+   "bytesPerBlock": 210
+  },
+  "IQ2_XXS": {
+   "typeId": 16,
+   "blockElements": 256,
+   "bytesPerBlock": 66
+  },
+  "IQ2_XS": {
+   "typeId": 17,
+   "blockElements": 256,
+   "bytesPerBlock": 74
+  },
+  "IQ3_XXS": {
+   "typeId": 18,
+   "blockElements": 256,
+   "bytesPerBlock": 98
+  },
+  "IQ1_S": {
+   "typeId": 19,
+   "blockElements": 256,
+   "bytesPerBlock": 50
+  },
+  "IQ4_NL": {
+   "typeId": 20,
+   "blockElements": 32,
+   "bytesPerBlock": 18
+  },
+  "IQ3_S": {
+   "typeId": 21,
+   "blockElements": 256,
+   "bytesPerBlock": 110
+  },
+  "IQ2_S": {
+   "typeId": 22,
+   "blockElements": 256,
+   "bytesPerBlock": 82
+  },
+  "IQ4_XS": {
+   "typeId": 23,
+   "blockElements": 256,
+   "bytesPerBlock": 136
+  },
+  "IQ1_M": {
+   "typeId": 29,
+   "blockElements": 256,
+   "bytesPerBlock": 56
+  },
+  "BF16": {
+   "typeId": 30,
+   "blockElements": 1,
+   "bytesPerBlock": 2
+  }
+ },
+ "ggufHeaders": [
+  {
+   "repoId": "Qwen/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-Q4_K_M.gguf",
+   "variantName": "Qwen/Qwen3-8B-Q4_K_M",
+   "url": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q4_K_M.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 5027783488,
+   "fetchedAtUtc": "2026-11-24T05:06:03Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.146,
+   "bytesFetchedSha256": "b6e075608fe776b097ec9e2c38cb751a7117ae63ccf832729e072be62fadfe98",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 28,
+    "alignment": 32,
+    "headerBytes": 5956403,
+    "dataStart": 5956416
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3 8B Awq Compatible Instruct",
+    "general.finetune": "awq-compatible-Instruct",
+    "general.basename": "Qwen3",
+    "general.size_label": "8B",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 15
+   },
+   "tokenizerMetadataBytes": 5931722,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 5021827072,
+    "paddedTensorBytes": 5021827072,
+    "fileSizeBytes": 5027783488,
+    "nonTensorBytes": 5956416
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 4161261568
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 350060544,
+     "tensor": "token_embd.weight",
+     "type": "Q4_K",
+     "ne": [4096, 151936],
+     "rowBytes": 2304
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 510504960,
+     "tensor": "output.weight",
+     "type": "Q6_K",
+     "ne": [4096, 151936],
+     "rowBytes": 3360
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q6_K", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q4_K", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "Q4_K", "4096x1024", "0-35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "Q4_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "Q4_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q6_K", "4096x1024", "0-3,6,9,12,15,18,21,24,27,30-35"],
+    ["blk.%d.ffn_down.weight", "Q6_K", "12288x4096", "0-3,6,9,12,15,18,21,24,27,30-35"],
+    ["blk.%d.ffn_gate.weight", "Q4_K", "4096x12288", "0-35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "Q4_K", "4096x12288", "0-35"],
+    ["blk.%d.attn_v.weight", "Q4_K", "4096x1024", "4-5,7-8,10-11,13-14,16-17,19-20,22-23,25-26,28-29"],
+    ["blk.%d.ffn_down.weight", "Q4_K", "12288x4096", "4-5,7-8,10-11,13-14,16-17,19-20,22-23,25-26,28-29"]
+   ]
+  },
+  {
+   "repoId": "Qwen/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-Q5_0.gguf",
+   "variantName": "Qwen/Qwen3-8B-Q5_0",
+   "url": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q5_0.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 5720761152,
+   "fetchedAtUtc": "2026-11-24T10:23:31Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.1283,
+   "bytesFetchedSha256": "880d7a64cf9a4276d595b0c8be61d41209da621931bbc4fbde76996bc5603c38",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 28,
+    "alignment": 32,
+    "headerBytes": 5956403,
+    "dataStart": 5956416
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3 8B Awq Compatible Instruct",
+    "general.finetune": "awq-compatible-Instruct",
+    "general.basename": "Qwen3",
+    "general.size_label": "8B",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 8
+   },
+   "tokenizerMetadataBytes": 5931722,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 5714804736,
+    "paddedTensorBytes": 5714804736,
+    "fileSizeBytes": 5720761152,
+    "nonTensorBytes": 5956416
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 4776448000
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 427851776,
+     "tensor": "token_embd.weight",
+     "type": "Q5_0",
+     "ne": [4096, 151936],
+     "rowBytes": 2816
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 510504960,
+     "tensor": "output.weight",
+     "type": "Q6_K",
+     "ne": [4096, 151936],
+     "rowBytes": 3360
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q6_K", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q5_0", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "Q5_0", "4096x1024", "0-35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "Q5_0", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "Q5_0", "4096x4096", "0-35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q5_0", "4096x1024", "0-35"],
+    ["blk.%d.ffn_down.weight", "Q5_0", "12288x4096", "0-35"],
+    ["blk.%d.ffn_gate.weight", "Q5_0", "4096x12288", "0-35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "Q5_0", "4096x12288", "0-35"]
+   ]
+  },
+  {
+   "repoId": "Qwen/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-Q5_K_M.gguf",
+   "variantName": "Qwen/Qwen3-8B-Q5_K_M",
+   "url": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q5_K_M.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 5851112224,
+   "fetchedAtUtc": "2026-11-24T10:23:40Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.1254,
+   "bytesFetchedSha256": "c461f7eaf0df1ee44063ba2b244ef46ff86c84382d15045bb7e6ad8080986286",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 28,
+    "alignment": 32,
+    "headerBytes": 5956373,
+    "dataStart": 5956384
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3 8B Instruct",
+    "general.finetune": "Instruct",
+    "general.basename": "Qwen3",
+    "general.size_label": "8B",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 17
+   },
+   "tokenizerMetadataBytes": 5931722,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 5845155840,
+    "paddedTensorBytes": 5845155840,
+    "fileSizeBytes": 5851112224,
+    "nonTensorBytes": 5956384
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 4906799104
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 427851776,
+     "tensor": "token_embd.weight",
+     "type": "Q5_K",
+     "ne": [4096, 151936],
+     "rowBytes": 2816
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 510504960,
+     "tensor": "output.weight",
+     "type": "Q6_K",
+     "ne": [4096, 151936],
+     "rowBytes": 3360
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q6_K", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q5_K", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "Q5_K", "4096x1024", "0-35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "Q5_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "Q5_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q6_K", "4096x1024", "0-3,6,9,12,15,18,21,24,27,30-35"],
+    ["blk.%d.ffn_down.weight", "Q6_K", "12288x4096", "0-3,6,9,12,15,18,21,24,27,30-35"],
+    ["blk.%d.ffn_gate.weight", "Q5_K", "4096x12288", "0-35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "Q5_K", "4096x12288", "0-35"],
+    ["blk.%d.attn_v.weight", "Q5_K", "4096x1024", "4-5,7-8,10-11,13-14,16-17,19-20,22-23,25-26,28-29"],
+    ["blk.%d.ffn_down.weight", "Q5_K", "12288x4096", "4-5,7-8,10-11,13-14,16-17,19-20,22-23,25-26,28-29"]
+   ]
+  },
+  {
+   "repoId": "Qwen/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-Q6_K.gguf",
+   "variantName": "Qwen/Qwen3-8B-Q6_K",
+   "url": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q6_K.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 6725899040,
+   "fetchedAtUtc": "2026-11-24T10:23:51Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.1091,
+   "bytesFetchedSha256": "713c41e942c0f54311aa97c71c4b334f881010a29cafe009e89e768bbb3db711",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 28,
+    "alignment": 32,
+    "headerBytes": 5956373,
+    "dataStart": 5956384
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3 8B Instruct",
+    "general.finetune": "Instruct",
+    "general.basename": "Qwen3",
+    "general.size_label": "8B",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 18
+   },
+   "tokenizerMetadataBytes": 5931722,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 6719942656,
+    "paddedTensorBytes": 6719942656,
+    "fileSizeBytes": 6725899040,
+    "nonTensorBytes": 5956384
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 5698932736
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 510504960,
+     "tensor": "token_embd.weight",
+     "type": "Q6_K",
+     "ne": [4096, 151936],
+     "rowBytes": 3360
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 510504960,
+     "tensor": "output.weight",
+     "type": "Q6_K",
+     "ne": [4096, 151936],
+     "rowBytes": 3360
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q6_K", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q6_K", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "Q6_K", "4096x1024", "0-35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "Q6_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "Q6_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q6_K", "4096x1024", "0-35"],
+    ["blk.%d.ffn_down.weight", "Q6_K", "12288x4096", "0-35"],
+    ["blk.%d.ffn_gate.weight", "Q6_K", "4096x12288", "0-35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "Q6_K", "4096x12288", "0-35"]
+   ]
+  },
+  {
+   "repoId": "Qwen/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-Q8_0.gguf",
+   "variantName": "Qwen/Qwen3-8B-Q8_0",
+   "url": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q8_0.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 8709518112,
+   "fetchedAtUtc": "2026-11-24T10:24:00Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.0843,
+   "bytesFetchedSha256": "e807142419cd16af065a7ace2037987d0016e3324771ed204d33b960c84ec389",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 28,
+    "alignment": 32,
+    "headerBytes": 5956373,
+    "dataStart": 5956384
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3 8B Instruct",
+    "general.finetune": "Instruct",
+    "general.basename": "Qwen3",
+    "general.size_label": "8B",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 7
+   },
+   "tokenizerMetadataBytes": 5931722,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 8703561728,
+    "paddedTensorBytes": 8703561728,
+    "fileSizeBytes": 8709518112,
+    "nonTensorBytes": 5956384
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 7381110784
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 661225472,
+     "tensor": "token_embd.weight",
+     "type": "Q8_0",
+     "ne": [4096, 151936],
+     "rowBytes": 4352
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 661225472,
+     "tensor": "output.weight",
+     "type": "Q8_0",
+     "ne": [4096, 151936],
+     "rowBytes": 4352
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q8_0", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q8_0", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "Q8_0", "4096x1024", "0-35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "Q8_0", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "Q8_0", "4096x4096", "0-35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q8_0", "4096x1024", "0-35"],
+    ["blk.%d.ffn_down.weight", "Q8_0", "12288x4096", "0-35"],
+    ["blk.%d.ffn_gate.weight", "Q8_0", "4096x12288", "0-35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "Q8_0", "4096x12288", "0-35"]
+   ]
+  },
+  {
+   "repoId": "ggml-org/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-BF16.gguf",
+   "variantName": "ggml-org/Qwen3-8B-BF16",
+   "url": "https://huggingface.co/ggml-org/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-BF16.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 16388044096,
+   "fetchedAtUtc": "2026-11-24T10:24:09Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.0448,
+   "bytesFetchedSha256": "158fdd971313bbf8b4d95efd2cf9aac3cdef23fbf78a8b471fe272025a0233fa",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 36,
+    "alignment": 32,
+    "headerBytes": 5956905,
+    "dataStart": 5956928
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.sampling.top_k": 20,
+    "general.sampling.top_p": 0.949999988079071,
+    "general.sampling.temp": 0.6000000238418579,
+    "general.name": "Qwen3-8B",
+    "general.size_label": "8.2B",
+    "general.license": "apache-2.0",
+    "general.license.link": "https://huggingface.co/Qwen/Qwen3-8B/blob/main/LICENSE",
+    "general.base_model.count": 1,
+    "general.base_model.0.name": "Qwen3 8B Base",
+    "general.base_model.0.organization": "Qwen",
+    "general.base_model.0.repo_url": "https://huggingface.co/Qwen/Qwen3-8B-Base",
+    "general.tags": ["text-generation"],
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.file_type": 32,
+    "general.quantization_version": 2
+   },
+   "tokenizerMetadataBytes": 5931790,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 16382087168,
+    "paddedTensorBytes": 16382087168,
+    "fileSizeBytes": 16388044096,
+    "nonTensorBytes": 5956928
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 13892767744
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 1244659712,
+     "tensor": "token_embd.weight",
+     "type": "BF16",
+     "ne": [4096, 151936],
+     "rowBytes": 8192
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 1244659712,
+     "tensor": "output.weight",
+     "type": "BF16",
+     "ne": [4096, 151936],
+     "rowBytes": 8192
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["token_embd.weight", "BF16", "4096x151936", null],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_down.weight", "BF16", "12288x4096", "0-35"],
+    ["blk.%d.ffn_gate.weight", "BF16", "4096x12288", "0-35"],
+    ["blk.%d.ffn_up.weight", "BF16", "4096x12288", "0-35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_k.weight", "BF16", "4096x1024", "0-35"],
+    ["blk.%d.attn_output.weight", "BF16", "4096x4096", "0-35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_q.weight", "BF16", "4096x4096", "0-35"],
+    ["blk.%d.attn_v.weight", "BF16", "4096x1024", "0-35"],
+    ["output_norm.weight", "F32", "4096", null],
+    ["output.weight", "BF16", "4096x151936", null]
+   ]
+  },
+  {
+   "repoId": "ggml-org/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-Q8_0.gguf",
+   "variantName": "ggml-org/Qwen3-8B-Q8_0",
+   "url": "https://huggingface.co/ggml-org/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q8_0.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 8709518656,
+   "fetchedAtUtc": "2026-11-24T10:24:20Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.0843,
+   "bytesFetchedSha256": "738dae7f6e1b2e1ab5b4e0e07268fdfcac2227b861701c76245c8a1980b6be1c",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 36,
+    "alignment": 32,
+    "headerBytes": 5956905,
+    "dataStart": 5956928
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.sampling.top_k": 20,
+    "general.sampling.top_p": 0.949999988079071,
+    "general.sampling.temp": 0.6000000238418579,
+    "general.name": "Qwen3-8B",
+    "general.size_label": "8.2B",
+    "general.license": "apache-2.0",
+    "general.license.link": "https://huggingface.co/Qwen/Qwen3-8B/blob/main/LICENSE",
+    "general.base_model.count": 1,
+    "general.base_model.0.name": "Qwen3 8B Base",
+    "general.base_model.0.organization": "Qwen",
+    "general.base_model.0.repo_url": "https://huggingface.co/Qwen/Qwen3-8B-Base",
+    "general.tags": ["text-generation"],
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 7
+   },
+   "tokenizerMetadataBytes": 5931790,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 8703561728,
+    "paddedTensorBytes": 8703561728,
+    "fileSizeBytes": 8709518656,
+    "nonTensorBytes": 5956928
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 7381110784
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 661225472,
+     "tensor": "token_embd.weight",
+     "type": "Q8_0",
+     "ne": [4096, 151936],
+     "rowBytes": 4352
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 661225472,
+     "tensor": "output.weight",
+     "type": "Q8_0",
+     "ne": [4096, 151936],
+     "rowBytes": 4352
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q8_0", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q8_0", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "Q8_0", "4096x1024", "0-35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "Q8_0", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "Q8_0", "4096x4096", "0-35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q8_0", "4096x1024", "0-35"],
+    ["blk.%d.ffn_down.weight", "Q8_0", "12288x4096", "0-35"],
+    ["blk.%d.ffn_gate.weight", "Q8_0", "4096x12288", "0-35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "Q8_0", "4096x12288", "0-35"]
+   ]
+  },
+  {
+   "repoId": "ggml-org/Qwen3-8B-GGUF",
+   "path": "dflash-Qwen3-8B-Q8_0.gguf",
+   "variantName": "ggml-org/dflash-Qwen3-8B-Q8_0",
+   "url": "https://huggingface.co/ggml-org/Qwen3-8B-GGUF/resolve/main/dflash-Qwen3-8B-Q8_0.gguf",
+   "isQwen3_8BWeights": false,
+   "fileSizeBytes": 1120250336,
+   "fetchedAtUtc": "2026-11-24T06:03:17Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.6552,
+   "bytesFetchedSha256": "cefd44f2a7c0d89bf16aa0f150a98ea33dc5c4e7c9f7ff0cebfb8d3d7381fa8a",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 58,
+    "metadataKvCount": 31,
+    "alignment": 32,
+    "headerBytes": 5936577,
+    "dataStart": 5936608
+   },
+   "metadata": {
+    "general.architecture": "dflash",
+    "general.type": "model",
+    "general.name": "Qwen3-8B",
+    "general.size_label": "1.0B",
+    "general.license": "mit",
+    "general.tags": ["dflash", "speculative-decoding", "diffusion", "efficiency", "flash-decoding", "qwen", "diffusion-language-model", "text-generation"],
+    "dflash.block_count": 5,
+    "dflash.context_length": 40960,
+    "dflash.embedding_length": 4096,
+    "dflash.feed_forward_length": 12288,
+    "dflash.attention.head_count": 32,
+    "dflash.attention.head_count_kv": 8,
+    "dflash.rope.freq_base": 1000000.0,
+    "dflash.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "dflash.attention.key_length": 128,
+    "dflash.attention.value_length": 128,
+    "dflash.block_size": 16,
+    "dflash.target_layers": [2, 10, 18, 26, 34],
+    "general.quantization_version": 2,
+    "general.file_type": 7
+   },
+   "tokenizerMetadataBytes": 5931794,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": false,
+   "hasTokenEmbdWeight": false,
+   "totals": {
+    "tensorCount": 58,
+    "elements": 1048626432,
+    "tensorBytes": 1114313728,
+    "paddedTensorBytes": 1114313728,
+    "fileSizeBytes": 1120250336,
+    "nonTensorBytes": 5936608
+   },
+   "blocks": null,
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": null
+  },
+  {
+   "repoId": "ggml-org/Qwen3-8B-GGUF",
+   "path": "dspark-Qwen3-8B-Q8_0.gguf",
+   "variantName": "ggml-org/dspark-Qwen3-8B-Q8_0",
+   "url": "https://huggingface.co/ggml-org/Qwen3-8B-GGUF/resolve/main/dspark-Qwen3-8B-Q8_0.gguf",
+   "isQwen3_8BWeights": false,
+   "fileSizeBytes": 1202912192,
+   "fetchedAtUtc": "2026-11-24T10:18:56Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.6102,
+   "bytesFetchedSha256": "46b4b85909506eac0303aab655cda8aa66b7a130f9325a08b9065ade11aa870f",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 62,
+    "metadataKvCount": 29,
+    "alignment": 32,
+    "headerBytes": 5936543,
+    "dataStart": 5936544
+   },
+   "metadata": {
+    "general.architecture": "dflash",
+    "general.type": "model",
+    "general.name": "Qwen3-8B",
+    "general.size_label": "1.1B",
+    "dflash.block_count": 5,
+    "dflash.context_length": 40960,
+    "dflash.embedding_length": 4096,
+    "dflash.feed_forward_length": 12288,
+    "dflash.attention.head_count": 32,
+    "dflash.attention.head_count_kv": 8,
+    "dflash.rope.freq_base": 1000000.0,
+    "dflash.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "dflash.attention.key_length": 128,
+    "dflash.attention.value_length": 128,
+    "dflash.block_size": 7,
+    "dflash.target_layers": [2, 10, 18, 26, 34],
+    "general.quantization_version": 2,
+    "general.file_type": 7
+   },
+   "tokenizerMetadataBytes": 5931794,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": false,
+   "hasTokenEmbdWeight": false,
+   "totals": {
+    "tensorCount": 62,
+    "elements": 1126422017,
+    "tensorBytes": 1196975620,
+    "paddedTensorBytes": 1196975648,
+    "fileSizeBytes": 1202912192,
+    "nonTensorBytes": 5936544
+   },
+   "blocks": null,
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": null
+  },
+  {
+   "repoId": "unsloth/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-BF16.gguf",
+   "variantName": "unsloth/Qwen3-8B-BF16",
+   "url": "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-BF16.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 16388044384,
+   "fetchedAtUtc": "2026-11-24T05:23:44Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.0448,
+   "bytesFetchedSha256": "149b9c92aed50ea4b558de6c8cabbe406c7877964b99c5ba6dcde163d50efe11",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 28,
+    "alignment": 32,
+    "headerBytes": 5957198,
+    "dataStart": 5957216
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3-8B",
+    "general.basename": "Qwen3-8B",
+    "general.quantized_by": "Unsloth",
+    "general.size_label": "8B",
+    "general.repo_url": "https://huggingface.co/unsloth",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.file_type": 32,
+    "general.quantization_version": 2
+   },
+   "tokenizerMetadataBytes": 5932523,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 16382087168,
+    "paddedTensorBytes": 16382087168,
+    "fileSizeBytes": 16388044384,
+    "nonTensorBytes": 5957216
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 13892767744
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 1244659712,
+     "tensor": "token_embd.weight",
+     "type": "BF16",
+     "ne": [4096, 151936],
+     "rowBytes": 8192
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 1244659712,
+     "tensor": "output.weight",
+     "type": "BF16",
+     "ne": [4096, 151936],
+     "rowBytes": 8192
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["token_embd.weight", "BF16", "4096x151936", null],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_down.weight", "BF16", "12288x4096", "0-35"],
+    ["blk.%d.ffn_gate.weight", "BF16", "4096x12288", "0-35"],
+    ["blk.%d.ffn_up.weight", "BF16", "4096x12288", "0-35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_k.weight", "BF16", "4096x1024", "0-35"],
+    ["blk.%d.attn_output.weight", "BF16", "4096x4096", "0-35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_q.weight", "BF16", "4096x4096", "0-35"],
+    ["blk.%d.attn_v.weight", "BF16", "4096x1024", "0-35"],
+    ["output.weight", "BF16", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null]
+   ]
+  },
+  {
+   "repoId": "unsloth/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-IQ4_NL.gguf",
+   "variantName": "unsloth/Qwen3-8B-IQ4_NL",
+   "url": "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-IQ4_NL.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 4793624384,
+   "fetchedAtUtc": "2026-11-24T10:24:59Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.1531,
+   "bytesFetchedSha256": "d47e16705f8153ea57a348540ca080f1d7af8b7728c0a151e7b60ba1c0088a82",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 32,
+    "alignment": 32,
+    "headerBytes": 5957439,
+    "dataStart": 5957440
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3-8B",
+    "general.basename": "Qwen3-8B",
+    "general.quantized_by": "Unsloth",
+    "general.size_label": "8B",
+    "general.repo_url": "https://huggingface.co/unsloth",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 25,
+    "quantize.imatrix.file": "Qwen3-8B-GGUF/imatrix_unsloth.dat",
+    "quantize.imatrix.dataset": "unsloth_calibration_Qwen3-8B.txt",
+    "quantize.imatrix.entries_count": 252,
+    "quantize.imatrix.chunks_count": 685
+   },
+   "tokenizerMetadataBytes": 5932523,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 4787666944,
+    "paddedTensorBytes": 4787666944,
+    "fileSizeBytes": 4793624384,
+    "nonTensorBytes": 5957440
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 3927101440
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 350060544,
+     "tensor": "token_embd.weight",
+     "type": "Q4_K",
+     "ne": [4096, 151936],
+     "rowBytes": 2304
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 510504960,
+     "tensor": "output.weight",
+     "type": "Q6_K",
+     "ne": [4096, 151936],
+     "rowBytes": 3360
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q6_K", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q4_K", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "IQ4_NL", "4096x1024", "0-35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "IQ4_NL", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "IQ4_NL", "4096x4096", "0-35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q5_K", "4096x1024", "0-35"],
+    ["blk.%d.ffn_down.weight", "IQ4_NL", "12288x4096", "0-35"],
+    ["blk.%d.ffn_gate.weight", "IQ4_NL", "4096x12288", "0-35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "IQ4_NL", "4096x12288", "0-35"]
+   ]
+  },
+  {
+   "repoId": "unsloth/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-IQ4_XS.gguf",
+   "variantName": "unsloth/Qwen3-8B-IQ4_XS",
+   "url": "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-IQ4_XS.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 4581287744,
+   "fetchedAtUtc": "2026-11-24T10:33:35Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.1602,
+   "bytesFetchedSha256": "42c0b9a35c44d996a8daca635258efdfa4549899b798a254fb1640cca74e99d0",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 32,
+    "alignment": 32,
+    "headerBytes": 5957439,
+    "dataStart": 5957440
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3-8B",
+    "general.basename": "Qwen3-8B",
+    "general.quantized_by": "Unsloth",
+    "general.size_label": "8B",
+    "general.repo_url": "https://huggingface.co/unsloth",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 30,
+    "quantize.imatrix.file": "Qwen3-8B-GGUF/imatrix_unsloth.dat",
+    "quantize.imatrix.dataset": "unsloth_calibration_Qwen3-8B.txt",
+    "quantize.imatrix.entries_count": 252,
+    "quantize.imatrix.chunks_count": 685
+   },
+   "tokenizerMetadataBytes": 5932523,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 4575330304,
+    "paddedTensorBytes": 4575330304,
+    "fileSizeBytes": 4581287744,
+    "nonTensorBytes": 5957440
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 3714764800
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 350060544,
+     "tensor": "token_embd.weight",
+     "type": "Q4_K",
+     "ne": [4096, 151936],
+     "rowBytes": 2304
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 510504960,
+     "tensor": "output.weight",
+     "type": "Q6_K",
+     "ne": [4096, 151936],
+     "rowBytes": 3360
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q6_K", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q4_K", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "IQ4_XS", "4096x1024", "0-35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "IQ4_XS", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "IQ4_XS", "4096x4096", "0-35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q5_K", "4096x1024", "0-35"],
+    ["blk.%d.ffn_down.weight", "IQ4_XS", "12288x4096", "0-35"],
+    ["blk.%d.ffn_gate.weight", "IQ4_XS", "4096x12288", "0-35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "IQ4_XS", "4096x12288", "0-35"]
+   ]
+  },
+  {
+   "repoId": "unsloth/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-Q2_K.gguf",
+   "variantName": "unsloth/Qwen3-8B-Q2_K",
+   "url": "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q2_K.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 3281733440,
+   "fetchedAtUtc": "2026-11-24T05:26:47Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.2237,
+   "bytesFetchedSha256": "38510cd0f483e24d90fef384fbaa513c9047fce266693ab473d00fb75d686345",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 32,
+    "alignment": 32,
+    "headerBytes": 5957439,
+    "dataStart": 5957440
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3-8B",
+    "general.basename": "Qwen3-8B",
+    "general.quantized_by": "Unsloth",
+    "general.size_label": "8B",
+    "general.repo_url": "https://huggingface.co/unsloth",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 10,
+    "quantize.imatrix.file": "Qwen3-8B-GGUF/imatrix_unsloth.dat",
+    "quantize.imatrix.dataset": "unsloth_calibration_Qwen3-8B.txt",
+    "quantize.imatrix.entries_count": 252,
+    "quantize.imatrix.chunks_count": 685
+   },
+   "tokenizerMetadataBytes": 5932523,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 3275776000,
+    "paddedTensorBytes": 3275776000,
+    "fileSizeBytes": 3281733440,
+    "nonTensorBytes": 5957440
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 2561069056
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 204201984,
+     "tensor": "token_embd.weight",
+     "type": "Q2_K",
+     "ne": [4096, 151936],
+     "rowBytes": 1344
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 510504960,
+     "tensor": "output.weight",
+     "type": "Q6_K",
+     "ne": [4096, 151936],
+     "rowBytes": 3360
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q6_K", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q2_K", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "Q2_K", "4096x1024", "0-35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "Q3_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "Q2_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q4_K", "4096x1024", "0-35"],
+    ["blk.%d.ffn_down.weight", "Q3_K", "12288x4096", "0-35"],
+    ["blk.%d.ffn_gate.weight", "Q2_K", "4096x12288", "0-35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "Q2_K", "4096x12288", "0-35"]
+   ]
+  },
+  {
+   "repoId": "unsloth/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-Q2_K_L.gguf",
+   "variantName": "unsloth/Qwen3-8B-Q2_K_L",
+   "url": "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q2_K_L.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 3427592000,
+   "fetchedAtUtc": "2026-11-24T06:02:53Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.2141,
+   "bytesFetchedSha256": "743da16a6fe2d8566b4784c664372221864bdacd698b225692d6960419339a17",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 32,
+    "alignment": 32,
+    "headerBytes": 5957439,
+    "dataStart": 5957440
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3-8B",
+    "general.basename": "Qwen3-8B",
+    "general.quantized_by": "Unsloth",
+    "general.size_label": "8B",
+    "general.repo_url": "https://huggingface.co/unsloth",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 10,
+    "quantize.imatrix.file": "Qwen3-8B-GGUF/imatrix_unsloth.dat",
+    "quantize.imatrix.dataset": "unsloth_calibration_Qwen3-8B.txt",
+    "quantize.imatrix.entries_count": 252,
+    "quantize.imatrix.chunks_count": 685
+   },
+   "tokenizerMetadataBytes": 5932523,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 3421634560,
+    "paddedTensorBytes": 3421634560,
+    "fileSizeBytes": 3427592000,
+    "nonTensorBytes": 5957440
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 2561069056
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 350060544,
+     "tensor": "token_embd.weight",
+     "type": "Q4_K",
+     "ne": [4096, 151936],
+     "rowBytes": 2304
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 510504960,
+     "tensor": "output.weight",
+     "type": "Q6_K",
+     "ne": [4096, 151936],
+     "rowBytes": 3360
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q6_K", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q4_K", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "Q2_K", "4096x1024", "0-35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "Q3_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "Q2_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q4_K", "4096x1024", "0-35"],
+    ["blk.%d.ffn_down.weight", "Q3_K", "12288x4096", "0-35"],
+    ["blk.%d.ffn_gate.weight", "Q2_K", "4096x12288", "0-35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "Q2_K", "4096x12288", "0-35"]
+   ]
+  },
+  {
+   "repoId": "unsloth/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-Q3_K_M.gguf",
+   "variantName": "unsloth/Qwen3-8B-Q3_K_M",
+   "url": "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q3_K_M.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 4124161856,
+   "fetchedAtUtc": "2026-11-24T05:27:54Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.178,
+   "bytesFetchedSha256": "8cec8d45d7066b40fe9fb355d63e057b1209788c32e8e059f48efc586118d8d8",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 32,
+    "alignment": 32,
+    "headerBytes": 5957439,
+    "dataStart": 5957440
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3-8B",
+    "general.basename": "Qwen3-8B",
+    "general.quantized_by": "Unsloth",
+    "general.size_label": "8B",
+    "general.repo_url": "https://huggingface.co/unsloth",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 12,
+    "quantize.imatrix.file": "Qwen3-8B-GGUF/imatrix_unsloth.dat",
+    "quantize.imatrix.dataset": "unsloth_calibration_Qwen3-8B.txt",
+    "quantize.imatrix.entries_count": 252,
+    "quantize.imatrix.chunks_count": 685
+   },
+   "tokenizerMetadataBytes": 5932523,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 4118204416,
+    "paddedTensorBytes": 4118204416,
+    "fileSizeBytes": 4124161856,
+    "nonTensorBytes": 5957440
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 3340292096
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 267407360,
+     "tensor": "token_embd.weight",
+     "type": "Q3_K",
+     "ne": [4096, 151936],
+     "rowBytes": 1760
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 510504960,
+     "tensor": "output.weight",
+     "type": "Q6_K",
+     "ne": [4096, 151936],
+     "rowBytes": 3360
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q6_K", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q3_K", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "Q3_K", "4096x1024", "0-35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "Q4_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "Q3_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q5_K", "4096x1024", "0-1"],
+    ["blk.%d.ffn_down.weight", "Q5_K", "12288x4096", "0-1"],
+    ["blk.%d.ffn_gate.weight", "Q3_K", "4096x12288", "0-35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "Q3_K", "4096x12288", "0-35"],
+    ["blk.%d.attn_v.weight", "Q4_K", "4096x1024", "2-35"],
+    ["blk.%d.ffn_down.weight", "Q4_K", "12288x4096", "2-35"]
+   ]
+  },
+  {
+   "repoId": "unsloth/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-Q3_K_S.gguf",
+   "variantName": "unsloth/Qwen3-8B-Q3_K_S",
+   "url": "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q3_K_S.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 3769612096,
+   "fetchedAtUtc": "2026-11-24T10:24:41Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.1947,
+   "bytesFetchedSha256": "c18a84685e18dc3b911c32298ef91f1e91c031ad3d75d378598981334f9e1eb4",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 32,
+    "alignment": 32,
+    "headerBytes": 5957439,
+    "dataStart": 5957440
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3-8B",
+    "general.basename": "Qwen3-8B",
+    "general.quantized_by": "Unsloth",
+    "general.size_label": "8B",
+    "general.repo_url": "https://huggingface.co/unsloth",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 11,
+    "quantize.imatrix.file": "Qwen3-8B-GGUF/imatrix_unsloth.dat",
+    "quantize.imatrix.dataset": "unsloth_calibration_Qwen3-8B.txt",
+    "quantize.imatrix.entries_count": 252,
+    "quantize.imatrix.chunks_count": 685
+   },
+   "tokenizerMetadataBytes": 5932523,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 3763654656,
+    "paddedTensorBytes": 3763654656,
+    "fileSizeBytes": 3769612096,
+    "nonTensorBytes": 5957440
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 2985742336
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 267407360,
+     "tensor": "token_embd.weight",
+     "type": "Q3_K",
+     "ne": [4096, 151936],
+     "rowBytes": 1760
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 510504960,
+     "tensor": "output.weight",
+     "type": "Q6_K",
+     "ne": [4096, 151936],
+     "rowBytes": 3360
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q6_K", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q3_K", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "Q3_K", "4096x1024", "0-35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "Q3_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "Q3_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q3_K", "4096x1024", "0-35"],
+    ["blk.%d.ffn_down.weight", "Q3_K", "12288x4096", "0-35"],
+    ["blk.%d.ffn_gate.weight", "Q3_K", "4096x12288", "0-35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "Q3_K", "4096x12288", "0-35"]
+   ]
+  },
+  {
+   "repoId": "unsloth/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-Q4_1.gguf",
+   "variantName": "unsloth/Qwen3-8B-Q4_1",
+   "url": "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q4_1.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 5247756096,
+   "fetchedAtUtc": "2026-11-24T10:25:48Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.1399,
+   "bytesFetchedSha256": "f211a8a67fd5b49ae5832fb20258f34bc64d600cef77e7afa03b9cf79a7457f8",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 32,
+    "alignment": 32,
+    "headerBytes": 5957439,
+    "dataStart": 5957440
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3-8B",
+    "general.basename": "Qwen3-8B",
+    "general.quantized_by": "Unsloth",
+    "general.size_label": "8B",
+    "general.repo_url": "https://huggingface.co/unsloth",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 3,
+    "quantize.imatrix.file": "Qwen3-8B-GGUF/imatrix_unsloth.dat",
+    "quantize.imatrix.dataset": "unsloth_calibration_Qwen3-8B.txt",
+    "quantize.imatrix.entries_count": 252,
+    "quantize.imatrix.chunks_count": 685
+   },
+   "tokenizerMetadataBytes": 5932523,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 5241798656,
+    "paddedTensorBytes": 5241798656,
+    "fileSizeBytes": 5247756096,
+    "nonTensorBytes": 5957440
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 4342337536
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 388956160,
+     "tensor": "token_embd.weight",
+     "type": "Q4_1",
+     "ne": [4096, 151936],
+     "rowBytes": 2560
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 510504960,
+     "tensor": "output.weight",
+     "type": "Q6_K",
+     "ne": [4096, 151936],
+     "rowBytes": 3360
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q6_K", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q4_1", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "Q4_1", "4096x1024", "0-35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "Q4_1", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "Q4_1", "4096x4096", "0-35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q4_1", "4096x1024", "0-35"],
+    ["blk.%d.ffn_down.weight", "Q4_1", "12288x4096", "0-35"],
+    ["blk.%d.ffn_gate.weight", "Q4_1", "4096x12288", "0-35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "Q4_1", "4096x12288", "0-35"]
+   ]
+  },
+  {
+   "repoId": "unsloth/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-Q4_K_M.gguf",
+   "variantName": "unsloth/Qwen3-8B-Q4_K_M",
+   "url": "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q4_K_M.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 5027784512,
+   "fetchedAtUtc": "2026-11-24T10:25:27Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.146,
+   "bytesFetchedSha256": "ed1a1c718efc2651729c59ba1479cd4e381571b7c4a05cb407c209674631eac0",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 32,
+    "alignment": 32,
+    "headerBytes": 5957439,
+    "dataStart": 5957440
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3-8B",
+    "general.basename": "Qwen3-8B",
+    "general.quantized_by": "Unsloth",
+    "general.size_label": "8B",
+    "general.repo_url": "https://huggingface.co/unsloth",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 15,
+    "quantize.imatrix.file": "Qwen3-8B-GGUF/imatrix_unsloth.dat",
+    "quantize.imatrix.dataset": "unsloth_calibration_Qwen3-8B.txt",
+    "quantize.imatrix.entries_count": 252,
+    "quantize.imatrix.chunks_count": 685
+   },
+   "tokenizerMetadataBytes": 5932523,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 5021827072,
+    "paddedTensorBytes": 5021827072,
+    "fileSizeBytes": 5027784512,
+    "nonTensorBytes": 5957440
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 4161261568
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 350060544,
+     "tensor": "token_embd.weight",
+     "type": "Q4_K",
+     "ne": [4096, 151936],
+     "rowBytes": 2304
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 510504960,
+     "tensor": "output.weight",
+     "type": "Q6_K",
+     "ne": [4096, 151936],
+     "rowBytes": 3360
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q6_K", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q4_K", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "Q4_K", "4096x1024", "0-35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "Q4_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "Q4_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q6_K", "4096x1024", "0-3,6,9,12,15,18,21,24,27,30-35"],
+    ["blk.%d.ffn_down.weight", "Q6_K", "12288x4096", "0-3,6,9,12,15,18,21,24,27,30-35"],
+    ["blk.%d.ffn_gate.weight", "Q4_K", "4096x12288", "0-35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "Q4_K", "4096x12288", "0-35"],
+    ["blk.%d.attn_v.weight", "Q4_K", "4096x1024", "4-5,7-8,10-11,13-14,16-17,19-20,22-23,25-26,28-29"],
+    ["blk.%d.ffn_down.weight", "Q4_K", "12288x4096", "4-5,7-8,10-11,13-14,16-17,19-20,22-23,25-26,28-29"]
+   ]
+  },
+  {
+   "repoId": "unsloth/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-Q4_K_S.gguf",
+   "variantName": "unsloth/Qwen3-8B-Q4_K_S",
+   "url": "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q4_K_S.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 4802012992,
+   "fetchedAtUtc": "2026-11-24T10:25:17Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.1529,
+   "bytesFetchedSha256": "abb3f7a9c816d0d252713d671cc6322ce17e61e3e1794d1ede2eb785642ebfa6",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 32,
+    "alignment": 32,
+    "headerBytes": 5957439,
+    "dataStart": 5957440
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3-8B",
+    "general.basename": "Qwen3-8B",
+    "general.quantized_by": "Unsloth",
+    "general.size_label": "8B",
+    "general.repo_url": "https://huggingface.co/unsloth",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 14,
+    "quantize.imatrix.file": "Qwen3-8B-GGUF/imatrix_unsloth.dat",
+    "quantize.imatrix.dataset": "unsloth_calibration_Qwen3-8B.txt",
+    "quantize.imatrix.entries_count": 252,
+    "quantize.imatrix.chunks_count": 685
+   },
+   "tokenizerMetadataBytes": 5932523,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 4796055552,
+    "paddedTensorBytes": 4796055552,
+    "fileSizeBytes": 4802012992,
+    "nonTensorBytes": 5957440
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 3935490048
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 350060544,
+     "tensor": "token_embd.weight",
+     "type": "Q4_K",
+     "ne": [4096, 151936],
+     "rowBytes": 2304
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 510504960,
+     "tensor": "output.weight",
+     "type": "Q6_K",
+     "ne": [4096, 151936],
+     "rowBytes": 3360
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q6_K", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q4_K", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "Q4_K", "4096x1024", "0-35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "Q4_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "Q4_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q5_K", "4096x1024", "0-3"],
+    ["blk.%d.ffn_down.weight", "Q5_K", "12288x4096", "0-3"],
+    ["blk.%d.ffn_gate.weight", "Q4_K", "4096x12288", "0-35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "Q4_K", "4096x12288", "0-35"],
+    ["blk.%d.attn_v.weight", "Q4_K", "4096x1024", "4-35"],
+    ["blk.%d.ffn_down.weight", "Q4_K", "12288x4096", "4-35"]
+   ]
+  },
+  {
+   "repoId": "unsloth/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-Q5_K_M.gguf",
+   "variantName": "unsloth/Qwen3-8B-Q5_K_M",
+   "url": "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q5_K_M.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 5851113280,
+   "fetchedAtUtc": "2026-11-24T10:26:07Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.1254,
+   "bytesFetchedSha256": "1373937f2cabfecd6a761c6ad23dd0824e365065d35fa1a6ab72cb26a2e319e2",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 32,
+    "alignment": 32,
+    "headerBytes": 5957439,
+    "dataStart": 5957440
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3-8B",
+    "general.basename": "Qwen3-8B",
+    "general.quantized_by": "Unsloth",
+    "general.size_label": "8B",
+    "general.repo_url": "https://huggingface.co/unsloth",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 17,
+    "quantize.imatrix.file": "Qwen3-8B-GGUF/imatrix_unsloth.dat",
+    "quantize.imatrix.dataset": "unsloth_calibration_Qwen3-8B.txt",
+    "quantize.imatrix.entries_count": 252,
+    "quantize.imatrix.chunks_count": 685
+   },
+   "tokenizerMetadataBytes": 5932523,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 5845155840,
+    "paddedTensorBytes": 5845155840,
+    "fileSizeBytes": 5851113280,
+    "nonTensorBytes": 5957440
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 4906799104
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 427851776,
+     "tensor": "token_embd.weight",
+     "type": "Q5_K",
+     "ne": [4096, 151936],
+     "rowBytes": 2816
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 510504960,
+     "tensor": "output.weight",
+     "type": "Q6_K",
+     "ne": [4096, 151936],
+     "rowBytes": 3360
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q6_K", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q5_K", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "Q5_K", "4096x1024", "0-35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "Q5_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "Q5_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q6_K", "4096x1024", "0-3,6,9,12,15,18,21,24,27,30-35"],
+    ["blk.%d.ffn_down.weight", "Q6_K", "12288x4096", "0-3,6,9,12,15,18,21,24,27,30-35"],
+    ["blk.%d.ffn_gate.weight", "Q5_K", "4096x12288", "0-35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "Q5_K", "4096x12288", "0-35"],
+    ["blk.%d.attn_v.weight", "Q5_K", "4096x1024", "4-5,7-8,10-11,13-14,16-17,19-20,22-23,25-26,28-29"],
+    ["blk.%d.ffn_down.weight", "Q5_K", "12288x4096", "4-5,7-8,10-11,13-14,16-17,19-20,22-23,25-26,28-29"]
+   ]
+  },
+  {
+   "repoId": "unsloth/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-Q5_K_S.gguf",
+   "variantName": "unsloth/Qwen3-8B-Q5_K_S",
+   "url": "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q5_K_S.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 5720762176,
+   "fetchedAtUtc": "2026-11-24T10:25:57Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.1283,
+   "bytesFetchedSha256": "698c62638d3d5194502c83d34dc4f43d616f24783537bb1fa6e97d0d15f3c8f5",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 32,
+    "alignment": 32,
+    "headerBytes": 5957439,
+    "dataStart": 5957440
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3-8B",
+    "general.basename": "Qwen3-8B",
+    "general.quantized_by": "Unsloth",
+    "general.size_label": "8B",
+    "general.repo_url": "https://huggingface.co/unsloth",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 16,
+    "quantize.imatrix.file": "Qwen3-8B-GGUF/imatrix_unsloth.dat",
+    "quantize.imatrix.dataset": "unsloth_calibration_Qwen3-8B.txt",
+    "quantize.imatrix.entries_count": 252,
+    "quantize.imatrix.chunks_count": 685
+   },
+   "tokenizerMetadataBytes": 5932523,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 5714804736,
+    "paddedTensorBytes": 5714804736,
+    "fileSizeBytes": 5720762176,
+    "nonTensorBytes": 5957440
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 4776448000
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 427851776,
+     "tensor": "token_embd.weight",
+     "type": "Q5_K",
+     "ne": [4096, 151936],
+     "rowBytes": 2816
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 510504960,
+     "tensor": "output.weight",
+     "type": "Q6_K",
+     "ne": [4096, 151936],
+     "rowBytes": 3360
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q6_K", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q5_K", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "Q5_K", "4096x1024", "0-35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "Q5_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "Q5_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q5_K", "4096x1024", "0-35"],
+    ["blk.%d.ffn_down.weight", "Q5_K", "12288x4096", "0-35"],
+    ["blk.%d.ffn_gate.weight", "Q5_K", "4096x12288", "0-35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "Q5_K", "4096x12288", "0-35"]
+   ]
+  },
+  {
+   "repoId": "unsloth/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-Q6_K.gguf",
+   "variantName": "unsloth/Qwen3-8B-Q6_K",
+   "url": "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q6_K.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 6725900096,
+   "fetchedAtUtc": "2026-11-24T10:33:44Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.1091,
+   "bytesFetchedSha256": "f1481a3ed434f404cd13cfc9b36888fdb209bcbc68f029941d74e434d8bb5e6b",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 32,
+    "alignment": 32,
+    "headerBytes": 5957439,
+    "dataStart": 5957440
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3-8B",
+    "general.basename": "Qwen3-8B",
+    "general.quantized_by": "Unsloth",
+    "general.size_label": "8B",
+    "general.repo_url": "https://huggingface.co/unsloth",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 18,
+    "quantize.imatrix.file": "Qwen3-8B-GGUF/imatrix_unsloth.dat",
+    "quantize.imatrix.dataset": "unsloth_calibration_Qwen3-8B.txt",
+    "quantize.imatrix.entries_count": 252,
+    "quantize.imatrix.chunks_count": 685
+   },
+   "tokenizerMetadataBytes": 5932523,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 6719942656,
+    "paddedTensorBytes": 6719942656,
+    "fileSizeBytes": 6725900096,
+    "nonTensorBytes": 5957440
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 5698932736
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 510504960,
+     "tensor": "token_embd.weight",
+     "type": "Q6_K",
+     "ne": [4096, 151936],
+     "rowBytes": 3360
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 510504960,
+     "tensor": "output.weight",
+     "type": "Q6_K",
+     "ne": [4096, 151936],
+     "rowBytes": 3360
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q6_K", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q6_K", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "Q6_K", "4096x1024", "0-35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "Q6_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "Q6_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q6_K", "4096x1024", "0-35"],
+    ["blk.%d.ffn_down.weight", "Q6_K", "12288x4096", "0-35"],
+    ["blk.%d.ffn_gate.weight", "Q6_K", "4096x12288", "0-35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "Q6_K", "4096x12288", "0-35"]
+   ]
+  },
+  {
+   "repoId": "unsloth/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-Q8_0.gguf",
+   "variantName": "unsloth/Qwen3-8B-Q8_0",
+   "url": "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q8_0.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 8709519168,
+   "fetchedAtUtc": "2026-11-24T10:26:41Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.0843,
+   "bytesFetchedSha256": "9bd04cb31089cc5169a6fc37b1ea433bb4a906753c1ec0c8733a7ad3e7c22b72",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 32,
+    "alignment": 32,
+    "headerBytes": 5957439,
+    "dataStart": 5957440
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3-8B",
+    "general.basename": "Qwen3-8B",
+    "general.quantized_by": "Unsloth",
+    "general.size_label": "8B",
+    "general.repo_url": "https://huggingface.co/unsloth",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 7,
+    "quantize.imatrix.file": "Qwen3-8B-GGUF/imatrix_unsloth.dat",
+    "quantize.imatrix.dataset": "unsloth_calibration_Qwen3-8B.txt",
+    "quantize.imatrix.entries_count": 252,
+    "quantize.imatrix.chunks_count": 685
+   },
+   "tokenizerMetadataBytes": 5932523,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 8703561728,
+    "paddedTensorBytes": 8703561728,
+    "fileSizeBytes": 8709519168,
+    "nonTensorBytes": 5957440
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 7381110784
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 661225472,
+     "tensor": "token_embd.weight",
+     "type": "Q8_0",
+     "ne": [4096, 151936],
+     "rowBytes": 4352
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 661225472,
+     "tensor": "output.weight",
+     "type": "Q8_0",
+     "ne": [4096, 151936],
+     "rowBytes": 4352
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q8_0", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q8_0", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "Q8_0", "4096x1024", "0-35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "Q8_0", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "Q8_0", "4096x4096", "0-35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q8_0", "4096x1024", "0-35"],
+    ["blk.%d.ffn_down.weight", "Q8_0", "12288x4096", "0-35"],
+    ["blk.%d.ffn_gate.weight", "Q8_0", "4096x12288", "0-35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "Q8_0", "4096x12288", "0-35"]
+   ]
+  },
+  {
+   "repoId": "unsloth/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-UD-IQ1_M.gguf",
+   "variantName": "unsloth/Qwen3-8B-UD-IQ1_M",
+   "url": "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-UD-IQ1_M.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 2396489536,
+   "fetchedAtUtc": "2026-11-24T05:25:13Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.3063,
+   "bytesFetchedSha256": "053274731c96fc7fa7b27782823b297c48773b46dab8eb0efd7564b9ab96cd69",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 32,
+    "alignment": 32,
+    "headerBytes": 5957439,
+    "dataStart": 5957440
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3-8B",
+    "general.basename": "Qwen3-8B",
+    "general.quantized_by": "Unsloth",
+    "general.size_label": "8B",
+    "general.repo_url": "https://huggingface.co/unsloth",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 31,
+    "quantize.imatrix.file": "Qwen3-8B-GGUF/imatrix_unsloth.dat",
+    "quantize.imatrix.dataset": "unsloth_calibration_Qwen3-8B.txt",
+    "quantize.imatrix.entries_count": 252,
+    "quantize.imatrix.chunks_count": 685
+   },
+   "tokenizerMetadataBytes": 5932523,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 2390532096,
+    "paddedTensorBytes": 2390532096,
+    "fileSizeBytes": 2396489536,
+    "nonTensorBytes": 5957440
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 1695272960
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 267407360,
+     "tensor": "token_embd.weight",
+     "type": "Q3_K",
+     "ne": [4096, 151936],
+     "rowBytes": 1760
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 427851776,
+     "tensor": "output.weight",
+     "type": "Q5_K",
+     "ne": [4096, 151936],
+     "rowBytes": 2816
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q5_K", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q3_K", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "IQ2_XXS", "4096x1024", "0-1,6,16,35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "IQ2_XXS", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "IQ2_XXS", "4096x4096", "0-1,6,16,35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q4_K", "4096x1024", "0-35"],
+    ["blk.%d.ffn_down.weight", "IQ3_S", "12288x4096", "0-1,6,16,35"],
+    ["blk.%d.ffn_gate.weight", "IQ2_XXS", "4096x12288", "0-1,6,16,35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "IQ2_XXS", "4096x12288", "0-1,6,16,35"],
+    ["blk.%d.attn_k.weight", "IQ1_M", "4096x1024", "2-5,9-10,12-15,19-34"],
+    ["blk.%d.attn_q.weight", "IQ1_M", "4096x4096", "2-5,9-10,12-15,19-34"],
+    ["blk.%d.ffn_down.weight", "Q2_K", "12288x4096", "2-3"],
+    ["blk.%d.ffn_gate.weight", "IQ1_M", "4096x12288", "2-5,9-10,12-15,19-34"],
+    ["blk.%d.ffn_up.weight", "IQ1_M", "4096x12288", "2-5,9-10,12-15,19-34"],
+    ["blk.%d.ffn_down.weight", "IQ1_M", "12288x4096", "4-5,9-10,12-15,19-34"],
+    ["blk.%d.attn_k.weight", "IQ1_S", "4096x1024", "7-8,11,17-18"],
+    ["blk.%d.attn_q.weight", "IQ1_S", "4096x4096", "7-8,11,17-18"],
+    ["blk.%d.ffn_down.weight", "IQ2_S", "12288x4096", "7-8,11,17-18"],
+    ["blk.%d.ffn_gate.weight", "IQ1_S", "4096x12288", "7-8,11,17-18"],
+    ["blk.%d.ffn_up.weight", "IQ1_S", "4096x12288", "7-8,11,17-18"]
+   ]
+  },
+  {
+   "repoId": "unsloth/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-UD-IQ1_S.gguf",
+   "variantName": "unsloth/Qwen3-8B-UD-IQ1_S",
+   "url": "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-UD-IQ1_S.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 2275379008,
+   "fetchedAtUtc": "2026-11-24T10:24:31Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.3226,
+   "bytesFetchedSha256": "9368484eea73716c04f17bf0a571b122ef6adfa9a7acd91ca6da241dde0c6d3a",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 32,
+    "alignment": 32,
+    "headerBytes": 5957439,
+    "dataStart": 5957440
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3-8B",
+    "general.basename": "Qwen3-8B",
+    "general.quantized_by": "Unsloth",
+    "general.size_label": "8B",
+    "general.repo_url": "https://huggingface.co/unsloth",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 24,
+    "quantize.imatrix.file": "Qwen3-8B-GGUF/imatrix_unsloth.dat",
+    "quantize.imatrix.dataset": "unsloth_calibration_Qwen3-8B.txt",
+    "quantize.imatrix.entries_count": 252,
+    "quantize.imatrix.chunks_count": 685
+   },
+   "tokenizerMetadataBytes": 5932523,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 2269421568,
+    "paddedTensorBytes": 2269421568,
+    "fileSizeBytes": 2275379008,
+    "nonTensorBytes": 5957440
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 1574162432
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 267407360,
+     "tensor": "token_embd.weight",
+     "type": "Q3_K",
+     "ne": [4096, 151936],
+     "rowBytes": 1760
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 427851776,
+     "tensor": "output.weight",
+     "type": "Q5_K",
+     "ne": [4096, 151936],
+     "rowBytes": 2816
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q5_K", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q3_K", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "IQ2_XXS", "4096x1024", "0-1,6,16,35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "IQ2_XXS", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "IQ2_XXS", "4096x4096", "0-1,6,16,35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q4_K", "4096x1024", "0-35"],
+    ["blk.%d.ffn_down.weight", "IQ3_S", "12288x4096", "0-1,6,16,35"],
+    ["blk.%d.ffn_gate.weight", "IQ1_S", "4096x12288", "0-35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "IQ1_S", "4096x12288", "0-35"],
+    ["blk.%d.attn_k.weight", "IQ1_M", "4096x1024", "2-5,9-10,12-15,19-34"],
+    ["blk.%d.attn_q.weight", "IQ1_M", "4096x4096", "2-5,9-10,12-15,19-34"],
+    ["blk.%d.ffn_down.weight", "Q2_K", "12288x4096", "2-3"],
+    ["blk.%d.ffn_down.weight", "IQ1_S", "12288x4096", "4-5,9-10,12-15,19-34"],
+    ["blk.%d.attn_k.weight", "IQ1_S", "4096x1024", "7-8,11,17-18"],
+    ["blk.%d.attn_q.weight", "IQ1_S", "4096x4096", "7-8,11,17-18"],
+    ["blk.%d.ffn_down.weight", "IQ2_S", "12288x4096", "7-8,11,17-18"]
+   ]
+  },
+  {
+   "repoId": "unsloth/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-UD-IQ2_M.gguf",
+   "variantName": "unsloth/Qwen3-8B-UD-IQ2_M",
+   "url": "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-UD-IQ2_M.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 3110897472,
+   "fetchedAtUtc": "2026-11-24T05:26:28Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.2359,
+   "bytesFetchedSha256": "5f4a9a48a72ddf12a7e629710fe6f2d8d498532f8a229241b3a79141a9cbe173",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 32,
+    "alignment": 32,
+    "headerBytes": 5957439,
+    "dataStart": 5957440
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3-8B",
+    "general.basename": "Qwen3-8B",
+    "general.quantized_by": "Unsloth",
+    "general.size_label": "8B",
+    "general.repo_url": "https://huggingface.co/unsloth",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 29,
+    "quantize.imatrix.file": "Qwen3-8B-GGUF/imatrix_unsloth.dat",
+    "quantize.imatrix.dataset": "unsloth_calibration_Qwen3-8B.txt",
+    "quantize.imatrix.entries_count": 252,
+    "quantize.imatrix.chunks_count": 685
+   },
+   "tokenizerMetadataBytes": 5932523,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 3104940032,
+    "paddedTensorBytes": 3104940032,
+    "fileSizeBytes": 3110897472,
+    "nonTensorBytes": 5957440
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 2409680896
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 267407360,
+     "tensor": "token_embd.weight",
+     "type": "Q3_K",
+     "ne": [4096, 151936],
+     "rowBytes": 1760
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 427851776,
+     "tensor": "output.weight",
+     "type": "Q5_K",
+     "ne": [4096, 151936],
+     "rowBytes": 2816
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q5_K", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q3_K", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "IQ3_XXS", "4096x1024", "0-1,6,16,35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "IQ3_S", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "IQ3_XXS", "4096x4096", "0-1,6,16,35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q4_K", "4096x1024", "0-35"],
+    ["blk.%d.ffn_down.weight", "IQ3_S", "12288x4096", "0-3,16,35"],
+    ["blk.%d.ffn_gate.weight", "IQ3_XXS", "4096x12288", "0-1,6,16,35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "IQ3_XXS", "4096x12288", "0-1,6,16,35"],
+    ["blk.%d.attn_k.weight", "IQ2_S", "4096x1024", "2-5,9-10,12-15,19-34"],
+    ["blk.%d.attn_q.weight", "IQ2_S", "4096x4096", "2-5,7-15,17-34"],
+    ["blk.%d.ffn_gate.weight", "IQ2_S", "4096x12288", "2-5,7-15,17-34"],
+    ["blk.%d.ffn_up.weight", "IQ2_S", "4096x12288", "2-5,7-15,17-34"],
+    ["blk.%d.ffn_down.weight", "IQ2_S", "12288x4096", "4-5,7-15,17-34"],
+    ["blk.%d.ffn_down.weight", "IQ4_XS", "12288x4096", "6"],
+    ["blk.%d.attn_k.weight", "IQ2_XS", "4096x1024", "7-8,11,17-18"]
+   ]
+  },
+  {
+   "repoId": "unsloth/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-UD-IQ2_XXS.gguf",
+   "variantName": "unsloth/Qwen3-8B-UD-IQ2_XXS",
+   "url": "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-UD-IQ2_XXS.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 2605221696,
+   "fetchedAtUtc": "2026-11-24T05:25:40Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.2817,
+   "bytesFetchedSha256": "7c53662d7906e9344b4d303795c01cd0f9a472719bb197c9eab53e90c23e5eb2",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 32,
+    "alignment": 32,
+    "headerBytes": 5957439,
+    "dataStart": 5957440
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3-8B",
+    "general.basename": "Qwen3-8B",
+    "general.quantized_by": "Unsloth",
+    "general.size_label": "8B",
+    "general.repo_url": "https://huggingface.co/unsloth",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 19,
+    "quantize.imatrix.file": "Qwen3-8B-GGUF/imatrix_unsloth.dat",
+    "quantize.imatrix.dataset": "unsloth_calibration_Qwen3-8B.txt",
+    "quantize.imatrix.entries_count": 252,
+    "quantize.imatrix.chunks_count": 685
+   },
+   "tokenizerMetadataBytes": 5932523,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 2599264256,
+    "paddedTensorBytes": 2599264256,
+    "fileSizeBytes": 2605221696,
+    "nonTensorBytes": 5957440
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 1904005120
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 267407360,
+     "tensor": "token_embd.weight",
+     "type": "Q3_K",
+     "ne": [4096, 151936],
+     "rowBytes": 1760
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 427851776,
+     "tensor": "output.weight",
+     "type": "Q5_K",
+     "ne": [4096, 151936],
+     "rowBytes": 2816
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q5_K", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q3_K", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "IQ2_XXS", "4096x1024", "0-35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "IQ2_XXS", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "IQ2_XXS", "4096x4096", "0-35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q4_K", "4096x1024", "0-35"],
+    ["blk.%d.ffn_down.weight", "IQ3_S", "12288x4096", "0-1,6,16,35"],
+    ["blk.%d.ffn_gate.weight", "IQ2_XXS", "4096x12288", "0-35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "IQ2_XXS", "4096x12288", "0-35"],
+    ["blk.%d.ffn_down.weight", "Q2_K", "12288x4096", "2-3"],
+    ["blk.%d.ffn_down.weight", "IQ2_XXS", "12288x4096", "4-5,9-10,12-15,19-34"],
+    ["blk.%d.ffn_down.weight", "IQ2_S", "12288x4096", "7-8,11,17-18"]
+   ]
+  },
+  {
+   "repoId": "unsloth/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-UD-IQ3_XXS.gguf",
+   "variantName": "unsloth/Qwen3-8B-UD-IQ3_XXS",
+   "url": "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-UD-IQ3_XXS.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 3410265920,
+   "fetchedAtUtc": "2026-11-24T05:27:05Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.2152,
+   "bytesFetchedSha256": "cb16151137ee79f9a82ac58f20107727aaca37087ad51e21b088c719a05ca161",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 32,
+    "alignment": 32,
+    "headerBytes": 5957439,
+    "dataStart": 5957440
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3-8B",
+    "general.basename": "Qwen3-8B",
+    "general.quantized_by": "Unsloth",
+    "general.size_label": "8B",
+    "general.repo_url": "https://huggingface.co/unsloth",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 23,
+    "quantize.imatrix.file": "Qwen3-8B-GGUF/imatrix_unsloth.dat",
+    "quantize.imatrix.dataset": "unsloth_calibration_Qwen3-8B.txt",
+    "quantize.imatrix.entries_count": 252,
+    "quantize.imatrix.chunks_count": 685
+   },
+   "tokenizerMetadataBytes": 5932523,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 3404308480,
+    "paddedTensorBytes": 3404308480,
+    "fileSizeBytes": 3410265920,
+    "nonTensorBytes": 5957440
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 2709049344
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 267407360,
+     "tensor": "token_embd.weight",
+     "type": "Q3_K",
+     "ne": [4096, 151936],
+     "rowBytes": 1760
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 427851776,
+     "tensor": "output.weight",
+     "type": "Q5_K",
+     "ne": [4096, 151936],
+     "rowBytes": 2816
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q5_K", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q3_K", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "IQ3_XXS", "4096x1024", "0-1,6,16,35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "IQ3_S", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "IQ3_XXS", "4096x4096", "0-1,6,16,35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q4_K", "4096x1024", "0-35"],
+    ["blk.%d.ffn_down.weight", "IQ4_XS", "12288x4096", "0-1,6,16,35"],
+    ["blk.%d.ffn_gate.weight", "IQ3_XXS", "4096x12288", "0-35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "IQ3_XXS", "4096x12288", "0-35"],
+    ["blk.%d.attn_k.weight", "IQ2_S", "4096x1024", "2-5,9-10,12-15,19-34"],
+    ["blk.%d.attn_q.weight", "IQ2_S", "4096x4096", "2-5,9-10,12-15,19-34"],
+    ["blk.%d.ffn_down.weight", "IQ3_XXS", "12288x4096", "2-5,7-15,17-34"],
+    ["blk.%d.attn_k.weight", "IQ2_XS", "4096x1024", "7-8,11,17-18"],
+    ["blk.%d.attn_q.weight", "IQ2_XS", "4096x4096", "7-8,11,17-18"]
+   ]
+  },
+  {
+   "repoId": "unsloth/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-UD-Q2_K_XL.gguf",
+   "variantName": "unsloth/Qwen3-8B-UD-Q2_K_XL",
+   "url": "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-UD-Q2_K_XL.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 3501975360,
+   "fetchedAtUtc": "2026-11-24T05:27:25Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.2096,
+   "bytesFetchedSha256": "dd25a3236ad80fc0010668d6d8da26d286d8811b640290abce518750773230e1",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 32,
+    "alignment": 32,
+    "headerBytes": 5957439,
+    "dataStart": 5957440
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3-8B",
+    "general.basename": "Qwen3-8B",
+    "general.quantized_by": "Unsloth",
+    "general.size_label": "8B",
+    "general.repo_url": "https://huggingface.co/unsloth",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 10,
+    "quantize.imatrix.file": "Qwen3-8B-GGUF/imatrix_unsloth.dat",
+    "quantize.imatrix.dataset": "unsloth_calibration_Qwen3-8B.txt",
+    "quantize.imatrix.entries_count": 252,
+    "quantize.imatrix.chunks_count": 685
+   },
+   "tokenizerMetadataBytes": 5932523,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 3496017920,
+    "paddedTensorBytes": 3496017920,
+    "fileSizeBytes": 3501975360,
+    "nonTensorBytes": 5957440
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 2635452416
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 350060544,
+     "tensor": "token_embd.weight",
+     "type": "Q4_K",
+     "ne": [4096, 151936],
+     "rowBytes": 2304
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 510504960,
+     "tensor": "output.weight",
+     "type": "Q6_K",
+     "ne": [4096, 151936],
+     "rowBytes": 3360
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q6_K", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q4_K", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "IQ3_XXS", "4096x1024", "0-1,6,16,35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "Q3_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "IQ3_XXS", "4096x4096", "0-1,6,16,35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q4_K", "4096x1024", "0-35"],
+    ["blk.%d.ffn_down.weight", "IQ4_XS", "12288x4096", "0-1,6,16,35"],
+    ["blk.%d.ffn_gate.weight", "IQ3_S", "4096x12288", "0-1,6,16,35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "IQ3_S", "4096x12288", "0-1,6,16,35"],
+    ["blk.%d.attn_k.weight", "Q2_K", "4096x1024", "2-5,9-10,12-15,19-34"],
+    ["blk.%d.attn_q.weight", "Q2_K", "4096x4096", "2-5,9-10,12-15,19-34"],
+    ["blk.%d.ffn_down.weight", "Q3_K", "12288x4096", "2-5,9-10,12-15,19-34"],
+    ["blk.%d.ffn_gate.weight", "Q2_K", "4096x12288", "2-5,9-10,12-15,19-34"],
+    ["blk.%d.ffn_up.weight", "Q2_K", "4096x12288", "2-5,9-10,12-15,19-34"],
+    ["blk.%d.attn_k.weight", "IQ2_XS", "4096x1024", "7-8,11,17-18"],
+    ["blk.%d.attn_q.weight", "IQ2_XS", "4096x4096", "7-8,11,17-18"],
+    ["blk.%d.ffn_down.weight", "IQ3_S", "12288x4096", "7-8,11,17-18"],
+    ["blk.%d.ffn_gate.weight", "IQ2_S", "4096x12288", "7-8,11,17-18"],
+    ["blk.%d.ffn_up.weight", "IQ2_S", "4096x12288", "7-8,11,17-18"]
+   ]
+  },
+  {
+   "repoId": "unsloth/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-UD-Q3_K_XL.gguf",
+   "variantName": "unsloth/Qwen3-8B-UD-Q3_K_XL",
+   "url": "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-UD-Q3_K_XL.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 4307052352,
+   "fetchedAtUtc": "2026-11-24T10:24:49Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.1704,
+   "bytesFetchedSha256": "320a0635db4f60a518328d9ce93008e1c060066f66116a5f2642dceb42b06d6c",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 32,
+    "alignment": 32,
+    "headerBytes": 5957439,
+    "dataStart": 5957440
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3-8B",
+    "general.basename": "Qwen3-8B",
+    "general.quantized_by": "Unsloth",
+    "general.size_label": "8B",
+    "general.repo_url": "https://huggingface.co/unsloth",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 12,
+    "quantize.imatrix.file": "Qwen3-8B-GGUF/imatrix_unsloth.dat",
+    "quantize.imatrix.dataset": "unsloth_calibration_Qwen3-8B.txt",
+    "quantize.imatrix.entries_count": 252,
+    "quantize.imatrix.chunks_count": 685
+   },
+   "tokenizerMetadataBytes": 5932523,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 4301094912,
+    "paddedTensorBytes": 4301094912,
+    "fileSizeBytes": 4307052352,
+    "nonTensorBytes": 5957440
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 3440529408
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 350060544,
+     "tensor": "token_embd.weight",
+     "type": "Q4_K",
+     "ne": [4096, 151936],
+     "rowBytes": 2304
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 510504960,
+     "tensor": "output.weight",
+     "type": "Q6_K",
+     "ne": [4096, 151936],
+     "rowBytes": 3360
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q6_K", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q4_K", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "IQ4_XS", "4096x1024", "0-1,6,16,35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "Q4_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "IQ4_XS", "4096x4096", "0-1,6,16,35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q5_K", "4096x1024", "0-35"],
+    ["blk.%d.ffn_down.weight", "Q5_K", "12288x4096", "0-1,16,35"],
+    ["blk.%d.ffn_gate.weight", "IQ4_XS", "4096x12288", "0-1,6,16,35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "IQ4_XS", "4096x12288", "0-1,6,16,35"],
+    ["blk.%d.attn_k.weight", "Q3_K", "4096x1024", "2-5,9-10,12-15,19-34"],
+    ["blk.%d.attn_q.weight", "Q3_K", "4096x4096", "2-5,9-10,12-15,19-34"],
+    ["blk.%d.ffn_down.weight", "Q4_K", "12288x4096", "2-5,7-15,17-34"],
+    ["blk.%d.ffn_gate.weight", "Q3_K", "4096x12288", "2-5,9-10,12-15,19-34"],
+    ["blk.%d.ffn_up.weight", "Q3_K", "4096x12288", "2-5,9-10,12-15,19-34"],
+    ["blk.%d.ffn_down.weight", "Q6_K", "12288x4096", "6"],
+    ["blk.%d.attn_k.weight", "IQ3_XXS", "4096x1024", "7-8,11,17-18"],
+    ["blk.%d.attn_q.weight", "IQ3_XXS", "4096x4096", "7-8,11,17-18"],
+    ["blk.%d.ffn_gate.weight", "IQ3_S", "4096x12288", "7-8,11,17-18"],
+    ["blk.%d.ffn_up.weight", "IQ3_S", "4096x12288", "7-8,11,17-18"]
+   ]
+  },
+  {
+   "repoId": "unsloth/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-UD-Q4_K_XL.gguf",
+   "variantName": "unsloth/Qwen3-8B-UD-Q4_K_XL",
+   "url": "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-UD-Q4_K_XL.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 5135722304,
+   "fetchedAtUtc": "2026-11-24T10:25:37Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.1429,
+   "bytesFetchedSha256": "b556b99bd31938eafea0b68ddfc7ac2527d182a45dc9a2c13da9de36d4636306",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 32,
+    "alignment": 32,
+    "headerBytes": 5957439,
+    "dataStart": 5957440
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3-8B",
+    "general.basename": "Qwen3-8B",
+    "general.quantized_by": "Unsloth",
+    "general.size_label": "8B",
+    "general.repo_url": "https://huggingface.co/unsloth",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 15,
+    "quantize.imatrix.file": "Qwen3-8B-GGUF/imatrix_unsloth.dat",
+    "quantize.imatrix.dataset": "unsloth_calibration_Qwen3-8B.txt",
+    "quantize.imatrix.entries_count": 252,
+    "quantize.imatrix.chunks_count": 685
+   },
+   "tokenizerMetadataBytes": 5932523,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 5129764864,
+    "paddedTensorBytes": 5129764864,
+    "fileSizeBytes": 5135722304,
+    "nonTensorBytes": 5957440
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 4269199360
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 350060544,
+     "tensor": "token_embd.weight",
+     "type": "Q4_K",
+     "ne": [4096, 151936],
+     "rowBytes": 2304
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 510504960,
+     "tensor": "output.weight",
+     "type": "Q6_K",
+     "ne": [4096, 151936],
+     "rowBytes": 3360
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q6_K", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q4_K", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "Q5_K", "4096x1024", "0-1,6,16,35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "Q4_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "Q5_K", "4096x4096", "0-1,6,16,35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q6_K", "4096x1024", "0-35"],
+    ["blk.%d.ffn_down.weight", "Q6_K", "12288x4096", "0-3,6,9,12,15-16,21,24,27,30-35"],
+    ["blk.%d.ffn_gate.weight", "Q5_K", "4096x12288", "0-1,6,16,35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "Q5_K", "4096x12288", "0-1,6,16,35"],
+    ["blk.%d.attn_k.weight", "Q4_K", "4096x1024", "2-5,9-10,12-15,19-34"],
+    ["blk.%d.attn_q.weight", "Q4_K", "4096x4096", "2-5,9-10,12-15,19-34"],
+    ["blk.%d.ffn_gate.weight", "Q4_K", "4096x12288", "2-5,9-10,12-15,19-34"],
+    ["blk.%d.ffn_up.weight", "Q4_K", "4096x12288", "2-5,9-10,12-15,19-34"],
+    ["blk.%d.ffn_down.weight", "Q4_K", "12288x4096", "4-5,10,13-14,19-20,22-23,25-26,28-29"],
+    ["blk.%d.attn_k.weight", "IQ4_XS", "4096x1024", "7-8,11,17-18"],
+    ["blk.%d.attn_q.weight", "IQ4_XS", "4096x4096", "7-8,11,17-18"],
+    ["blk.%d.ffn_down.weight", "Q5_K", "12288x4096", "7-8,11,17-18"],
+    ["blk.%d.ffn_gate.weight", "IQ4_XS", "4096x12288", "7-8,11,17-18"],
+    ["blk.%d.ffn_up.weight", "IQ4_XS", "4096x12288", "7-8,11,17-18"]
+   ]
+  },
+  {
+   "repoId": "unsloth/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-UD-Q5_K_XL.gguf",
+   "variantName": "unsloth/Qwen3-8B-UD-Q5_K_XL",
+   "url": "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-UD-Q5_K_XL.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 5878081344,
+   "fetchedAtUtc": "2026-11-24T10:26:16Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.1249,
+   "bytesFetchedSha256": "4f43197143286552109fc4ed79332fa53bbca520056382cd7b6186f782ea472a",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 32,
+    "alignment": 32,
+    "headerBytes": 5957439,
+    "dataStart": 5957440
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3-8B",
+    "general.basename": "Qwen3-8B",
+    "general.quantized_by": "Unsloth",
+    "general.size_label": "8B",
+    "general.repo_url": "https://huggingface.co/unsloth",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 17,
+    "quantize.imatrix.file": "Qwen3-8B-GGUF/imatrix_unsloth.dat",
+    "quantize.imatrix.dataset": "unsloth_calibration_Qwen3-8B.txt",
+    "quantize.imatrix.entries_count": 252,
+    "quantize.imatrix.chunks_count": 685
+   },
+   "tokenizerMetadataBytes": 5932523,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 5872123904,
+    "paddedTensorBytes": 5872123904,
+    "fileSizeBytes": 5878081344,
+    "nonTensorBytes": 5957440
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 4933767168
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 427851776,
+     "tensor": "token_embd.weight",
+     "type": "Q5_K",
+     "ne": [4096, 151936],
+     "rowBytes": 2816
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 510504960,
+     "tensor": "output.weight",
+     "type": "Q6_K",
+     "ne": [4096, 151936],
+     "rowBytes": 3360
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q6_K", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q5_K", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "Q6_K", "4096x1024", "0-1,6,16,35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "Q5_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "Q6_K", "4096x4096", "0-1,6,16,35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q6_K", "4096x1024", "0-35"],
+    ["blk.%d.ffn_down.weight", "Q6_K", "12288x4096", "0-3,9,12,15-16,21,24,27,30-35"],
+    ["blk.%d.ffn_gate.weight", "Q6_K", "4096x12288", "0-1,6,16,35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "Q6_K", "4096x12288", "0-1,6,16,35"],
+    ["blk.%d.attn_k.weight", "Q5_K", "4096x1024", "2-5,9-10,12-15,19-34"],
+    ["blk.%d.attn_q.weight", "Q5_K", "4096x4096", "2-5,9-10,12-15,19-34"],
+    ["blk.%d.ffn_gate.weight", "Q5_K", "4096x12288", "2-5,9-10,12-15,19-34"],
+    ["blk.%d.ffn_up.weight", "Q5_K", "4096x12288", "2-5,9-10,12-15,19-34"],
+    ["blk.%d.ffn_down.weight", "Q5_K", "12288x4096", "4-5,7-8,10-11,13-14,17-20,22-23,25-26,28-29"],
+    ["blk.%d.ffn_down.weight", "Q8_0", "12288x4096", "6"],
+    ["blk.%d.attn_k.weight", "Q4_K", "4096x1024", "7-8,11,17-18"],
+    ["blk.%d.attn_q.weight", "Q4_K", "4096x4096", "7-8,11,17-18"],
+    ["blk.%d.ffn_gate.weight", "Q4_K", "4096x12288", "7-8,11,17-18"],
+    ["blk.%d.ffn_up.weight", "Q4_K", "4096x12288", "7-8,11,17-18"]
+   ]
+  },
+  {
+   "repoId": "unsloth/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-UD-Q6_K_XL.gguf",
+   "variantName": "unsloth/Qwen3-8B-UD-Q6_K_XL",
+   "url": "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-UD-Q6_K_XL.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 7490549568,
+   "fetchedAtUtc": "2026-11-24T10:26:32Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.098,
+   "bytesFetchedSha256": "adedfa35eb5ccfb2164e7c111bf6c096d0aa93cf503b43547df962b47b250fff",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 32,
+    "alignment": 32,
+    "headerBytes": 5957439,
+    "dataStart": 5957440
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3-8B",
+    "general.basename": "Qwen3-8B",
+    "general.quantized_by": "Unsloth",
+    "general.size_label": "8B",
+    "general.repo_url": "https://huggingface.co/unsloth",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 18,
+    "quantize.imatrix.file": "Qwen3-8B-GGUF/imatrix_unsloth.dat",
+    "quantize.imatrix.dataset": "unsloth_calibration_Qwen3-8B.txt",
+    "quantize.imatrix.entries_count": 252,
+    "quantize.imatrix.chunks_count": 685
+   },
+   "tokenizerMetadataBytes": 5932523,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 7484592128,
+    "paddedTensorBytes": 7484592128,
+    "fileSizeBytes": 7490549568,
+    "nonTensorBytes": 5957440
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 6162141184
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 661225472,
+     "tensor": "token_embd.weight",
+     "type": "Q8_0",
+     "ne": [4096, 151936],
+     "rowBytes": 4352
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 661225472,
+     "tensor": "output.weight",
+     "type": "Q8_0",
+     "ne": [4096, 151936],
+     "rowBytes": 4352
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "Q8_0", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "Q8_0", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "Q8_0", "4096x1024", "0-35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "Q6_K", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "Q8_0", "4096x4096", "0-35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "Q8_0", "4096x1024", "0-35"],
+    ["blk.%d.ffn_down.weight", "Q8_0", "12288x4096", "0-1,6-8,11,16-18,35"],
+    ["blk.%d.ffn_gate.weight", "Q8_0", "4096x12288", "0-1,6,16,35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "Q8_0", "4096x12288", "0-1,6,16,35"],
+    ["blk.%d.ffn_down.weight", "Q6_K", "12288x4096", "2-5,9-10,12-15,19-34"],
+    ["blk.%d.ffn_gate.weight", "Q6_K", "4096x12288", "2-5,7-15,17-34"],
+    ["blk.%d.ffn_up.weight", "Q6_K", "4096x12288", "2-5,7-15,17-34"]
+   ]
+  },
+  {
+   "repoId": "unsloth/Qwen3-8B-GGUF",
+   "path": "Qwen3-8B-UD-Q8_K_XL.gguf",
+   "variantName": "unsloth/Qwen3-8B-UD-Q8_K_XL",
+   "url": "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-UD-Q8_K_XL.gguf",
+   "isQwen3_8BWeights": true,
+   "fileSizeBytes": 10824038208,
+   "fetchedAtUtc": "2026-11-24T10:26:51Z",
+   "method": "HTTP Range（curl -r，HTTP 206 Partial Content）只读文件头部；按 ggml/docs/gguf.md 解析 GGUF v3",
+   "rangesFetched": [
+    [0, 1048575],
+    [1048576, 3145727],
+    [3145728, 7340031]
+   ],
+   "bytesFetched": 7340032,
+   "fractionOfFilePct": 0.0678,
+   "bytesFetchedSha256": "54351e55c61ce2437d61b39447c3eaf035327623f9fc22bca526d3cfca351579",
+   "gguf": {
+    "version": 3,
+    "tensorCount": 399,
+    "metadataKvCount": 32,
+    "alignment": 32,
+    "headerBytes": 5957439,
+    "dataStart": 5957440
+   },
+   "metadata": {
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.name": "Qwen3-8B",
+    "general.basename": "Qwen3-8B",
+    "general.quantized_by": "Unsloth",
+    "general.size_label": "8B",
+    "general.repo_url": "https://huggingface.co/unsloth",
+    "qwen3.block_count": 36,
+    "qwen3.context_length": 40960,
+    "qwen3.embedding_length": 4096,
+    "qwen3.feed_forward_length": 12288,
+    "qwen3.attention.head_count": 32,
+    "qwen3.attention.head_count_kv": 8,
+    "qwen3.rope.freq_base": 1000000.0,
+    "qwen3.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen3.attention.key_length": 128,
+    "qwen3.attention.value_length": 128,
+    "general.quantization_version": 2,
+    "general.file_type": 7,
+    "quantize.imatrix.file": "Qwen3-8B-GGUF/imatrix_unsloth.dat",
+    "quantize.imatrix.dataset": "unsloth_calibration_Qwen3-8B.txt",
+    "quantize.imatrix.entries_count": 252,
+    "quantize.imatrix.chunks_count": 685
+   },
+   "tokenizerMetadataBytes": 5932523,
+   "checks": {
+    "all_types_known": true,
+    "first_offset_zero": true,
+    "offsets_multiple_of_alignment": true,
+    "file_order_offsets_nondecreasing": true,
+    "padding_bytes_are_zero": true,
+    "padded_matches_type_size": true,
+    "sum_padded_equals_data_region": true
+   },
+   "hasOutputWeight": true,
+   "hasTokenEmbdWeight": true,
+   "totals": {
+    "tensorCount": 399,
+    "elements": 8190735360,
+    "tensorBytes": 10818080768,
+    "paddedTensorBytes": 10818080768,
+    "fileSizeBytes": 10824038208,
+    "nonTensorBytes": 5957440
+   },
+   "blocks": {
+    "nonEmbedding": {
+     "tensorCount": 397,
+     "elements": 6946075648,
+     "bytes": 8328761344
+    },
+    "embedding": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 1244659712,
+     "tensor": "token_embd.weight",
+     "type": "BF16",
+     "ne": [4096, 151936],
+     "rowBytes": 8192
+    },
+    "lmHead": {
+     "tensorCount": 1,
+     "elements": 622329856,
+     "bytes": 1244659712,
+     "tensor": "output.weight",
+     "type": "BF16",
+     "ne": [4096, 151936],
+     "rowBytes": 8192
+    }
+   },
+   "tensorGroupsColumns": ["pattern", "type", "ne (GGUF 维度序，ne0xne1)", "layers"],
+   "tensorGroups": [
+    ["output.weight", "BF16", "4096x151936", null],
+    ["output_norm.weight", "F32", "4096", null],
+    ["token_embd.weight", "BF16", "4096x151936", null],
+    ["blk.%d.attn_k.weight", "BF16", "4096x1024", "0-1,6,16,35"],
+    ["blk.%d.attn_k_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.attn_output.weight", "Q8_0", "4096x4096", "0-35"],
+    ["blk.%d.attn_q.weight", "BF16", "4096x4096", "0-1,6,16,35"],
+    ["blk.%d.attn_q_norm.weight", "F32", "128", "0-35"],
+    ["blk.%d.attn_v.weight", "BF16", "4096x1024", "0-35"],
+    ["blk.%d.ffn_down.weight", "BF16", "12288x4096", "0-1,6,16,35"],
+    ["blk.%d.ffn_gate.weight", "BF16", "4096x12288", "0-1,6,16,35"],
+    ["blk.%d.ffn_norm.weight", "F32", "4096", "0-35"],
+    ["blk.%d.ffn_up.weight", "BF16", "4096x12288", "0-1,6,16,35"],
+    ["blk.%d.attn_k.weight", "Q8_0", "4096x1024", "2-5,7-15,17-34"],
+    ["blk.%d.attn_q.weight", "Q8_0", "4096x4096", "2-5,7-15,17-34"],
+    ["blk.%d.ffn_down.weight", "Q8_0", "12288x4096", "2-5,7-15,17-34"],
+    ["blk.%d.ffn_gate.weight", "Q8_0", "4096x12288", "2-5,7-15,17-34"],
+    ["blk.%d.ffn_up.weight", "Q8_0", "4096x12288", "2-5,7-15,17-34"]
+   ]
+  }
+ ],
+ "lmHead": {
+  "tied": false,
+  "evidence": ["config.json tie_word_embeddings=false（https://huggingface.co/Qwen/Qwen3-8B/raw/main/config.json）", "model.safetensors.index.json 含 lm_head.weight 与 model.embed_tokens.weight 两个独立张量，共 399 条（https://huggingface.co/Qwen/Qwen3-8B/raw/main/model.safetensors.index.json）", "GGUF 张量清单：32 个 Qwen3-8B GGUF 文件（Qwen 5 + unsloth 25 + ggml-org 2）全部同时含 output.weight 与 token_embd.weight，形状均为 ne=[4096,151936]（622,329,856 元素）；见 ggufHeaders[].hasOutputWeight / blocks", "llama.cpp src/models/qwen3.cpp:22-26：output.weight 标 TENSOR_NOT_REQUIRED，缺失时才用 token_embd 复制（即绑定）——本模型文件里有 output.weight，故不绑定"],
+  "consequence": "lm_head 是独立权重块：参数量 +622,329,856、内存账必须单列；嵌入表+lm_head 合计 1,244,659,712 参数"
+ },
+ "kvCacheTypes": {
+  "f16": {
+   "blockElements": 1,
+   "bytesPerBlock": 2
+  },
+  "q8_0": {
+   "blockElements": 32,
+   "bytesPerBlock": 34
+  },
+  "q4_0": {
+   "blockElements": 32,
+   "bytesPerBlock": 18
+  },
+  "source": "ggml/src/ggml-common.h：block_q8_0 = ggml_half d + int8_t qs[QK8_0=32] = 34 B（L251-256）；block_q4_0 = ggml_half d + uint8_t qs[QK4_0/2] = 18 B（L194-200）；F16 = 2 B/元素"
+ },
+ "board": {
+  "name": "Xilinx ZCU102 (XCZU9EG)",
+  "psDdr": {
+   "physicalGiB": 4,
+   "memTotalApproxGB": 3.9,
+   "peakBandwidthGBps": 17.06,
+   "bandwidthMeasured": false,
+   "note": "17.06 GB/s 是文档口径（PC4-2133 理论峰值，UG1182 p24）；WP0-2 实测未做——docs/archive/RESULTS-WP0-template.md 仍是待填模板",
+   "sources": ["README.md:34: ZCU102（XCZU9EG-2FFVB1156；PS 4×Cortex-A53 + 4GB DDR4；PL 2520 DSP48E2 / 27Mb URAM）", "README.md:65: 板上 `MemTotal` 约 3.9GB 是硬门槛", "docs/archive/hummingbird-zcu102-llm-deployment.md:31: 4GB @17.06GB/s（PC4-2133，UG1182 p24 口径，以 WP0-2 实测为准）", "docs/archive/zcu102-edge-inference-test-plan-2026.md:63: 4GB SODIMM Kingston KVR21SE15S8/4，64bit+ECC，PC4-2133；理论峰值 ≈17.1 GB/s；以 WP0-2 实测为准（R17）"]
+  },
+  "plDdr": {
+   "sizeMiB": 512,
+   "bandwidthGBps": null,
+   "note": "仓库文档估 ~4.8GB/s 量级（估，非实测）；本账只用它的容量，不用它算 tok/s",
+   "sources": ["docs/archive/zcu102-board-bringup-guide.md:416: PL DDR4（U2 颗粒）：Micron MT40A256M16GE-075E，512MB，16 位宽…焊死不可扩容", "docs/archive/hummingbird-zcu102-llm-deployment.md:32: 512MB 16-bit（Micron MT40A256M16），带宽窄（~4.8GB/s 量级，估）"]
+  }
+ },
+ "tokPerSec": {
+  "utilizations": [0.55, 0.8, 0.94],
+  "source": "三档利用率 55% / 80% / 94% 取自本次任务口径；94% 与 Hummingbird 论文报告的带宽利用率一致（docs/archive/hummingbird-zcu102-llm-deployment.md:19）；tok/s = 17.06 GB/s × 利用率 ÷ 每 token 权重读取字节，GB/s 按十进制 1e9 B/s"
+ },
+ "repoBudgetConventions": {
+  "osReserveEstimateRangeMiB": [300, 800],
+  "g1MemAvailableAfterLoadMiB": 512,
+  "peakMemoryBudgetGB": 3.5,
+  "sources": ["docs/archive/zcu102-edge-inference-test-plan-2026.md:293 (R20): PetaLinux OS 驻留内存未知（估 0.3–0.8GB）", "docs/archive/zcu102-edge-inference-test-plan-2026.md:23: 峰值内存 = 权重 + KV cache + 计算缓冲 + 运行时 ≤ 3.5 GB；实测门：模型加载后 MemAvailable ≥ 512MB"],
+  "note": "仓库既有口径，仅用于敏感性提示；本任务的 fits 判据以任务给定为准（memtotal − os-reserve）"
+ },
+ "references": {
+  "ggufSpec": "https://raw.githubusercontent.com/ggml-org/ggml/master/docs/gguf.md",
+  "ggmlTypeEnum": "https://raw.githubusercontent.com/ggml-org/llama.cpp/master/ggml/include/ggml.h (enum ggml_type)",
+  "ggmlBlockSizes": "https://raw.githubusercontent.com/ggml-org/llama.cpp/master/ggml/src/ggml-common.h",
+  "qwen3Loader": "https://raw.githubusercontent.com/ggml-org/llama.cpp/master/src/models/qwen3.cpp (L18-26, L38-49)",
+  "llamaCppKvCacheTypes": "https://raw.githubusercontent.com/ggml-org/llama.cpp/master/common/common.h (L364-365 默认 F16) 与 common/arg.cpp (L2421 -ctk/--cache-type-k, L2434 -ctv/--cache-type-v)",
+  "llamaCppMasterHeadAtFetch": "ae6a7ad2c5754dd8db93d04c84fda70435864f6e",
+  "llamaCppMasterHeadNote": "以上 llama.cpp 文件均按 master 分支抓取（落盘时间 2026-11-24 04:32Z–06:03Z，按文件 mtime；当时 GitHub API 限流，未解析提交号）；llamaCppMasterHeadAtFetch 是 2026-11-24T10:46Z 读 commits/master.atom 得到的 master HEAD，抓取与读 HEAD 之间 master 可能有新提交——以 referenceFileSha256 为文件内容凭据。块大小结论已被 34 个真实 GGUF 文件（32 个 Qwen3-8B + 2 个草稿旁车）的字节账交叉验证（各文件 checks 全 OK）",
+  "referenceFileSha256": {
+   "gguf_ggmlrepo.md": "64caa0360e093f1ff66bfa67016d24879b8d23acaf11095c0410ab778a2cb2a9",
+   "ggml.h": "b0d10baf33283843b70f36665be917ce38ddceb32ae19052739e64a1b26e7e94",
+   "ggml-common.h": "0061131b615c5721fc88a78feeb22c1f8c450f1c2646a317d80796a653bf595c",
+   "ggml.c": "7f86b6fdbc60ccf025eea0f030b8250bac4f45cbd832b81de039ab1829ac7666",
+   "qwen3.cpp": "7df64f8b1914a10106dead976a756d796e570ed52f5d638a59f8a4497f35ac34",
+   "common.h": "798c04a2ffcac5b8ccf78500994a3b26093f6a7de0849504a08afaffa9fbe685",
+   "arg.cpp": "beae5a6ad1c343c04915ef13caffab5d54898243446bcf15494248d7ac0b22db"
+  }
+ },
+ "notFound": ["bartowski/Qwen3-8B-GGUF：HF API 经代理返回 401，未取得文件列表（见 ggufReposUnavailable）", "板上实测值缺失：MemTotal、PS DDR 实测带宽均未测（docs/archive/RESULTS-WP0-template.md 为待填模板）；本账用的是文档口径 3.9GB / 17.06 GB/s", "PL DDR 实测带宽缺失：仓库文档只有 ~4.8GB/s 量级的估计，本账不据此算 tok/s"],
+ "notes": ["GGUF 文件字节数来自 HF API 文件列表（siblings[].size，与 lfs.size 一致），未下载文件本体", "每个 GGUF 的头部（元数据 + 张量目录，约 5.96 MB，主要是 tokenizer）已用 HTTP Range 读取并解析；张量目录按 32 字节对齐逐项核对，各文件 paddedTensorBytes + nonTensorBytes == fileSizeBytes 全部成立", "tensorGroups 每行 [pattern, type, ne, layers]：ne 是 GGUF 维度序字符串 ne0xne1（ne0 为连续维；线性层 ne=[输入维, 输出维]）；pattern 中 blk.%d 的 layers 为层号区间串（如 0-3,6,9），同一 pattern 不同 type 分成多行；非 blk 张量 layers 为 null；每行 bytesEach = (ne0/blockElements) × bytesPerBlock × ne1（查 ggmlTypes）", "ne 为 GGUF 维度序（ne[0] 是连续维）：线性层 ne=[输入维, 输出维]", "GGUF 的 blocks 只含权重张量字节（不含对齐填充与头部）；fits 判据用的是 fileSizeBytes"]
+}

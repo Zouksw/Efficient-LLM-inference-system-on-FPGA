@@ -1,4 +1,4 @@
-# Vivado 生成产物
+# 生成产物（不入库）
 build/
 *.jou
 *.log
@@ -7,7 +7,10 @@ build/
 .Xil/
 xsim.dir/
 *.wdb
-*.zip
+
+# 本地草稿 / 临时
+tmp/
+.zcode/
 
 # Vitis
 .metadata/
@@ -15,12 +18,27 @@ xsim.dir/
 Debug/
 Release/
 
-# ChipDoctor
+# ChipDoctor：模型、构建产物、外部源码都不入库
 chipdoctor/models/*.gguf
 chipdoctor/deploy/out/
+chipdoctor/deploy/src/
 chipdoctor/**/__pycache__/
 *.pyc
-/tmp/
+
+# 部署打包产物（可再生成）
+react/zcu102/deploy/out/
+
+# Python 环境（hls4ml 线已归档，要复跑用 uv sync）
+hls4ml/.venv/
+hls4ml/hls4ml-tutorial/
+
+# 大体积二进制 / 参考手册 / 归档模型（本地保留，不入库）
+*.img.gz
+*.zip
+*.exe
+docs/*.pdf
+vitisai/xmodels/
+hls4ml/**/*.so
 
 # 课程材料（含成员个人信息，勿推送到公开仓库）
 专业实践文件/

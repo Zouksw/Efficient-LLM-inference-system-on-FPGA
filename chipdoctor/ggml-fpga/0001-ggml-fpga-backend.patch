@@ -1,0 +1,67 @@
+0001-ggml-fpga-backend.patch —— 把 ggml-fpga 后端挂进 llama.cpp（commit f5027fb）的构建胶水
+
+用法（打在构建用的源码拷贝上，不动仓库里的 chipdoctor/deploy/src/llama.cpp）：
+    git -C <源码拷贝> apply --check <本文件>
+    git -C <源码拷贝> apply <本文件>
+    cmake ... -DGGML_FPGA=ON [-DGGML_FPGA_DIR=<chipdoctor/ggml-fpga 的路径>]
+
+本文件由 chipdoctor/ggml-fpga/make_glue_patch.py 生成，不要手改。
+diff --git a/ggml/CMakeLists.txt b/ggml/CMakeLists.txt
+index 35252a8..7c46e40 100644
+--- a/ggml/CMakeLists.txt
++++ b/ggml/CMakeLists.txt
+@@ -194,6 +194,11 @@ option(GGML_ACCELERATE                      "ggml: enable Accelerate framework"
+ option(GGML_BLAS                            "ggml: use BLAS"                                  ${GGML_BLAS_DEFAULT})
+ set(GGML_BLAS_VENDOR ${GGML_BLAS_VENDOR_DEFAULT} CACHE STRING
+                                             "ggml: BLAS library vendor")
++option(GGML_FPGA                              "ggml: use FPGA backend (K-quant GEMV in the PL)" OFF)
++# the backend sources live in the FPGA project (chipdoctor/ggml-fpga); the default points back to it
++# from the usual location of the build source copy (build/qwen3-8b/src/<name>) - override with -DGGML_FPGA_DIR=
++set(GGML_FPGA_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../../../chipdoctor/ggml-fpga" CACHE PATH
++                                            "ggml: source directory of the ggml-fpga backend")
+ option(GGML_LLAMAFILE                       "ggml: use LLAMAFILE"                             ${GGML_LLAMAFILE_DEFAULT})
+ 
+ option(GGML_CUDA                            "ggml: use CUDA"                                  OFF)
+diff --git a/ggml/src/CMakeLists.txt b/ggml/src/CMakeLists.txt
+index fe001a0..af1c94e 100644
+--- a/ggml/src/CMakeLists.txt
++++ b/ggml/src/CMakeLists.txt
+@@ -614,6 +614,14 @@ ggml_add_backend(Hexagon)
+ ggml_add_backend(ZenDNN)
+ ggml_add_backend(OPENVINO)
+ 
++if (GGML_FPGA)
++    message(STATUS "Including FPGA backend")
++    add_subdirectory(${GGML_FPGA_DIR} ggml-fpga)
++    if (NOT GGML_BACKEND_DL)
++        target_compile_definitions(ggml PUBLIC GGML_USE_FPGA)
++    endif()
++endif()
++
+ foreach (target ggml-base ggml)
+     target_include_directories(${target} PUBLIC    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../include> $<INSTALL_INTERFACE:include>)
+     target_compile_features   (${target} PRIVATE c_std_11 cxx_std_17) # don't bump
+diff --git a/ggml/src/ggml-backend-reg.cpp b/ggml/src/ggml-backend-reg.cpp
+index 4e9681c..8f76b43 100644
+--- a/ggml/src/ggml-backend-reg.cpp
++++ b/ggml/src/ggml-backend-reg.cpp
+@@ -65,6 +65,9 @@
+ #ifdef GGML_USE_BLAS
+ #include "ggml-blas.h"
+ #endif
++#ifdef GGML_USE_FPGA
++#include "ggml-fpga.h"
++#endif
+ 
+ #ifdef GGML_USE_RPC
+ #include "ggml-rpc.h"
+@@ -159,6 +162,9 @@ struct ggml_backend_registry {
+ #ifdef GGML_USE_BLAS
+         register_backend(ggml_backend_blas_reg());
+ #endif
++#ifdef GGML_USE_FPGA
++        register_backend(ggml_backend_fpga_reg());
++#endif
+ #ifdef GGML_USE_RPC
+         register_backend(ggml_backend_rpc_reg());
+ #endif

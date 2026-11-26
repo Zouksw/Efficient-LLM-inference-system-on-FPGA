@@ -1,0 +1,11 @@
+{
+  "hls4ml_version": "0.8.1",
+  "keras_version": "3.15.1",
+  "epochs": 10,
+  "n_eval": 10000,
+  "acc_keras_full": 0.7621566265060241,
+  "acc_keras_eval": 0.7644,
+  "acc_hls_csim": 0.7651,
+  "argmax_agreement": 0.9927,
+  "mse": 0.0010832988191395998
+}
