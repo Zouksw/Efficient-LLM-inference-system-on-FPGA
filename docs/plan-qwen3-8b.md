@@ -121,7 +121,7 @@
 
 3. **数据通路的未知数。**
 
-   4 个 HP 口能跑多快（55%–94%）、控制面吞吐 v_CP、HP1–3 在现役启动固件（FSBL）下能否用（现役 PS 没使能 HP 口）。
+   4 个 HP 口能跑多快（55%–94%）、控制面吞吐 v_CP、HP1–3 在现役启动固件（FSBL）下能否用（现役 PS 没使能 HP 口）。官方口径：PS-PL AXI 上限 333 MHz（DS925 Table 33），128-bit 单口约 5.33 GB/s、4 口合计约 21.3 GB/s（计算值）；PS DDR4 官方上限 19.2 GB/s（DS925 Table 74，1 rank SODIMM=2400），所以瓶颈仍在 DDR。详见 [board-reference.md](board-reference.md) §5。
 
    另外权重内存页可能不连续，超 4,096 段得换大页或固定窗口。
 

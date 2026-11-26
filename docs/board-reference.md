@@ -1,9 +1,10 @@
 # ZCU102 官方规格速查（部署用）
 
 > 更新：2026-11-27 · 目的：把官方发布的 ZCU102 板卡事实集中到一页，供上板与 LLM 部署直接引用。
-> 每条标来源：**[UG1182 v1.6]**＝ZCU102 官方用户指南（2019-06-12 版，本仓库 `docs/ug1182-zcu102-eval-bd.pdf` 已同步为这一版）；
-> **[产品页]**＝AMD ZCU102 套件页面；**[AR#…]**＝AMD 官方 Answer Record；**[本地工程]**＝本仓库构建产物里的可核对证据。
-> 与旧版（UG1182 v1.3，2017）的差异集中在「PS DDR4 换条/去 ECC」，见 §7。
+> 每条标来源：**[UG1182 v1.6]**＝ZCU102 官方用户指南（2019-06-12 版，本仓库 `docs/ug1182-zcu102-eval-bd.pdf` 已同步为这一版）；**[UG1182 v1.3]**＝旧版板卡手册（2017，仅用于对照）；
+> **[产品页]**＝AMD ZCU102 套件页面；**[AR#…]**＝AMD 官方 Answer Record；**[本地工程]**＝本仓库构建产物里的可核对证据；
+> **[UG1085 v2.2] / [DS891 v1.9] / [DS925 v1.20]**＝Zynq UltraScale+ 器件层官方文档（PS-PL 端口、器件资源、时序上限，见 §8.2）。
+> 与旧版（UG1182 v1.3，2017）的差异集中在「PS DDR4 换条/去 ECC」，见 §8。
 
 ## 0. 先看结论（对部署最要紧的 5 条）
 
@@ -21,11 +22,11 @@
 | MPSoC | XCZU9EG-2FFVB1156E（-2 速度等级；生产板为 -2） | [UG1182 v1.6] §3；[产品页] |
 | 本地工程器件 | `xczu9eg-ffvb1156-2-e`（板卡件 `xilinx.com:zcu102:part0:3.4`） | [本地工程] `build/export/llm_platform.xsa` → `xsa.json`/`sysdef.xml` |
 | PS | 4×Cortex-A53 + 2×Cortex-R5F + Mali-400 MP2 GPU | [产品页] |
-| PL 资源 | 599,550 logic cells；548,160 CLB FF；8.8 Mb distributed RAM；32.1 Mb block RAM；2,520 DSP；24 GTH 16.3 Gb/s；5 个 HD bank（120 pin）、4 个 HP bank（208 pin） | [UG1182 v1.6] Table 1-1 |
+| PL 资源 | 599,550 logic cells；548,160 CLB FF；274,080 LUT；8.8 Mb distributed RAM；912 块 block RAM（32.1 Mb）；**UltraRAM 0（ZU9EG 没有 URAM）**；2,520 DSP；24 GTH 16.3 Gb/s；5 个 HD bank（120 pin）、4 个 HP I/O bank（208 pin） | [UG1182 v1.6] Table 1-1；[DS891 v1.9] Table 3 |
 | 供电 | +12 VDC | [UG1182 v1.6] Table 1-1 |
 | 环境 | 工作 0～+45 °C；存储 -25～+60 °C；湿度 10%～90% 不结露 | [UG1182 v1.6] §1 |
 
-> 注意：UG1182 v1.6 明确写「文档覆盖 Rev 1.0 及以后，**不同板卡版本之间的差异不在本文档范围内**，以对应版本的原理图和 XDC 为准」。所以本页把版本差异单独列在 §7。
+> 注意：UG1182 v1.6 明确写「文档覆盖 Rev 1.0 及以后，**不同板卡版本之间的差异不在本文档范围内**，以对应版本的原理图和 XDC 为准」。所以本页把版本差异单独列在 §8。
 
 ## 2. 内存（与 LLM 部署最相关）
 
@@ -39,8 +40,9 @@
 | 本地工程 DDR 配置 | `DDR4_2133P`、接口频率 1067 MHz、64-bit、ECC **Disabled**、DRAM 位宽 8 bit、单颗 4096 Mbit、单 Rank | [本地工程] `psu_init.html`（`build/export/llm_platform.xsa`） |
 | 动态 SPD 配置 | `PSU_DYNAMIC_DDR_CONFIG_EN=1`：FSBL 会读 SODIMM 上的 SPD，自动用正确 DDR 参数（[AR#71961] 的官方方案） | [本地工程] `llm_top.hwh`；[AR#71961] |
 
-**带宽口径（理论，必须用板上实测替换）**：2133 MT/s × 64 bit ÷ 8 = **17.06 GB/s**；若按 2400 → 19.2 GB/s；2666 → 21.3 GB/s。
-本仓库的 roofline、tok/s 估算目前用 **17.06 GB/s**（即当前工程静态配置的 2133 档）。改 DDR 配置有收益但必须重新验证稳定性（DDR4 训练、温度），见 [AR#72113]。
+**带宽口径（理论，必须用板上实测替换）**：2133 MT/s × 64 bit ÷ 8 = **17.06 GB/s**（当前工程静态配置）。
+上限按 [DS925 v1.20] Table 74：ZU9EG（FFVB1156，-2，0.85 V）单颗元件最高 DDR4-2666；但本板是 **1 rank SODIMM 模块**，对应「1 rank DIMM」行 = **2400 Mb/s → 19.2 GB/s**（2666 档不适用；2 rank DIMM 会降到 2133）。所以 17.06 → 19.2 GB/s 是现实可争取的上限（+12.5%），不是 21.3。
+本仓库的 roofline、tok/s 估算目前用 **17.06 GB/s**；改 DDR 配置有收益但必须重新验证稳定性（DDR4 训练、温度），见 [AR#72113]。
 
 ### 2.2 PL DDR4（FPGA 自己那块，当前未用）
 
@@ -105,13 +107,29 @@
 
 **部署注意**：8B 主线是长时间满载（PL 持续读 DDR + 4×A53 跑 llama.cpp），散热和风道比跑 demo 重要；环境温度接近 45 °C 时先降频/降负载，不要只看芯片结温。
 
-## 5. 其它接口速览（不常用，备查）
+## 5. PS-PL 数据面（HP 口，器件层）
+
+> 板卡本身不改变这些数字，但「PL 直读 PS DDR」的方案全靠它；来源是 Zynq UltraScale+ 器件文档，不是板卡手册。
+
+| 项 | 官方值 | 来源 |
+|---|---|---|
+| PL→PS 高性能从口 | **4× S_AXI_HP[0:3]_FPD**（32/64/128-bit，经 AFI2–5 到 FPD 主交换与 DDR，非一致性） | UG1085 v2.2 Table 35-1/2-13；DS891 v1.9 p25 |
+| 一致性从口 | **2× S_AXI_HPC[0:1]_FPD**（128-bit，经 CCI+SMMU，I/O 一致）；另有 1× ACP（128-bit，可分配 L2）、1× ACE（128-bit，全一致） | 同上 |
+| 低功耗域 | 1× S_AXI_LPD（PL→LPD，到 OCM/TCM） | 同上 |
+| PS→PL 主口 | 2× M_AXI_HPM[0:1]_FPD + 1× M_AXI_HPM0_LPD（32/64/128-bit） | 同上 |
+| 单口速率上限 | 官方没有「每口 GB/s」表；[DS925 v1.20] Table 33 给 FAXICLK 最大 AXI 接口性能 **333 MHz**。按 128-bit 折算约 **5.33 GB/s/口**（计算值），4 个 HP 合计约 **21.3 GB/s** | DS925 v1.20 Table 33 |
+
+- 本工程：现役 M0 平台只开 GP0、HP 未使能（见 docs/history.md）；探针比特流（`build/export/llm_k_probe.xsa`）使能了 **HP0–HP3** 四个口（hwh 里 `PSU__PROTECTION__MASTERS` 的 HP0–3=1、HPC/ACP=0）。
+- 结论：4 个 HP 口的 AXI 上限（约 21.3 GB/s）高于 PS DDR4 的实测/理论带宽（17.06～19.2 GB/s），**端到端瓶颈在 DDR，不在 AXI 端口**；探针只要逼近 DDR 上限就算成功（计划里的 9.4/13.6 GB/s 目标是给 DDR 利用率留余量）。
+- 待核对：计划文档把探针写成「4 读 + 1 写通道」，而 XSA 里只看到 4 个 HP 从口被使能（HPC/ACP=0）；读写通道具体怎么分到端口，要在 design 里核对，带宽账按实际映射算。
+
+## 6. 其它接口速览（不常用，备查）
 
 - 2×FMC-HPC：J5（HPC0，全 LA）/ J4（HPC1，部分 LA）；VADJ 出厂 1.8 V，插 3.3 V 子卡前必须改。
 - PCIe Gen2 x4 根端口（P1）、USB3（J96）、DisplayPort（P11）、SATA、4×SFP+、HDMI in/out、2×PMOD、用户 DIP/按键/LED。
 - 这些与 LLM 主线无关，别占用 PL 的 GT/HP 资源。
 
-## 6. 上板前核对清单
+## 7. 上板前核对清单
 
 - [ ] **板卡版本**：看套件标签（0432055-xx）与板卡丝印，记录实际 SODIMM 型号（[AR#71961]）。
 - [ ] **SW6**：SD 启动＝只 1 号 ON；拨完对照丝印 SD 行复核。
@@ -124,19 +142,20 @@
 - [ ] **网络**：GEM3 千兆、主机与板同网段；`ssh root@192.168.137.50`。
 - [ ] **实测带宽**：先跑 WP0-2 的 DDR 实测，再谈任何 tok/s 目标。
 
-## 7. 版本差异与官方文档索引
+## 8. 版本差异与官方文档索引
 
-### 7.1 这次核对发现的关键差异（旧资料 → 官方现状）
+### 8.1 这次核对发现的关键差异（旧资料 → 官方现状）
 
 | 主题 | 旧口径（UG1182 v1.3 / 旧文档） | 官方现状（UG1182 v1.6 + AR#71961） |
 |---|---|---|
 | PS DDR4 ECC | 64-bit＋ECC（72-bit） | **无 ECC**（v1.5 修订明确「Removed ECC from Board Features」）；工程配置也是 ECC Disabled |
 | PS DDR4 出厂条 | Kingston KVR21SE15S8/4，PC4-2133 | **Micron MTA4ATF51264HZ-2G6E1**，4 GB、单 Rank x16、支持到 DDR4-2666；套件 -01～-04 是旧条，-05 起是新条 |
 | PL DDR4 容量 | 512 MB、16-bit（v1.3 已写） | 不变：512 MB、16-bit、DDR4-2666，接 PL bank 64 |
+| ZU9EG 片上存储 | 归档 README 写「27Mb URAM」 | **UltraRAM = 0（ZU9EG 没有 URAM）**；只有 912 块 / 32.1 Mb BRAM（DS891 v1.9 Table 3） |
 | 板卡版本 | 未强调 | 官方明确「不覆盖各版本差异」；换条影响 FSBL DDR 配置，需动态 SPD 或按版本重建 |
 | AMD 产品页 | 仍写「PS 4GB DDR4 64-bit SODIMM w/ ECC」 | 与 UG1182 v1.6 不一致（产品页未更新）；以 UG1182 v1.6 与工程实际为准 |
 
-### 7.2 官方文档清单
+### 8.2 官方文档清单
 
 | 文档 | 用途 | 链接 |
 |---|---|---|
@@ -144,23 +163,25 @@
 | AMD ZCU102 套件页 | 套件内容、器件规格、内存配置 | https://www.amd.com/en/products/adaptive-socs-and-fpgas/evaluation-boards/ek-u1-zcu102-g.html |
 | AR#71961（2021-02-15，Active） | DDR4 SODIMM 换料通知与 FSBL 动态 SPD 方案 | https://adaptivesupport.amd.com/s/article/71961 |
 | AR#72113 | 新 DIMM 上 DDR4 训练偶发失败（相关已知问题） | https://adaptivesupport.amd.com/s/article/72113 |
-| UG1085 | Zynq UltraScale+ MPSoC TRM（PS-PL 接口、启动、时钟） | https://docs.amd.com/v/u/en-US/ug1085-zynq-ultrascale-trm |
-| DS925 | Zynq UltraScale+ MPSoC DC/AC 开关特性（PS DDR4 时序上限） | https://docs.amd.com/v/u/en-US/ds925-zynq-ultrascale-plus |
-| DS891 | Zynq UltraScale+ MPSoC 数据手册概览（器件资源） | https://docs.amd.com/v/u/en-US/ds891-zynq-ultrascale-plus |
+| UG1085 v2.2（2020-12-04） | Zynq UltraScale+ MPSoC TRM（PS-PL 接口、启动、时钟；Table 2-13 / 35-1） | https://docs.amd.com/v/u/en-US/ug1085-zynq-ultrascale-trm |
+| DS925 v1.20（2022-01-06） | Zynq UltraScale+ MPSoC DC/AC 开关特性（Table 33 PS-PL AXI 上限、Table 74 PS DDR4 速率上限） | https://docs.amd.com/v/u/en-US/ds925-zynq-ultrascale-plus |
+| DS891 v1.9（2021-05-26） | Zynq UltraScale+ MPSoC 数据手册概览（器件资源 Table 3、PS-PL 接口 p25） | https://docs.amd.com/v/u/en-US/ds891-zynq-ultrascale-plus |
 | PG150 | UltraScale 架构 MIG（用 PL DDR4 时必读） | https://docs.amd.com/v/u/en-US/pg150-ultrascale-memory-ip |
 
 > docs.amd.com 的文档页是单页应用（SPA），直链在浏览器里能打开；命令行抓取只会拿到空壳。链接失效时在站点内搜文档编号（UG1182 / UG1085 / DS925 / DS891 / PG150）。
+> UG1085 / DS891 / DS925 的引文版本分别是 v2.2 / v1.9 / v1.20（官方 PDF 的 2022-03 Wayback 快照）；官网若已出新版，以新版数值为准。
 
-### 7.3 本地 PDF 版本
+### 8.3 本地 PDF 版本
 
 - `docs/ug1182-zcu102-eval-bd.pdf` 原来是 **v1.3（2017-08-02）**，2026-11-27 已更新为 **v1.6（2019-06-12）**（5,406,292 B，125 页）。
 - v1.6 相关内容页码：PS DDR4 SODIMM §3 p27；PL DDR4 §3 p31；SD 卡 p40；JTAG p42；GEM3 p51；以太网 PHY p52；CP2108 p54；开关 p111；电源 p114。
 - 早期版本的差异（ECC、Kingston 条、换条）在 v1.3 与 [AR#71961] 里都能对上，引用时注意版本。
 
-## 8. 这次改了什么、为什么（决策记录）
+## 9. 这次改了什么、为什么（决策记录）
 
 1. **新增本页**：把散落在归档文档、构建产物和官方手册里的板卡事实集中到一页，避免下次部署再从 5 份文档里拼。
 2. **修正「4GB DDR」的单一口径**：板上是 PS 4 GB + PL 512 MB 两块独立内存，不是一块 4 GB；对「8B 放不下、只能放 PS DDR」的结论没有影响，但能防止把 PL DDR 误当第二权重池。
 3. **补充官方启动/接口事实**：SW6 表、CP2108 四通道、DP83867、J52/ATX 警告、散热上限，全部给出 UG1182 v1.6 出处。
 4. **补充换条与动态 DDR 配置**：这是「同一镜像能不能在别的 ZCU102 上启动」的关键，之前只存在于归档文档里。
 5. **更新本地 UG1182 PDF 到 v1.6**：v1.3 的 ECC/Kingston 条描述已被官方修订，继续引用会误导。
+6. **补 PS-PL 与器件层上限**：4 HP + 2 HPC（UG1085 v2.2 / DS891 v1.9）、AXI 333 MHz（DS925 Table 33）、PS DDR4 现实上限 19.2 GB/s（DS925 Table 74）、ZU9EG UltraRAM=0——这些不是板卡手册内容，但对「PL 直读 PS DDR」是硬约束，之前只散落在归档文档里。
