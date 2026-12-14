@@ -1,5 +1,9 @@
 # Qwen3-8B @ ZCU102 部署方案（唯一执行版）
 
+> **历史文档（2026-12-14 注）**：本方案是「llama.cpp + PL GEMV」路线，已被
+> `qwen/edgellm` 的 EdgeLLM 全数据流 fork 取代；当前上板方案见
+> `qwen/edgellm/docs/bringup-plan.md`。以下内容只作历史记录，不要按它施工。
+
 > 日期与版本：2026-11-25 起草，2026-11-26 定稿；v1.2（第二轮评审后修订：探针拓扑补流消费者、恢复 v5 规格段、修正 4B/0.6B 绑定嵌入表的每 token 读、bench 命令显式 `-b/-ub`、S2 拆两轮解环；候选方案 A/B/C 的比较结论不变，三份原文保留在 `docs/archive/qwen3-8b/proposals/`）。
 > **当前状态一句话**：主线仍是「llama.cpp 做运行时主干、PL 只做 K-quant GEMV 并直读 PS DDR」。v1.1 改掉四处会在板上直接失效的写法（等价性验收改 decode 口径＋执行计数；PS↔PL 每 token 约 7.2 MB 改走 DDR 环并进性能模型；补「最终比特流」「协同仿真」两个主机里程碑；带宽探针改 4 个独立读通道）；v1.2 再改五处：探针的读流补消费者（悬空的 AXI-Stream 量不出带宽）、恢复 v5 核规格段、修正 4B/0.6B 绑定嵌入表的每 token 读（4B 为 2,491,323,904 B）、所有 bench 命令显式 `-b 128 -ub 128`、S2 拆两轮解除与 S3 的环。内存账按主机读数重算。板上数据仍然为零；`write_bitstream` 仍无一次成功记录；控制面吞吐一个数都没有。
 > **分工范围**：只管 Qwen3-8B 这一条并行研究线，不改 Qwen 家族测试矩阵（登记方式见 §9.2）。不改 `hls/gemv/`（v4）、`scripts/create_bd_llm_top.tcl`、现役 `build/sdcard/` 三件。

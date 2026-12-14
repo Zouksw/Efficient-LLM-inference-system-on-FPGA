@@ -39,23 +39,24 @@ create_bd_design $bd_name
 #-------------------- PS：板卡预设 + 4 个 HP 口 + HPM0_FPD 控制面 --------------------
 set ps [create_bd_cell -type ip -vlnv xilinx.com:ip:zynq_ultra_ps_e:3.5 ps_e_0]
 apply_bd_automation -rule xilinx.com:bd_rule:zynq_ultra_ps_e -config {apply_board_preset "1"} [get_bd_cells ps_e_0]
-# S_AXI_GP2..GP5 == S_AXI_HP0..HP3_FPD；HPC0/HPC1（GP0/GP1 从口）不开；M_AXI_GP0 即 HPM0_FPD
+# S_AXI_GP2..GP5 == S_AXI_HP0..HP3_FPD；HPC0/HPC1（GP0/GP1 从口）开；M_AXI_GP0 即 HPM0_FPD
 set_property -dict [list \
-    CONFIG.PSU__USE__S_AXI_GP0 {0} CONFIG.PSU__USE__S_AXI_GP1 {0} \
+    CONFIG.PSU__USE__S_AXI_GP0 {1} CONFIG.PSU__USE__S_AXI_GP1 {1} \
     CONFIG.PSU__USE__S_AXI_GP2 {1} CONFIG.PSU__USE__S_AXI_GP3 {1} \
     CONFIG.PSU__USE__S_AXI_GP4 {1} CONFIG.PSU__USE__S_AXI_GP5 {1} \
     CONFIG.PSU__USE__S_AXI_GP6 {0} \
     CONFIG.PSU__USE__M_AXI_GP0 {1} CONFIG.PSU__USE__M_AXI_GP1 {0} \
 ] [get_bd_cells ps_e_0]
 
-#-------------------- PL 时钟：板载 Si570（差分）→ Clocking Wizard → PL 时钟 --------------------
+#-------------------- PL 时钟：PS pl_clk0 99.990005 MHz（单端）→ Clocking Wizard → PL 时钟 --------------------
 set cw [create_bd_cell -type ip -vlnv xilinx.com:ip:clk_wiz:6.0 clk_wiz_0]
 set_property -dict [list \
-    CONFIG.PRIM_SOURCE {Differential_clock_capable_pin} \
+    CONFIG.PRIM_SOURCE {Single_ended_clock_capable_pin} \
+    CONFIG.PRIM_IN_FREQ {99.990005} \
     CONFIG.USE_RESET {false} \
     CONFIG.CLKOUT1_REQUESTED_OUT_FREQ $clk_mhz \
 ] [get_bd_cells clk_wiz_0]
-apply_bd_automation -rule xilinx.com:bd_rule:board -config "Board_Interface user_si570_sysclk" [get_bd_intf_pins clk_wiz_0/CLK_IN1_D]
+connect_bd_net [get_bd_pins ps_e_0/pl_clk0] [get_bd_pins clk_wiz_0/clk_in1]
 puts "CLK_MHZ primary=[get_property CONFIG.PRIM_IN_FREQ [get_bd_cells clk_wiz_0]] pl=[get_property CONFIG.CLKOUT1_REQUESTED_OUT_FREQ [get_bd_cells clk_wiz_0]] actual=[get_property CONFIG.CLKOUT1_JITTER [get_bd_cells clk_wiz_0]]"
 
 set rst [create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:5.0 proc_sys_reset_0]
@@ -72,7 +73,7 @@ if {[llength [get_bd_pins -quiet ps_e_0/pl_ps_irq0]]} {
 }
 
 # PS 的 PL 侧时钟脚统一用 PL 时钟（HPC0/HPC1 没开，对应脚不存在）
-foreach p {saxihp0_fpd_aclk saxihp1_fpd_aclk saxihp2_fpd_aclk saxihp3_fpd_aclk maxihpm0_fpd_aclk maxihpm1_fpd_aclk} {
+foreach p {saxihp0_fpd_aclk saxihp1_fpd_aclk saxihp2_fpd_aclk saxihp3_fpd_aclk saxihpc0_fpd_aclk saxihpc1_fpd_aclk maxihpm0_fpd_aclk maxihpm1_fpd_aclk} {
     if {[llength [get_bd_pins -quiet ps_e_0/$p]]} {
         connect_bd_net [get_bd_pins clk_wiz_0/clk_out1] [get_bd_pins ps_e_0/$p]
     }
@@ -133,16 +134,17 @@ if {$probe} {
     #-------------------- 最终版：v5 核进 BD --------------------
     set_property ip_repo_paths [list $ip_dir] [current_project]
     update_ip_catalog
-    set core [create_bd_cell -type ip -vlnv xilinx.com:user:gemv_k:1.0 gemv_k_0]
+    set core [create_bd_cell -type ip -vlnv xilinx.com:hls:gemv_k:1.0 gemv_k_0]
     puts "GEMV_K pins: [lsort [get_bd_pins -quiet -of_objects [get_bd_cells gemv_k_0]]]"
     puts "GEMV_K intfs: [lsort [get_bd_intf_pins -quiet -of_objects [get_bd_cells gemv_k_0]]]"
     connect_bd_net [get_bd_pins clk_wiz_0/clk_out1] [get_bd_pins gemv_k_0/ap_clk]
-    connect_bd_net [get_bd_pins proc_sys_reset_0/peripheral_reset] [get_bd_pins gemv_k_0/ap_rst]
-    connect_bd_intf_net [get_bd_intf_pins smartconnect_0/M00_AXI] [get_bd_intf_pins gemv_k_0/s_axilite]
+    connect_bd_net [get_bd_pins proc_sys_reset_0/peripheral_aresetn] [get_bd_pins gemv_k_0/ap_rst_n]
+    connect_bd_intf_net [get_bd_intf_pins smartconnect_0/M00_AXI] [get_bd_intf_pins gemv_k_0/s_axi_control]
     foreach {port hp} {m_axi_w0 0 m_axi_w1 1 m_axi_w2 2 m_axi_w3 3} {
         connect_bd_intf_net [get_bd_intf_pins gemv_k_0/$port] [get_bd_intf_pins ps_e_0/S_AXI_HP${hp}_FPD]
     }
     connect_bd_intf_net [get_bd_intf_pins gemv_k_0/m_axi_ring] [get_bd_intf_pins ps_e_0/S_AXI_HPC0_FPD]
+    connect_bd_intf_net [get_bd_intf_pins gemv_k_0/m_axi_rout] [get_bd_intf_pins ps_e_0/S_AXI_HPC1_FPD]
 }
 
 #-------------------- 地址分配、验证、导出 --------------------
@@ -152,6 +154,10 @@ if {$probe} {
         assign_bd_address -offset [format "0xA%07X" [expr {$n * 0x10000}]] -range 0x10000 [get_bd_addr_segs dma_$n/S_AXI_LITE/Reg]
         assign_bd_address -offset [format "0xB%07X" [expr {$n * 0x10000}]] -range 0x10000 [get_bd_addr_segs bram_ctrl_$n/S_AXI/Mem0]
     }
+} else {
+    # v5 核 AXI-Lite 寄存器表跨度 2 MiB（descs 0x010000 / segments 0x020000 / result_ram 0x100000）；
+    # 自动分配只给 64 KiB，后端第一次写 descs 就越界，必须显式给满 2 MiB。
+    assign_bd_address -offset 0xA0000000 -range 0x00200000 [get_bd_addr_segs gemv_k_0/s_axi_control/Reg] -force
 }
 assign_bd_address
 foreach s [get_bd_addr_segs] {

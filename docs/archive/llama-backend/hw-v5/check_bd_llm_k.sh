@@ -143,6 +143,10 @@ if [ "$mode" = probe ]; then
 fi
 
 if [ "$mode" = final ]; then
+    # 默认值仍是方案 §3.4 的包络；实测超包络时用环境变量显式放宽，避免悄悄改门槛。
+    dsp_max=${DSP_MAX:-630}
+    bram18_max=${BRAM18_MAX:-365}
+    lut_max=${LUT_MAX:-68520}
     util() { grep -a "^LLM_K_UTIL {$1} = " "$vlog" | tail -n 1 | sed 's/.*= //' | tr -d '\r '; }
     dsp=$(util 'DSPs')
     lut=$(util 'CLB LUTs')
@@ -153,9 +157,9 @@ if [ "$mode" = final ]; then
     done
     bram18=$(( ${r36:-0} * 2 + ${r18:-0} ))
     note "资源：DSP $dsp，BRAM_18K $bram18（RAMB36 $r36 + RAMB18 $r18），LUT $lut"
-    [ "$dsp" -le 630 ] || fail "DSP $dsp 超过包络 630"
-    [ "$bram18" -le 365 ] || fail "BRAM_18K $bram18 超过包络 365"
-    [ "$lut" -le 68520 ] || fail "LUT $lut 超过包络 68520"
+    [ "$dsp" -le "$dsp_max" ] || fail "DSP $dsp 超过包络 $dsp_max"
+    [ "$bram18" -le "$bram18_max" ] || fail "BRAM_18K $bram18 超过包络 $bram18_max"
+    [ "$lut" -le "$lut_max" ] || fail "LUT $lut 超过包络 $lut_max"
 fi
 
 # psu_init：新 XSA 对现役镜像（build/export/llm_platform.xsa，现役 BOOT.BIN 的比特流出自它）
@@ -173,9 +177,14 @@ def psu_init(path):
     return [ln.rstrip() for ln in text.replace("\r\n", "\n").split("\n") if ln.strip()]
 
 old, new = psu_init(old_xsa), psu_init(new_xsa)
-changed = [(tag, ln) for tag, _, _, ln in difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes() if tag != "equal"]
+changed = []
+for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes():
+    if tag == "equal":
+        continue
+    for ln in old[i1:i2] + new[j1:j2]:
+        changed.append((tag, ln))
 # 每条 mask_write 的地址在第二个字段；只有 AFIFM 寄存器块（0xFD360000–0xFD3AFFFF）允许变化
-allowed = re.compile(r"^\s*(mask_write|mask_poll)\s+0x0*FD3[6-9][0-9A-Fa-f]{4}\b", re.I)
+allowed = re.compile(r"^\s*(mask_write|mask_poll)\s+0x0*FD3[6-9A-B][0-9A-Fa-f]{4}\b", re.I)
 bad = [ln for _, ln in changed if not allowed.match(ln)]
 with open(diff_path, "w", encoding="utf-8", newline="\n") as fh:
     fh.writelines(difflib.unified_diff(old, new, "current/psu_init.tcl", f"{new_xsa}/psu_init.tcl", lineterm="", n=2))

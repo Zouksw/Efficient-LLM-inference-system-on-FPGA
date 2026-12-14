@@ -1,6 +1,11 @@
 # 项目历史与各条路线（简版）
 
 > 更新：2026-11-27 · 原始详细文档归档在 docs/archive/
+>
+> **2026-12-10 状态变更**：llama.cpp 后端/主线已删除并归档到
+> [docs/archive/llama-backend/](archive/llama-backend/README.md)；当前主线是 EdgeLLM 裸机
+> 整网数据流，见 [PROGRESS.md](../PROGRESS.md) 与 [docs/edgellm-zcu102.md](edgellm-zcu102.md)。
+> 下文保留为历史记录，其中的文件路径和「现在」状态不再代表仓库现状。
 
 ## 总述
 

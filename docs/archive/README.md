@@ -3,7 +3,7 @@
 这里保留整理前的全部详细文档，供查证历史与原始数字用，**不再维护**。
 想知道「现在是什么状态」，请看：
 
-- [../plan-qwen3-8b.md](../plan-qwen3-8b.md) —— 当前主线：Qwen3-8B 部署方案（简版）
+- [../../qwen/edgellm/docs/bringup-plan.md](../../qwen/edgellm/docs/bringup-plan.md) —— 当前 Qwen3-8B EdgeLLM 上板方案
 - [../board-guide.md](../board-guide.md) —— 上板手册（简版）
 - [../history.md](../history.md) —— 历史路线（简版）
 - [../../PROGRESS.md](../../PROGRESS.md) —— 进度看板
@@ -22,7 +22,7 @@
 | `react-zcu102-reproduction-plan-2026.md` | ReAct 端侧复现方案 | 2026-10-24 |
 | `hummingbird-zcu102-llm-deployment.md` | Hummingbird LLaMA3-8B 部署方案 | 2026-10-24 |
 | `RESULTS-WP0-template.md` | 原 WP0 基线结果模板（空表） | 2026-10 |
-| `qwen3-8b/` | 8B 主线详细材料：唯一执行版部署方案、候选方案 A/B/C、论文笔记、勘察与探针报告 | 2026-11 |
+| `qwen3-8b/` | 历史 8B 材料：旧 llama.cpp + GEMV 路线（唯一执行版部署方案、候选方案 A/B/C、论文笔记、勘察与探针报告）；当前 EdgeLLM fork 见 `qwen/edgellm/docs/bringup-plan.md` | 2026-11 |
 
 ## 阅读提醒
 
