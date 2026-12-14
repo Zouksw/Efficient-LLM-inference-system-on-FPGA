@@ -1,0 +1,28 @@
+{
+  "name": "Qwen3-8B",
+  "source_architecture": "qwen3",
+  "layers": 36,
+  "dim": 4096,
+  "head": 32,
+  "head_kv": 8,
+  "head_dim": 128,
+  "mlp_dim": 12288,
+  "vocab_size": 151936,
+  "max_token": 1024,
+  "rope_theta": 1000000.0,
+  "rms_eps": 9.999999974752427e-07,
+  "qk_norm": true,
+  "norm": "rmsnorm",
+  "quant": {
+    "attn_q": "Q2_K",
+    "attn_k": "Q2_K",
+    "attn_v": "Q4_K",
+    "attn_output": "Q3_K",
+    "ffn_gate": "Q2_K",
+    "ffn_up": "Q2_K",
+    "ffn_down": "Q3_K",
+    "token_embd": "Q2_K",
+    "output": "Q6_K",
+    "norms": "F32"
+  }
+}
