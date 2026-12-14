@@ -151,8 +151,8 @@ tokenizer、32 层执行全部验证通过，但硬件 argmax 恒为 0（token 0
 - 禁止/易误用：`qwen_300mhz.bit`、`qwen_300mhz.xsa`、平台
   `zcu102_qwen40`、`qwen_bd.xsa`（pre-synthesis）。旧 `LLAMA300` 现在是
   干净的 LLaMA 探针卡（四件），不能当 Qwen/正式 300 MHz 卡用。
-- 工作区 123 项未提交（24 删除 / 22 修改 / 77 未跟踪，`qwen/` 整目录
-  未跟踪）；未提交，不要 `checkout/reset/clean`。
+- 2026-12-14 工作区改动已分组提交到本地 `main`（未 push）；`qwen/` 整目录已入库。
+  大体积工作区/模型包由 `.gitignore` 忽略、保留在本地，不要 `checkout/reset/clean`。
 
 ## 当前主线：EdgeLLM LLaMA2-7B AWQ @ ZCU102
 
@@ -240,7 +240,7 @@ PS-DDR-only（kv260 变体），不能照搬 ps_pl 的 2 GB + 2 GB 切分**。
 - 文档已同步：`qwen/baremetal/docs/ddr-map.md` §3/§7、`README.md`、
   `AGENTS.md`、`docs/edgellm-zcu102.md` 状态段、`tools/serial_capture.ps1`
   头注释均已按 2026-12-14 状态更新。
-- 123 项未提交；`qwen/` 整目录未跟踪；提交需用户明确要求。
+- 123 项改动已于 2026-12-14 分组提交到本地 `main`；远端尚未 push，提交需用户明确要求。
 
 ## 已知阻塞 / 坑
 

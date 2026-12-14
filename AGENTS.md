@@ -113,7 +113,8 @@ LLaMA2-7B AWQ 4-bit。进度以 [PROGRESS.md](PROGRESS.md) 为准，架构与内
 恒 0（`<unk>`）；探针确认最终 logits 是 fp16 qNaN，根因是 BD 的 datamover IP 用了
 32 位地址、截断 `0x8_0000_0000` 起的模型高段；脚本已改 `c_addr_width=40` 并加
 xci 校验，修复版比特流重建中。Qwen3-8B fork 已上板到 `QWEN_RT_BOOT`，AXI-Lite
-因 `softReset` 极性挂死；修复脚本已修正、待重跑。大量改动
-尚未提交（约 123 项），`AGENTS.md` 本身也未入库。开始前
-先 `git status` 看清；不要用 `git checkout`/`reset`/`clean` 清掉未提交的工作；
+因 `softReset` 极性挂死；修复脚本已修正、待重跑。2026-12-14 已将此前约 123 项
+改动（含 `AGENTS.md`、`qwen/` 等）分组提交到本地 `main`（未 push）；大体积
+工作区/模型包由 `.gitignore` 忽略并保留在本地。开始前先 `git status` 看清；
+不要用 `git checkout`/`reset`/`clean` 清掉未跟踪的本地产物；
 只 stage 自己改的文件，提交需用户明确要求。

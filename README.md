@@ -9,7 +9,7 @@
 > fp16 qNaN，根因是 BD 里 datamover IP 地址位宽 32 截断 40 位模型地址，修复版重建中。
 > Qwen3-8B fork 270 MHz 已上板到 `QWEN_RT_BOOT`；AXI-Lite 因 `softReset`
 > 极性挂死，修复脚本已修正、待重跑（方案见
-> [qwen/edgellm/docs/bringup-plan.md](qwen/edgellm/docs/bringup-plan.md)）。工作区改动尚未提交。
+> [qwen/edgellm/docs/bringup-plan.md](qwen/edgellm/docs/bringup-plan.md)）。工作区改动已于 2026-12-14 分组提交到本地 `main`（未 push）。
 
 ## 现在在做什么
 
