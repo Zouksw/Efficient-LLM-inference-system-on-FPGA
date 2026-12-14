@@ -1,0 +1,13 @@
+@echo off
+call F:\FPGA\scripts\vitis_app_env.bat
+echo ---
+echo XILINX_VITIS=%XILINX_VITIS%
+echo XILINX_VIVADO=%XILINX_VIVADO%
+echo XILINX_HLS=%XILINX_HLS%
+echo ---
+where vitis
+echo vitis_where_exit=%ERRORLEVEL%
+where aarch64-none-elf-gcc
+echo gcc_where_exit=%ERRORLEVEL%
+echo ---
+echo PATH_HEAD=%PATH:~0,200%

@@ -1,0 +1,7 @@
+the_ROM_image:
+{
+  [bootloader, destination_cpu=a53-0] zynqmp_fsbl.elf
+  [pmufw_image] pmufw.elf
+  [destination_device=pl] edgellm_zcu102.bit
+  [destination_cpu=a53-0, exception_level=el-3] zcu102_edgellm_app.elf
+}
