@@ -94,7 +94,7 @@
 ### 3.3 以太网
 
 - 只有一路：PS **GEM3**（MIO 64–77）→ TI **DP83867IRPAP** RGMII PHY（U98），PHY 地址 0x0C，自协商使能，RJ45 座 P12；支持 10/100/1000 Mb/s。[UG1182 v1.6] §3
-- 本项目的固定 IP（192.168.137.50/24，板端 end0）是工程配置，不是出厂默认。
+- 本项目的固定 IP（192.168.137.50/24，板端 end0）是旧 llama.cpp 线的工程配置，已随该线归档；当前 EdgeLLM 裸机主线**不用网络**。
 
 ## 4. 电源与散热
 
@@ -105,7 +105,7 @@
 | 散热 | U1 带散热器（Radian FA35+K52B+T710）；板载风扇上电即转（风扇供电座 J10） | [UG1182 v1.6] Table 2-1、§3 |
 | 温度上限 | 工作环境 0～+45 °C | [UG1182 v1.6] §1 |
 
-**部署注意**：8B 主线是长时间满载（PL 持续读 DDR + 4×A53 跑 llama.cpp），散热和风道比跑 demo 重要；环境温度接近 45 °C 时先降频/降负载，不要只看芯片结温。
+**部署注意**：EdgeLLM 主线是 PL 长时间满载（DataPath_xN 持续读 PS DDR，300 MHz、WNS +0.053 ns），散热和风道比跑 demo 重要；环境温度接近 45 °C 时先降频/降负载，不要只看芯片结温。
 
 ## 5. PS-PL 数据面（HP 口，器件层）
 
@@ -119,9 +119,9 @@
 | PS→PL 主口 | 2× M_AXI_HPM[0:1]_FPD + 1× M_AXI_HPM0_LPD（32/64/128-bit） | 同上 |
 | 单口速率上限 | 官方没有「每口 GB/s」表；[DS925 v1.20] Table 33 给 FAXICLK 最大 AXI 接口性能 **333 MHz**。按 128-bit 折算约 **5.33 GB/s/口**（计算值），4 个 HP 合计约 **21.3 GB/s** | DS925 v1.20 Table 33 |
 
-- 本工程：现役 M0 平台只开 GP0、HP 未使能（见 docs/history.md）；探针比特流（`build/export/llm_k_probe.xsa`）使能了 **HP0–HP3** 四个口（hwh 里 `PSU__PROTECTION__MASTERS` 的 HP0–3=1、HPC/ACP=0）。
-- 结论：4 个 HP 口的 AXI 上限（约 21.3 GB/s）高于 PS DDR4 的实测/理论带宽（17.06～19.2 GB/s），**端到端瓶颈在 DDR，不在 AXI 端口**；探针只要逼近 DDR 上限就算成功（计划里的 9.4/13.6 GB/s 目标是给 DDR 利用率留余量）。
-- 待核对：计划文档把探针写成「4 读 + 1 写通道」，而 XSA 里只看到 4 个 HP 从口被使能（HPC/ACP=0）；读写通道具体怎么分到端口，要在 design 里核对，带宽账按实际映射算。
+- 本工程：EdgeLLM BD 使能 **HP0–HP3** 四个口作为 `DataPath_xN` 的 4×128-bit 主口；PS→PL 的 `M_AXI_HPM0_FPD` 只开 64 KiB AXI-Lite 控制窗（`0x100_0000_0000`）。见 `docs/edgellm-zcu102.md`。
+- 结论：4 个 HP 口的 AXI 上限（约 21.3 GB/s）高于 PS DDR4 的实测/理论带宽（17.06～19.2 GB/s），**端到端瓶颈在 DDR，不在 AXI 端口**。
+- 读写通道如何分到端口以 XSA/BD 为准，带宽账按实际映射算；不要引用旧探针的 4 读 + 1 写口径。
 
 ## 6. 其它接口速览（不常用，备查）
 
@@ -135,12 +135,12 @@
 - [ ] **SW6**：SD 启动＝只 1 号 ON；拨完对照丝印 SD 行复核。
 - [ ] **J83 串口**：装 CP210x ≥6.7.0，认准 port0 对应的 COM（115200 8N1）。
 - [ ] **电源**：12 V 接 J52（先别开 SW1），插卡后再开；DS2 亮。
-- [ ] **SD**：FAT32 单分区，含 BOOT.BIN / image.ub / extlinux；J100。
-- [ ] **登录**：串口看到 U-Boot → 内核 → 登录提示；`uname -m` = aarch64。
-- [ ] **内存**：`head -2 /proc/meminfo`，MemTotal 期望约 3.9 GiB（PS 4 GB 扣保留）；明显偏低先查镜像/设备树。
+- [ ] **SD**：FAT32 单分区，含 `BOOT.bin` / `llama0.bin` / `llama1.bin` / `tkz.bin`；插 J100。
+- [ ] **启动**：J83 依次出现 `Hello World` → 地址/高 DDR 探针 → `Load Finish` → `Turn: 0`；**没有 Linux 登录提示**。
+- [ ] **内存**：`llama0.bin` 落高 2 GiB、`llama1.bin` 落低 2 GiB；高 DDR 探针必须 OK；明显不符先查 FSBL/链接脚本。
 - [ ] **DDR 实际配置**：本工程开了动态 SPD，实际频率/时序以 FSBL 日志与实测为准，**不要默认就是 2133**。
-- [ ] **网络**：GEM3 千兆、主机与板同网段；`ssh root@192.168.137.50`。
-- [ ] **实测带宽**：先跑 WP0-2 的 DDR 实测，再谈任何 tok/s 目标。
+- [ ] **记录**：`BOOT.bin`/比特流 MD5、SW6 位置、板卡 rev；不要用旧 llama.cpp 卡的 `image.ub`/`bin-fpga` 混跑。
+- [ ] **实测**：串口没到 `Turn: 0` 之前不写 tok/s。
 
 ## 8. 版本差异与官方文档索引
 

@@ -1,103 +1,87 @@
-# ZCU102 上板手册（简版）
+# ZCU102 上板手册（EdgeLLM 裸机）
 
-> 更新：2026-11-27 · 原始详细手册归档在 docs/archive/zcu102-board-bringup-guide.md；官方规格与来源索引见 [board-reference.md](board-reference.md)
+适用于当前主线：PS 裸机 + PL EdgeLLM。没有 Linux、没有网络登录，唯一控制台是
+J83 串口。架构、内存图和构建步骤见 [edgellm-zcu102.md](edgellm-zcu102.md)。
 
-上手顺序：做卡→开机→ssh→拷模型→跑推理。**已验证**：启动、串口、ssh；**未验证**：正常启动路径推理与 WP0 基线（一直未回填，实测仅 10-27 一次）。
+## 1. 准备
 
-## 一、板卡与系统一句话
-
-ZCU102（XCZU9EG，PS 侧 4×Cortex-A53＋**4 GB PS DDR4**；板上另有 512 MB PL DDR4，本工程未用）跑自制 PetaLinux 2026.1 的 aarch64 Linux；推理栈＝llama.cpp 静态四件（自带库、免装）＋Qwen 家族 GGUF 模型（llama.cpp 模型格式，一件一模型），启动件/二进制/模型都在卡上。**initramfs**：根文件系统在内存、掉电即丢；持久层只有 SD 卡 FAT32 分区（`/mnt/sd`）。PS DDR4 是 J1 上的 260-pin SODIMM（官方现行条 Micron MTA4ATF51264HZ-2G6E1，4 GB，最高 DDR4-2666，无 ECC；旧板可能还是 PC4-2133 条）。版本差异与出处见 [board-reference.md](board-reference.md)。
-
-## 二、开机与连接
-
-1. **SW6 拨码**：SD 启动＝**仅 1 号拨 ON，2/3/4 全 OFF**（UG1182 v1.6 Table 2-4，拨向 ON＝0）。拨完对丝印 SD 行复核；旧口诀「1 号 OFF、2/3/4 ON」错。
-2. **串口 J83**：micro-USB 接 J83（CP2108 四路 USB-UART 桥）；**J2 是 Digilent USB-JTAG，无串口**（实测黑屏）。装 CP210x 驱动 **≥6.7.0**（官方要求）；**CP2108 port0（PS UART0）的 COM＝控制台**，putty（`tools/putty.exe`）选 Serial/115200 8N1。port1/2/3 分别是 PS UART1、PL UART、MSP430（UG1182 v1.6 Table 3-25）。
-3. **账号**：`root`，**密码留空直接回车**（实测）；任何密码都进不去＝旧镜像 root 锁定，换现行网络版。
-4. **网络**：板 end0 直连主机，板固定 IP **192.168.137.50/24** 开机自动配，主机侧配 **192.168.137.1/24**（实测）。`ssh root@192.168.137.50`。远程 root 空密码可达，接交换机前须重出加固镜像（设密码＋摘 debug-tweaks 同轮）。板上以太网只有 GEM3→TI DP83867IRPAP 一路（UG1182 v1.6）。
-
-## 三、SD 卡制作
-
-1. Windows 把卡格式化为 **FAT32 单分区**；默认备 16GB 卡。卡座 J100，SD1 支持 SD3.0/SDR104（UG1182 v1.6）。
-2. Git Bash 执行（自动逐件 md5 复核→拷卡→复核）：
-
-```bash
-bash scripts/make_sd.sh <SD卡路径> <档位>
-bash scripts/make_sd.sh /e p1p2      # E: 盘、p1p2 档
-```
-
-| 档位 | 内容 | 大小 | 建议卡 |
-|---|---|---|---|
-| `冒烟`/`smoke` | 启动三件＋cli/server＋0.6B | 0.53GB | ≥1GB |
-| `p1` | ＋bench/quantize＋P1 四模型 | 3.27GB | 8GB |
-| `p1p2` | ＋4B/3B 两模型 | 7.87GB | 16GB（默认） |
-| `全量`/`all` | ＋Q5/Q8 | 8.95GB | 16GB |
-
-- 各档都含 **extlinux/extlinux.conf**（卡上 `extlinux/`）；缺它 U-Boot（引导程序）滚到 pxe 停住（实测）。
-- 二进制只取 `chipdoctor/deploy/out/aarch64-master/`；旧 `out/aarch64/` 与 `.bak` 不拷。
-
-## 四、上板操作顺序（启动 → 自检 → 拷贝 → 跑模型）
-
-**① 启动**：12V 接 J52（先不开 SW1）→ 插卡 → 开 SW1。串口依次 U-Boot、extlinux、image.ub（内核＋设备树＋initramfs）→登录提示。**J52 是 6-pin mini-fit；官方警告：绝不能插 PC 的 ATX 6-pin（引脚不同，会烧板并失保）。**
-
-**② 自检**（实验门槛）：
-
-```bash
-uname -m                                  # aarch64
-cat /proc/meminfo | head -2               # MemTotal ≈3.9GB
-mount -t vfat /dev/mmcblk0p1 /mnt/sd      # 手动挂载
-md5sum /mnt/sd/BOOT.BIN /mnt/sd/image.ub  # 对脚本期望值
-/mnt/sd/llama-cli --version               # 应见 b1-f5027fb
-```
-
-**③ 拷贝**：模型随卡拷；补拷用 `scp`（未单独实测）：`scp 模型.gguf root@192.168.137.50:/mnt/sd/`。
-
-**④ 跑模型**：
-
-```bash
-cd /mnt/sd
-./llama-cli -m Qwen3-0.6B-Q4_K_M.gguf -p "请用一句话介绍你自己" -n 128 -c 2048 -t 4 -st --simple-io
-```
-
-末尾 X＝prefill（读输入/出首 token）、Y＝decode（逐 token）。板上试跑（10-27 裸 shell 路径）：0.6B 8.5/4.8、4B 1.1/0.9 t/s，仅参照。收工：`sync`→`poweroff`→关 SW1 拔卡。
-
-## 五、基线测量命令
-
-纪律：**所有命令显式 `-c`**（`-fit` 自动收缩未显式参数不可依赖；Qwen3 原生 40960，不写会按原生分配 KV 导致内存耗尽）。预热 1 次、每点 ×3 取中位；prefill/decode 分开报。
-
-```bash
-cd /mnt/sd
-# 三组上下文，记 prompt eval/eval
-for c in 128 1024 2048; do
-  ./llama-cli -m Qwen3-0.6B-Q4_K_M.gguf -p "请用一句话介绍你自己" -n 128 -c $c -t 4 -st --simple-io
-done
-# 线程扫描（llama-bench 无 -c；-r 5 取均值±std）
-./llama-bench -m Qwen3-0.6B-Q4_K_M.gguf -t 1,2,3,4 -p 512 -n 128 -r 5 -o md
-```
-
-- 参数：`-c` 上下文（KV 按它分配）；`-t` 线程（A53 四核）；`-st` 单轮；`--simple-io` 适配串口；4B 另须显式 `-b 256 -ub 128`（批/微批）。
-- 回填 `docs/archive/RESULTS-WP0-template.md`（**未测**）。
-
-## 六、故障排查速查
-
-| 症状 | 办法 |
+| 项 | 要求 |
 |---|---|
-| 串口无输出 | 查 J83 非 J2；Interface 0 的 COM（无则装 CP210x）；SW6 仅 1 号 ON；仍无→SW6 全 ON 进 JTAG |
-| U-Boot 滚到 pxe 停住 | 卡缺 extlinux/extlinux.conf（实测）；重跑 make_sd.sh |
-| 登录提示但 root 密码进不去 | 旧镜像 root 锁定；重拷现行网络版 |
-| 反复重启 / BL31 / VFS panic | FAT32、BOOT.BIN 位置或 image.ub 损坏；重做卡核 md5 |
-| `llama-cli: not found` 但文件在 | 拷了旧动态版；md5 对期望表；再试 `chmod +x` |
-| `couldn't bind HTTP server socket` | `lo` 没起（裸 shell 常见）；`ip link set lo up`（实测） |
-| 乱码 / 崩溃 / OOM | `dmesg\|tail` 看 oom-killer；显式 `-c` 并改小 |
-| 没网 / ssh 连不上 | `ip addr` 看 IP；主机 ping 板；网卡别锁 100M |
+| 板卡 | ZCU102 rev1.0/1.1，XCZU9EG，4 GiB PS DDR4 |
+| 电源 | J52 12V |
+| SD 卡 | ≥16 GB，MBR，单分区 FAT32（≤32 GiB），官方格式 |
+| 串口 | J83 micro-USB；CP2108 驱动；115200 8N1 |
+| 工具 | G: `Vitis Unified 2026.1.1`；`scripts\vitis_app_env.bat` |
 
-## 七、已知坑 / 注意事项
+模型包在 `build/tmp/edgellm/kv260_sd/llama_sd_k260/`（约 3.8 GB）：
+`llama0.bin`、`llama1.bin`、`tkz.bin`。`BOOT.bin` 由
+`edgellm/zcu102_app/scripts/make_boot_bin.ps1` 生成。
 
-1. **initramfs 掉电即丢**：`/etc`、`/root`、改密全消失；持久只放 `/mnt/sd`，带写先 `sync`。
-2. **空密码来自 `debug-tweaks`**：板上改密只改内存；接交换机前必须重出镜像（设密码＋摘 debug-tweaks 同轮，否则锁死 root）。
-3. **MemTotal 硬门**：物理 4GB 正常 ≈3.9GB；偏低是镜像/设备树问题，修好前只跑 0.6B/0.5B。
-4. **4B 是临界件**：峰值约 3.07GiB，须 Q4_K_M＋`-c`≤2048＋`-b 256 -ub 128`；实测 0.9 tok/s。
-5. **ARM 专用量化档全灭**：A53 无 dotprod/i8mm，Q4_0_4_4 已被移除；统一 Q4_K_M/Q5_K_M/Q8_0。
-6. **推测解码**：`-md` 必须配 `--spec-type draft-simple`，否则静默失效；跨代不能配（tokenizer 不同）；先试零内存 `--spec-type ngram-simple`。
-7. **旧旗标/端口**：`--no-mmap`/`--mlock`→`-lm`；llama-server 端口 9931、只绑本机、无 HTTPS。
-8. **板卡版本与 SODIMM 换料**：官方现行条 MTA4ATF51264HZ-2G6E1（x16，最高 DDR4-2666）；套件标签 0432055-01～04 是旧条、-05 起是新条（AR#71961）。本工程 FSBL 开了动态 SPD（`PSU_DYNAMIC_DDR_CONFIG_EN=1`），同一镜像应兼容两种条，但首次上板要记录版本/SODIMM；换条后 DDR 训练偶发失败见 AR#72113。
-9. **温度**：官方工作环境 0～+45 °C；长时间满载推理注意散热与风道（U1 带散热器、板载风扇上电即转）。
+## 2. 制卡
+
+FAT32 根目录只放四件：
+
+```
+BOOT.bin
+llama0.bin
+llama1.bin
+tkz.bin
+```
+
+- `BOOT.bin` 含 FSBL、PMUFW、比特流、应用 ELF；大小约 27 MB。
+- 三个模型文件都小于 4 GiB，FAT32 可直接放。
+- 写完执行 `Write-VolumeCache`，再安全弹出；不要在未 flush 时拔卡。
+- 卡上不要留旧 `image.ub`/`boot.scr`：裸机 BootROM 只认 `BOOT.bin`，但旧文件会
+  让现场判断变复杂。
+
+## 3. 启动
+
+1. 卡插 **J100**，12V 上电。
+2. SW6[4:1] = `1110`：**仅 1 号 ON**，2/3/4 OFF（ON = 0）。
+3. 串口选 CP2108 的 **port0**（通常是 COM9），115200 8N1，无流控。
+4. 打开串口后再上电，避免漏掉最早的 FSBL 输出。
+
+FSBL 要先清零 1.79 GiB `.bss`，`Hello World` 之前可能停顿数十秒，不要急着断电。
+
+## 4. 正常输出
+
+```
+Hello World
+Successfully ran Hello World application
+EdgeLLM ZCU102: EDGELLM_BASE_ADDR = 0x1000000000
+region_0: 0x..., 1915437056 B
+region_1: 0x800000000, 2109472768 B
+High DDR probe OK
+77 / 77 / 77
+Loading LLama2-7B...
+Load Finish!
+Init tokenizer...
+Init Finish!
+Sort Finish!
+Turn: 0, User Prompt:
+```
+
+`77 / 77 / 77` 是 AXI-Lite scratch 写读；`High DDR probe OK` 失败说明高 2 GiB
+没训练好，先查 FSBL 是否开了动态 SPD，而不是改应用。
+
+## 5. 排障
+
+| 现象 | 先查 |
+|---|---|
+| 串口完全无输出 | 端口是否 port0、波特率、SW6 是否仅 1 号 ON、卡是否插在 J100 |
+| 有 FSBL 输出但无 `Hello World` | 应用 ELF 是否在 BOOT.bin 里、BSS 清零是否还在跑 |
+| 停在 `High DDR probe OK`，没有 `77` | 第一次 PL AXI-Lite 访问就挂住，说明 `S00_ARESETN` 或 `S00_ACLK` 没动。已知根因（12-10 定位）：`proc_sys_reset` 的 `C_EXT_RESET_HIGH` 用了 IP 默认 1，而 `pl_resetn0` 与 `softReset` 都是低有效；且 `util_vector_logic` 必须为 `and`（参考 kv260bd）。查法：看生成后 IP 的 xci 里 `C_EXT_RESET_HIGH` 是否为 `0`、`C_OPERATION` 是否为 `and`，**不要只看 BD 有没有 `[BD 41-737] read-only` 警告**。另需确认 BOOT.bin 里是 300 MHz DataPath 比特流、`clk_wiz_0` 由 PS `pl_clk0` 供时钟 |
+| `77` 读回值不对 | AXI-Lite 基址/译码；本设计应为 `0x1000000000`，64 KiB |
+| `77 / 77 / 77` 后卡住 | FATFS 或模型文件：根目录文件名/大小写、FAT32 单分区 |
+| 卡在 `Loading...` | 模型文件是否在根目录、文件名/大小写、FAT32 是否单分区 |
+| `High DDR probe` 失败 | FSBL 的 `PSU_DYNAMIC_DDR_CONFIG_EN`、SODIMM 是否 4 GiB |
+| 跑一会挂死 | 300 MHz 时序余量只有 +0.053 ns；先降频重出比特流 |
+
+## 6. 测量纪律
+
+- 板上正式基线目前为零。串口没走到 `Turn: 0` 之前，不要记录 tok/s。
+- 结论标注 **实测 / 文档记录 / 估算**；单次裸跑不算基线。
+- 每次换卡/换比特流，记录 `BOOT.bin` 的 MD5、比特流 MD5、SW6 位置和板卡 rev。
+- 每张卡只放一套 EdgeLLM；FSBL 只认根目录的 `BOOT.BIN`，没有启动菜单。要在
+  PetaLinux/EdgeLLM 之间切换就换卡或重写 `BOOT.BIN`。
+- EdgeLLM 只用 `llama0/1/tkz`，不读 GGUF。

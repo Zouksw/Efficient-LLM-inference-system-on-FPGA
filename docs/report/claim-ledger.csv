@@ -1,0 +1,38 @@
+id,claim,value,unit,evidence_type,anchor,status,notes
+C01,目标板卡,ZCU102 XCZU9EG-2FFVB1156E,board,[文档],docs/board-reference.md:21-25,verified,4×A53 + 4GB PS DDR4 + 512MB PL DDR4
+C02,PS DDR4 理论带宽（2133 MT/s）,17.06,GB/s,[文档],docs/board-reference.md:43-45,verified,64-bit × 2133 MT/s
+C03,PS DDR4 现实上限（2400 MT/s）,19.2,GB/s,[文档],docs/board-reference.md:44,verified,1-rank SODIMM
+C04,PL DDR4 容量/带宽,512 MB / 4.8 GB/s,MB / GB/s,[文档],docs/board-reference.md:47-56,verified,16-bit；本设计未用
+C05,ZU9EG URAM,0,block,[文档],docs/board-reference.md:25,verified,DS891 Table 3
+C06,EdgeLLM 比特流,26510998,B,[实测],build/export/edgellm_300mhz.bit,verified,MD5 36F244B5E6D07EE92FD407B133AC5473
+C07,EdgeLLM routed XSA,4625037,B,[实测],build/export/edgellm_300mhz.xsa,verified,MD5 6E5A1B23CFC9DA5157F5B634FE24A97B；含比特流
+C07b,Vitis 平台源 XSA,1081664,B,[实测],build/export/edgellm_bd.xsa,verified,MD5 9E4963B1CB2E4EE350D3F08559969402；平台/BSP/FSBL/PMUFW 来源
+C08,应用 ELF,674280,B,[实测],edgellm/zcu102_app/ws/zcu102_edgellm_app/build/zcu102_edgellm_app.elf,verified,MD5 39F52C36D49AFEF7E894D2EBB8DBE6E3；18:03 重编；text 192544 / data 3408 / bss 1916590768
+C09,BOOT.bin,27002824,B,[实测],edgellm/zcu102_app/sd/BOOT.bin,verified,MD5 A56390D57282B342F07AF7D6F7B4A8A7；17:14 的 225 MHz 调试镜像；未用 18:03 ELF 重出
+C10,FSBL / PMUFW,673544 / 903344,B,[实测],edgellm/zcu102_app/ws/zcu102_edgellm/export/zcu102_edgellm/sw/boot/,verified,来自 edgellm_bd.xsa
+C11,时序 WNS / WHS,+0.014 / +0.009,ns,[文档],PROGRESS.md:21-22,verified,修正版 routed 报告
+C12,上游 RTL 版本,bdd9020,commit,[实测],build/tmp/repos/llama-fpga,verified,adamgallas/llama-fpga 2026-07-30
+C13,上游 kv260 实测吞吐,4.9,tok/s,[论文],arXiv:2502.10659v1 Table II/III,verified,~5 tok/s；84.5% 带宽
+C14,上游 KV260 README 吞吐,~5,tok/s,[文档],llama-fpga/README.md:138-147,verified,四个变体：KV260 ~5 / ZCU104 PL ~4 / PS+PL 8-9 / U250 18-19
+C15,ReAct 离线测试,105,cases,[实测],react/zcu102/README.md:68-71,verified,ran=105 failures=0 errors=0 skipped=2
+C16,ReAct 板端 pilot,EM=0,N=5,[实测],react/runs/pilot2-raw-hotpot-n5/results.md,verified,Qwen3-0.6B；非正式基线
+C17,MAX_PROMPT_LEN,64,B,[实测],edgellm/zcu102_app/src/zcu102_sdk.c:129,verified,当前 SDK 限制
+C18,MAX_DECODE_LEN,1000,token,[实测],edgellm/zcu102_app/src/zcu102_sdk.c:130,verified,每轮上限
+C19,NUM_TURN,16,turn,[实测],edgellm/zcu102_app/src/zcu102_sdk.c:131,verified,每轮开头 softReset
+C20,源码可选 PL 降频实验宏,ENABLE_PL_CLK_TEST=1 时 PL0 75 MHz / PL ~225 MHz,MHz,[文档],"edgellm/zcu102_app/src/zcu102_sdk.c:57,174-189",verified,默认 0 = 300 MHz；仅调试用
+C20b,当前 BOOT 的实际频率,PL ~225 MHz,MHz,[文档],edgellm/zcu102_app/out/make_boot_clk225.log; sd/BOOT.bin 17:14,verified,17:14 BOOT 由旧 ELF 构建；18:03 ELF 已默认 300 MHz 但未重出
+C21,板上 decode 吞吐,⬜,tok/s,[待实测],无串口日志,blocked,未到 Turn: 0；当前 BOOT 为 225 MHz 调试镜像
+C22,板上 TTFT / prefill,⬜,ms,[待实测],无串口日志,blocked,当前 tps 口径不拆分
+C23,ReAct 100 题正式结果,⬜,EM/F1,[待实测],react/runs/,blocked,旧 PetaLinux 线未跑完
+C24,EdgeLLM ReAct T2,⬜,-,[待实现],react/zcu102/,blocked,需改 prompt 长度/stop/多轮
+C25,Qwen3-8B 双核上板,到 QWEN_RT_BOOT,state,[实测],qwen/baremetal/docs/board-test.md,blocked,AXI-Lite 因 softReset 极性挂死；修复脚本待重跑
+C26,预期 LLaMA2-7B decode,4-5,tok/s,[估算],roofline 计算,estimated,3.31-3.75 GB/token × 17.06-19.2 GB/s × 0.845-0.85
+C27,板上到 Turn: 0,✅,state,[实测],PROGRESS.md:10-24; 串口,verified,2026-12-14 clock-test BOOT A56390D5
+C28,权重加载/校验,LOAD0/1 读满；BANK_SUM 一致,state,[实测],PROGRESS.md:10-24,verified,2109472768 / 1915437056 B
+C29,32 层执行,maxLayer=31,layer,[实测],PROGRESS.md:10-24,verified,layerCnt=0 是回卷
+C30,argmax 恒 0,0,index,[实测],PROGRESS.md:10-24; 串口,verified,token 0 = <unk>
+C31,225 MHz 试验仍为 0,0,index,[实测],PROGRESS.md:10-24,verified,PL0 before/after 已确认
+C32,串口 tps 不作为性能,4.2-4.7,tok/s,[实测],PROGRESS.md:10-24,invalid,bad-output loop speed
+C33,调试探针 bitstream,未出,state,[文档],PROGRESS.md:26-58,blocked,place_design 19:18
+C34,Qwen 270 MHz 比特流,26510995,B,[实测],qwen/baremetal/ws/zcu102_qwen270/qwen_dp/_ide/bitstream/qwen_270mhz.bit,verified,MD5 A9EB73BFE50FC57292B625ED1DDAE2E9
+C35,Qwen 300 MHz 禁用,-0.167,ns,[文档],PROGRESS.md:60-75,verified,negative WNS
