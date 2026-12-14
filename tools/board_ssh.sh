@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # board_ssh.sh —— 空密码板卡 ssh/scp 免交互封装（root@192.168.137.50，ZCU102 网络版镜像）
 #
+# 【历史工具】只适用于已归档的 llama.cpp/PetaLinux 卡；当前 EdgeLLM 裸机主线没有
+# Linux/网络，控制台是 J83 串口。见 docs/archive/llama-backend/README.md。
+#
 # 板卡 sshd 为 PermitEmptyPasswords yes（debug-tweaks），但 ssh 客户端默认仍会交互式
 # 提示密码。OpenSSH ≥8.4 的 SSH_ASKPASS_REQUIRE=force 可以强制走 askpass 程序取密码，
 # 用一个只会输出空行的脚本当 askpass，即可在无 TTY 的脚本/CI 里直接 ssh/scp。

@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """verify_net_image.py — 镜像侧核验 image.ub 的网络配置是否随构建生效（2026-11-12 网络上板）。
 
+【历史工具】只针对已归档的 llama.cpp/PetaLinux 镜像；当前 EdgeLLM 裸机主线不用网络。
+见 docs/archive/llama-backend/README.md。
+
 检查两件事（复用同目录 tools/verify_fit_python3.py 的 FIT/cpio 解析）：
   1) DTB 分量：gem3 节点带固定 local-mac-address（00:0a:35:00:1e:53）、phy-handle、
      mdio 子节点 + ethernet-phy@c（compatible ethernet-phy-id2000.a231，即 TI DP83867——
@@ -12,6 +15,7 @@
 用法：python3 tools/verify_net_image.py [image.ub 路径]   # 默认 WSL 侧 images/linux/image.ub
 退出码：0 = 全部 PASS；1 = 任一 FAIL；2 = 结构错误。
 """
+
 import gzip
 import struct
 import sys
@@ -24,7 +28,11 @@ EXPECT_IP = "192.168.137.50/24"
 
 
 def main():
-    image = sys.argv[1] if len(sys.argv) > 1 else "/home/ulin/plnx/zcu102_llm/images/linux/image.ub"
+    image = (
+        sys.argv[1]
+        if len(sys.argv) > 1
+        else "/home/ulin/plnx/zcu102_llm/images/linux/image.ub"
+    )
     blob = open(image, "rb").read()
     fit = parse_fdt(blob)
     ok = True
@@ -51,7 +59,11 @@ def main():
     else:
         print("  FAIL: 无 phy-handle")
         ok = False
-    mdio = [q for q, _ in nodes if q.count("/") > 2 and q.rstrip("/").split("/")[-1] == "mdio"]
+    mdio = [
+        q
+        for q, _ in nodes
+        if q.count("/") > 2 and q.rstrip("/").split("/")[-1] == "mdio"
+    ]
     phy = [(q, qp) for q, qp in nodes if "ethernet-phy@" in q]
     print(f"  mdio 子节点: {mdio[0] if mdio else '无'}")
     if phy:

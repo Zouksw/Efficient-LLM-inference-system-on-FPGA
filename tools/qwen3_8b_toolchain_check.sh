@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # qwen3_8b_toolchain_check.sh —— 编出 Qwen3-8B 线要用的 llama.cpp 二进制，并验收（方案 S1）
 #
+# 【历史工具】llama.cpp 线已归档；build/qwen3-8b/{host,aarch64} 已删除，脚本不能直接重跑。
+# 见 docs/archive/llama-backend/README.md。
+#
 # 用法：
 #   bash tools/qwen3_8b_toolchain_check.sh            主机版 + aarch64 交叉版都编，并做验收
 #   bash tools/qwen3_8b_toolchain_check.sh host       只编主机版
@@ -13,7 +16,7 @@
 # 五件是 llama-quantize、llama-perplexity、llama-imatrix、llama-bench、llama-completion。
 #
 # 做法：
-#   源码从 chipdoctor/deploy/src/llama.cpp（commit f5027fb）克隆一份干净的到 build/qwen3-8b/src/llama.cpp/，
+#   源码从 chipdoctor/deploy/src/llama.cpp（commit f5027fb）克隆一份干净的到 build/third_party/llama.cpp/，
 #   不在原目录里构建。主机版是 Windows 原生构建（Vivado 自带的 cmake、ninja 与 MSYS gcc）；
 #   交叉版在 WSL 的 archlinux 里用 Arm GNU Toolchain 13.3.Rel1 静态构建（旗标照
 #   chipdoctor/deploy/out/aarch64-master/BUILD-INFO.md 再加 -static），在 WSL 自己的文件系统里编好再拷回来。
@@ -34,7 +37,7 @@ cd "$repo"
 
 commit=f5027fb
 upstream=$repo/chipdoctor/deploy/src/llama.cpp
-src_dir=${LLAMA_SRC_DIR:-$repo/build/qwen3-8b/src/llama.cpp}
+src_dir=${LLAMA_SRC_DIR:-$repo/build/third_party/llama.cpp}
 out_root=${OUT_ROOT:-$repo/build/qwen3-8b}
 extra_cmake=${EXTRA_CMAKE:-}
 expect_version=${EXPECT_VERSION-f5027fb}
@@ -50,7 +53,7 @@ cxx_exe='C:/msys64/ucrt64/bin/g++.exe'
 
 host_dir=$out_root/host
 arm_dir=$out_root/aarch64
-targets="llama-quantize llama-perplexity llama-imatrix llama-bench llama-completion"
+targets="llama-quantize llama-perplexity llama-imatrix llama-bench llama-completion llama-cli llama-server"
 host_bin=""
 for t in $targets; do host_bin="$host_bin $host_dir/bin/$t.exe"; done
 
@@ -79,7 +82,7 @@ stamp_tag=$(printf '%s' "$extra_cmake" | sha256sum | cut -c1-12)
 
 #-------------------- 源码拷贝 --------------------
 if [ ! -d "$src_dir" ]; then
-    if [ "$src_dir" = "$repo/build/qwen3-8b/src/llama.cpp" ]; then
+    if [ "$src_dir" = "$repo/build/third_party/llama.cpp" ]; then
         [ -f "$upstream/ggml/src/ggml.c" ] || fail "找不到 llama.cpp 源码树 $upstream"
         note "克隆干净源码到 ${src_dir#$repo/}"
         mkdir -p "$(dirname "$src_dir")"
@@ -104,7 +107,7 @@ if [ "$mode" = all ] || [ "$mode" = host ]; then
         "$cmake_exe" -S "$src_dir" -B "$host_dir" -G Ninja \
             -DCMAKE_MAKE_PROGRAM="$ninja_exe" -DCMAKE_C_COMPILER="$cc_exe" -DCMAKE_CXX_COMPILER="$cxx_exe" \
             -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_CCACHE=OFF \
-            -DLLAMA_CURL=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_BUILD_UI=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF \
+            -DLLAMA_CURL=OFF -DLLAMA_BUILD_SERVER=ON -DLLAMA_BUILD_UI=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=ON \
             $extra_cmake > "$host_dir/configure.log" 2>&1 || { tail -n 30 "$host_dir/configure.log"; fail "主机版 cmake 配置失败（$host_dir/configure.log）"; }
         # shellcheck disable=SC2086
         "$cmake_exe" --build "$host_dir" --target $targets -j "$jobs" > "$host_dir/build.log" 2>&1 \
@@ -170,7 +173,7 @@ cmake -S \$work/src -B \$work/build -G Ninja -DCMAKE_BUILD_TYPE=Release \\
     -DCMAKE_C_COMPILER=aarch64-none-linux-gnu-gcc -DCMAKE_CXX_COMPILER=aarch64-none-linux-gnu-g++ \\
     -DGGML_NATIVE=OFF -DGGML_CPU_ARM_ARCH=armv8-a -DBUILD_SHARED_LIBS=OFF -DGGML_OPENMP=OFF \\
     -DLLAMA_OPENSSL=OFF \\
-    -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_BUILD_UI=OFF \\
+    -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=ON -DLLAMA_BUILD_SERVER=ON -DLLAMA_BUILD_UI=OFF \\
     -DCMAKE_EXE_LINKER_FLAGS=-static $extra_cmake > \$work/configure.log 2>&1
 rc=\$?
 echo "configure_exit=\$rc"
@@ -233,9 +236,9 @@ if [ "$want_arm" = 1 ]; then
         file_out=$(MSYS_NO_PATHCONV=1 wsl.exe -d archlinux -e bash -c "cd '$arm_wsl' && file $targets" | tr -d '\r' || true)
         echo "$file_out" | cut -c1-160
         n=$(echo "$file_out" | grep -c -E 'ELF 64-bit LSB executable, ARM aarch64.*statically linked')
-        [ "$n" -eq 5 ] || { echo "FAIL: 交叉版五件里只有 $n 件是 ARM aarch64 静态链接"; fail=1; }
+        [ "$n" -eq 7 ] || { echo "FAIL: 交叉版七件里只有 $n 件是 ARM aarch64 静态链接"; fail=1; }
     fi
 fi
 [ $fail -eq 0 ] || exit 1
-note "TOOLCHAIN_CHECK PASSED：主机版五件在 $host_dir/bin，交叉版五件静态 aarch64 在 $arm_dir/bin（本次验收：主机版=$want_host 交叉版=$want_arm）"
+note "TOOLCHAIN_CHECK PASSED：主机版七件在 $host_dir/bin，交叉版七件静态 aarch64 在 $arm_dir/bin（本次验收：主机版=$want_host 交叉版=$want_arm）"
 exit 0
