@@ -6,6 +6,9 @@
  *   Q4_K（144 字节） d(fp16) dmin(fp16) scales[12]  qs[128]
  *   Q6_K（210 字节） ql[128]     qh[64]  scales[16](int8)  d(fp16)
  */
+#if defined(__clang__)
+#pragma clang fp contract(off)      // clang 认不了 gemv_k.hpp 里的 GCC 属性，用它自己的开关
+#endif
 #include "gemv_k.hpp"
 
 #include <math.h>

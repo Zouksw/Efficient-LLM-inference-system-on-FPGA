@@ -7,15 +7,15 @@
 # 参照是 llama.cpp（commit f5027fb）的通用标量内核：ggml/src/ggml-cpu/quants.c 的四个
 # ggml_vec_dot_*_K_q8_K_generic 与 ggml/src/ggml-quants.c 的 quantize_row_q8_K_ref。检查程序里照抄了它们，
 # 开跑前先核对这几段源码的指纹，上游改了就报「参照漂移」。
-# 环境变量：LLAMA_SRC（llama.cpp 源码树，默认 chipdoctor/deploy/src/llama.cpp）、GXX（C++ 编译器，默认 g++）、
-#            EXTRA_CXXFLAGS（追加的编译旗标）。
+# 环境变量：LLAMA_SRC（llama.cpp 源码树，默认 build/third_party/llama.cpp-fpga，f5027fb 快照）、
+#            GXX（C++ 编译器，默认 g++）、EXTRA_CXXFLAGS（追加的编译旗标）。
 
 set -euo pipefail
 
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 cd "$repo"
 
-llama_src=${LLAMA_SRC:-$repo/chipdoctor/deploy/src/llama.cpp}
+llama_src=${LLAMA_SRC:-$repo/build/third_party/llama.cpp-fpga}
 gxx=${GXX:-g++}
 quants_c=$llama_src/ggml/src/ggml-cpu/quants.c
 ggml_quants_c=$llama_src/ggml/src/ggml-quants.c
@@ -31,8 +31,8 @@ for f in "$quants_c" "$ggml_quants_c"; do
 done
 
 # -ffp-contract=off：两边都不许把「乘再加」融合成 FMA，否则浮点结果本来就不同
-# EXTRA_CXXFLAGS 是追加的编译旗标：ggml-fpga 的仿真后端按 llama.cpp 自己的旗标（-O3 -march=native）编这个模型，
-# chipdoctor/ggml-fpga/check_emulation.sh 会用同样的旗标再跑一遍本检查，确认那组旗标下依然逐位相同。
+# EXTRA_CXXFLAGS 是追加的编译旗标；保留它是为了能复现已归档的 ggml-fpga 仿真检查
+# （用 -O3 -march=native 再跑一遍，确认那组旗标下依然逐位相同）。
 # shellcheck disable=SC2086
 "$gxx" -std=c++17 -O2 -ffp-contract=off ${EXTRA_CXXFLAGS:-} -Wall -Wextra -Wno-unused-parameter \
     -I hls/gemv_k -o "$exe" hls/gemv_k/gemv_k.cpp hls/gemv_k/host/check_gemv_k.cpp

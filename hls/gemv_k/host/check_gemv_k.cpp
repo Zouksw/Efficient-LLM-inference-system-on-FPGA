@@ -83,23 +83,20 @@ static_assert(sizeof(block_q6_K) == 210, "wrong q6_K block size");
 static_assert(sizeof(block_q8_K) == 292, "wrong q8_K block size");
 static_assert(sizeof(gemv_k_q8k) == sizeof(block_q8_K), "gemv_k_q8k must match block_q8_K");
 
-// GGML_CPU_FP16_TO_FP32：参照侧用编译器自带的半精度类型做转换（与被测的 gemv_k_f16_to_f32 是两套实现）
-#if defined(__x86_64__) || defined(__i386__)
-#define GGML_HALF_NATIVE _Float16
-#elif defined(__aarch64__) || defined(__arm__)
-#define GGML_HALF_NATIVE __fp16
-#endif
-
-#ifdef GGML_HALF_NATIVE
+// GGML_CPU_FP16_TO_FP32：参照侧用数学定义做 half→float，不依赖编译器 _Float16/__fp16。
+// 这样与 gemv_k_f16_to_f32 的位运算实现相互独立，也避开 MinGW 上偶发的原生半精度解析问题。
 static inline float GGML_CPU_FP16_TO_FP32(ggml_half_t h) {
-    GGML_HALF_NATIVE v;
-    memcpy(&v, &h, sizeof v);
-    return (float) v;
+    const float sign = (h & 0x8000u) ? -1.0f : 1.0f;
+    const int exp = (h >> 10) & 0x1F;
+    const int man = h & 0x3FF;
+    if (exp == 0) {
+        return std::ldexp(sign * (float) man, -24);
+    }
+    if (exp == 31) {
+        return man == 0 ? sign * INFINITY : std::copysign(NAN, sign);
+    }
+    return std::ldexp(sign * (float) (man + 1024), exp - 25);
 }
-#else
-// 没有原生半精度时退回与 gemv_k_f16_to_f32 相同的算法（这一项检查此时只是自洽）
-static inline float GGML_CPU_FP16_TO_FP32(ggml_half_t h) { return gemv_k_f16_to_f32(h); }
-#endif
 
 // ---- ggml/src/ggml-quants.c:621-626 ----
 static inline int nearest_int(float fval) {
