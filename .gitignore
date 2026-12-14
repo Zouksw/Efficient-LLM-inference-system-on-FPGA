@@ -12,6 +12,9 @@ xsim.dir/
 tmp/
 .zcode/
 
+# Deepwork 恢复索引（本机状态，不入库）
+.slim/deepwork/
+
 # Vitis
 .metadata/
 *.xsa.user
@@ -36,7 +39,8 @@ hls4ml/hls4ml-tutorial/
 *.img.gz
 *.zip
 *.exe
-docs/*.pdf
+*.pdf
+*.jar
 vitisai/xmodels/
 hls4ml/**/*.so
 
@@ -47,3 +51,22 @@ docs/*.docx
 # 系统
 Thumbs.db
 desktop.ini
+
+# Python / 工具缓存
+__pycache__/
+.ruff_cache/
+
+# Scala / sbt 构建产物
+target/
+.bsp/
+
+# Vitis / HLS / 裸机工作区与构建产物
+ws/
+ws_app/
+/logs/
+edgellm/zcu102_app/out/
+edgellm/zcu102_app/sd/
+repro/*/hls/ws_*/
+
+# 上游参考 clone（本地保留，不入库；重建 BD 时使用）
+LLAMA_SD_ZCU104_PS_PL/
