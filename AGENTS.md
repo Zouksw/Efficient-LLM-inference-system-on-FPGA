@@ -119,8 +119,8 @@ WHS +0.010），生产 BOOT `F370EEAC…` 已写 `LLAMA300` 卡并完成板级�
 `LLAMA300` 卡）；确认 `maxToken=1024` 上下文上限；正式实验设计/记录/工具已就绪
 （`docs/report/experiments/DESIGN.md`、`prompts_e1/e2.csv`、`E-2026-12-15-timing-split.md`、
 `tools/tkz_tokenize.py`、`tools/parse_timing_log.py`、`tools/zcu102_bench.ps1`）；发现并修复 RTL 64 深 `tokenIndex` 队列连写 >64 prefill token 卡死（app 每 token 等 `reg04[15:0]` tokenCnt 递增），BOOT `8A64A523…` 已写 `LLAMA300` 卡并完成 E1 15 轮与 E2 60 轮主结果（E1 中位 4.436 tok/s；E2 中位 4.458 tok/s、范围 4.341–4.485、四类中位 4.369–4.472、long_summary TTFT 中位 58.78 s；全部 `flag=ok`/`eos=1`）；E3 300 MHz 稳定性由 E2 四类各连续 15 轮验证（CV ≤0.60%）；仅 290/280 MHz 降频、功耗与 ReAct 正式实验待做。
-2026-12-14 已将此前约 123 项
-改动分组提交到本地 `main`（未 push）；大体积
+仓库已整理并推送至 GitHub `main`（2026-12-16，含远端初始 MIT LICENSE）；
+2026-12-14 的约 123 项改动与此后报告/文档整理均已提交。大体积
 工作区/模型包由 `.gitignore` 忽略并保留在本地。开始前先 `git status` 看清；
 不要用 `git checkout`/`reset`/`clean` 清掉未跟踪的本地产物；
 只 stage 自己改的文件，提交需用户明确要求。

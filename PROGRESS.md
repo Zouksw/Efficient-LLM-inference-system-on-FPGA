@@ -196,8 +196,8 @@ Elapsed PS 10569693 us, tps 4.635896, total token: 49
   （`1DCCEFA6…`）；12-11 旧版（32 位 datamover，`36F244B5…`）已弃用归档；
   `LLAMA300` 卡现装 prefill 流控 BOOT `8A64A523…`（E1 15 轮复测通过）；正式版本以
   `out/BOOT.bin` 与当前 `build/export/` 为准。
-- 2026-12-14 工作区改动已分组提交到本地 `main`（未 push）；大体积工作区/模型包
-  由 `.gitignore` 忽略、保留在本地，不要 `checkout/reset/clean`。
+- 仓库已整理并推送至 GitHub `main`（2026-12-16）；2026-12-14 的 123 项改动已包含在内；大体积
+  工作区/模型包由 `.gitignore` 忽略、保留在本地，不要 `checkout/reset/clean`。
 
 ## 当前主线：EdgeLLM LLaMA2-7B AWQ @ ZCU102
 
@@ -297,7 +297,7 @@ PS-DDR-only（kv260 变体），不能照搬 ps_pl 的 2 GB + 2 GB 切分**。
   （12-15 完成，`1DCCEFA6…`；旧 12-11 在 `archive_20261214_pre_fix/`）；
   `build/llama2-7b/vivado/edgellm_dbg_bd` = 调试探针（修复版 `5FDAEA4A…`）；
   `build/llama2-7b/vivado/edgellm_plclk_20261210` = 旧 12-10 构建，不要当当前产物。
-- 123 项改动已于 2026-12-14 分组提交到本地 `main`；远端尚未 push，提交需用户明确要求。
+- 123 项改动已于 2026-12-14 分组提交到本地 `main`；2026-12-16 连同后续报告与文档整理一并推送至 GitHub `main`（后续提交需用户明确要求）。
 - 文档已同步：`README.md`、`AGENTS.md`、`docs/edgellm-zcu102.md`、
   `docs/report/REPORT.md`/`REPORT.feishu.md`、`docs/report/sources.md`、
   `docs/report/claim-ledger.csv` 已按 2026-12-15 的 LLaMA 修复版状态更新。

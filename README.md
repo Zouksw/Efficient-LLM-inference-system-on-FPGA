@@ -4,7 +4,7 @@
 上跑大语言模型。当前路线是 **EdgeLLM 裸机**：PS 只做控制和数据搬运，PL 跑整网
 数据流，不再经过 Linux / llama.cpp。
 
-> 更新：2026-12-15 · 仓库：https://github.com/Zouksw/Efficient-LLM-inference-system-on-FPGA
+> 更新：2026-12-16 · 仓库：https://github.com/Zouksw/Efficient-LLM-inference-system-on-FPGA
 > 当前：**LLaMA EdgeLLM 已修复并板级验证通过**——根因是 BD 里 datamover IP 地址
 > 位宽 32 截断 40 位模型地址（logits 成 fp16 qNaN）；修复版探针（40 位 datamover，
 > WNS +0.013 / WHS +0.010）上板输出通顺英文、`argmax=74af`、`decodeTk=29871`，
@@ -13,7 +13,7 @@
 > （两轮通顺英文对话、生成约 4.1–4.2 tok/s 粗口径）。app 已加 `[timing]` 分项计时
 > （encode/prefill/decode），首轮实测纯 decode **4.454 tok/s**（prefill 4.867 s）；
 > 上下文上限 1024 token；修复了 RTL 64 深 `tokenIndex` 队列导致的 >64 prefill token 卡死（app 流控，BOOT `8A64A523…` 已写 `LLAMA300` 卡）；E1 15 轮完成（纯 decode 4.299–4.468 tok/s 中位 4.436，prefill 5.309–105.709 s）；E2 主结果 60 轮完成（60/60 有效，decode 中位 4.458 tok/s、范围 4.341–4.485，四类中位 4.369–4.472，long_summary TTFT 中位 58.78 s）；E3 300 MHz 稳定性通过（四类各 15 轮 CV ≤0.60%）。实验设计/记录/工具见 `docs/report/experiments/`。
-> 本轮聚焦 LLaMA2-7B 部署；工作区改动已于 2026-12-14 分组提交到本地 `main`（未 push）。
+> 本轮聚焦 LLaMA2-7B 部署；仓库已整理并推送至 GitHub `main`（2026-12-16，含 E1/E2/E3 结果与报告 LaTeX 版源码）。
 
 ## 现在在做什么
 
