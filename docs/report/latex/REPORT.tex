@@ -1,0 +1,2499 @@
+
+% !TeX program = xelatex
+% !TeX encoding = UTF-8
+% Generated from docs/report/REPORT.md (v1.1) for typesetting with XeLaTeX.
+\documentclass[11pt,a4paper,UTF8,fontset=fandol]{ctexart}
+
+% ---------- fonts ----------
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{Latin Modern Mono}[BoldFont=lmmonolt10-bold.otf]
+\setCJKmainfont{FandolSong-Regular.otf}[
+  BoldFont = FandolSong-Bold.otf,
+  ItalicFont = FandolKai-Regular.otf,
+  BoldItalicFont = FandolSong-Bold.otf
+]
+\setCJKsansfont{FandolHei-Regular.otf}[
+  BoldFont = FandolHei-Bold.otf
+]
+\setCJKmonofont{FandolFang-Regular.otf}[AutoFakeBold=1.5]
+
+\usepackage{amsmath,amssymb}
+\usepackage{unicode-math}
+\setmathfont{TeX Gyre Termes Math}
+
+% ---------- page geometry and colours ----------
+\usepackage{geometry}
+\geometry{left=21mm,right=21mm,top=24mm,bottom=24mm,headheight=14pt,headsep=7mm,footskip=11mm}
+\usepackage{xcolor}
+\definecolor{accent}{HTML}{1F3A5F}
+\definecolor{accent2}{HTML}{2E6E6A}
+\definecolor{rulegray}{HTML}{8A9AA8}
+\definecolor{headerfill}{HTML}{EAF0F6}
+
+% ---------- tables and lists ----------
+\usepackage{array,tabularx,tabularray}
+% Tables carry their own caption paragraph above the grid; suppress the
+% tabularray caption/continuation templates so no extra caption is emitted.
+\SetTblrTemplate{caption}{empty}
+\SetTblrTemplate{conthead}{empty}
+\SetTblrTemplate{contfoot}{empty}
+\SetTblrTemplate{capcont}{empty}
+\usepackage{needspace}
+\usepackage{pdflscape}
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.8em,label=\textbullet,itemsep=1.5pt,topsep=3pt,parsep=0pt,partopsep=0pt}
+\setlist[enumerate]{leftmargin=2.2em,label=\arabic*.,itemsep=1.5pt,topsep=3pt,parsep=0pt,partopsep=0pt}
+
+% ---------- code blocks and notes ----------
+\usepackage{fvextra}
+\fvset{
+  fontsize=\small,
+  breaklines=true,
+  breakanywhere=true,
+  frame=lines,
+  framesep=2mm,
+  rulecolor=\color{black!25},
+  baselinestretch=1.05
+}
+\usepackage{tcolorbox}
+\newtcolorbox{evidencebox}{
+  colback=black!3,
+  colframe=black!22,
+  boxrule=0.4pt,
+  arc=1.5pt,
+  left=8pt,right=8pt,top=5pt,bottom=5pt,
+  before skip=6pt,after skip=10pt
+}
+
+% ---------- graphics ----------
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit}
+\tikzset{
+  block/.style={draw=accent!65, rounded corners=2pt, fill=accent!4, align=center,
+    inner sep=3pt, font=\scriptsize, text width=2.85cm, minimum height=10mm},
+  block2/.style={draw=accent2!70, rounded corners=2pt, fill=accent2!5, align=center,
+    inner sep=3pt, font=\scriptsize, text width=3.05cm, minimum height=10mm},
+  ext/.style={draw=black!45, rounded corners=2pt, fill=black!3, align=center,
+    inner sep=3pt, font=\scriptsize},
+  groupbox/.style={draw=black!40, rounded corners=5pt, dashed, line width=0.5pt},
+  arr/.style={-{Stealth[length=2.2mm,width=1.6mm]}, draw=accent!80!black, line width=0.65pt},
+  arrd/.style={-{Stealth[length=2.8mm,width=2.0mm]}, draw=accent!80!black, line width=0.8pt, dashed},
+  lbl/.style={font=\tiny, align=center, fill=white, inner sep=1.2pt, text=black!75}
+}
+
+% ---------- unicode text symbols ----------
+\usepackage{newunicodechar}
+\newunicodechar{×}{\ensuremath{\times}}
+\newunicodechar{÷}{\ensuremath{\div}}
+\newunicodechar{±}{\ensuremath{\pm}}
+\newunicodechar{≈}{\ensuremath{\approx}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{µ}{\textmu{}}
+\newunicodechar{²}{\textsuperscript{2}}
+\newunicodechar{√}{\ensuremath{\surd}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{§}{\S{}}
+\newunicodechar{…}{\ldots{}}
+\newunicodechar{⬜}{\ensuremath{\square}}
+\newunicodechar{▁}{\rule[-0.15ex]{0.55em}{0.12ex}}
+
+% ---------- headings and typography ----------
+\ctexset{
+  section/format = {\centering\Large\sffamily\bfseries},
+  subsection/format = {\large\sffamily\bfseries},
+  subsubsection/format = {\normalsize\sffamily\bfseries}
+}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+\renewcommand{\arraystretch}{1.16}
+\emergencystretch=3em
+\tolerance=2000
+\hyphenpenalty=10000
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\figcaption}[2]{%
+  \par\smallskip
+  \noindent\parbox{\linewidth}{\centering\small\textbf{图 #1：}#2\par}
+}
+
+% ---------- headers and footers ----------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{black!55} 基于 FPGA 的 LLaMA2-7B 端侧推理系统}
+\fancyhead[R]{\small\color{black!55} 技术报告 v1.1}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ---------- links and PDF metadata ----------
+\usepackage[hidelinks,bookmarksnumbered=true,bookmarksopen=true,hypertexnames=false]{hyperref}
+\hypersetup{
+  pdftitle={基于 FPGA 的 LLaMA2-7B 端侧推理系统：EdgeLLM 整网数据流在 ZCU102 上的实现与评测},
+  pdfsubject={技术报告 v1.1},
+  pdfcreator={XeLaTeX}
+}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\sffamily\bfseries 基于 FPGA 的 LLaMA2-7B 端侧推理系统\par}
+\vspace{0.35em}
+{\LARGE\sffamily\bfseries EdgeLLM 整网数据流在 ZCU102 上的实现与评测\par}
+\vspace{1.0em}
+{\large 技术报告 \quad v1.1 \quad 2026 年 12 月\par}
+\end{center}
+\vspace{0.4em}
+
+\thispagestyle{plain}
+\section*{摘要}
+\addcontentsline{toc}{section}{摘要}
+
+在边缘 FPGA 上部署 7B 级大语言模型时，decode 阶段每生成一个 token 均需完整读取模型权重，系统性能主要受存储容量与有效带宽约束。本文面向 Xilinx ZCU102（XCZU9EG）平台，在无操作系统、4 GiB PS DDR4 的裸机环境中实现并评测了基于 EdgeLLM 整网数据流架构的 LLaMA2-7B AWQ W4A16 g128 + KV8 推理系统。系统由 PS 端的 SD 卡加载、分词、AXI-Lite 控制与串口输出，以及 PL 端 \code{DataPath\_xN} 的权重解包、QKV/FFN 矩阵乘、注意力、RoPE、RMSNorm、Softmax、KV cache 管理与贪心采样构成。本文的主要工作包括：（1）完成 ZCU102 上的端到端系统实现与构建，定位并修复复位极性/合并逻辑错误以及 \code{AxiDatamover128b40} 的 32 位地址截断缺陷，使高 2 GiB 模型段被正确访问，修复后 logits 由 FP16 qNaN 恢复为有限值（\code{argmax=74af}、\code{decodeTk=29871}）；（2）基于 RTL 与打包器源码完成权重与存储布局的位级分析，阐明 AWQ dense 2,128 B/行、sparse 2,176 B/行、8 KiB 页四路 DMA 去交织、\code{AddressRemap}、KV8 量化及 32 位 scale-zero 打包机制，并给出全模型 4,024,909,824 B 布局与每 token 读流量模型 \code{W(\allowbreak{}n)\allowbreak{}=\allowbreak{}3,\allowbreak{}485,\allowbreak{}949,\allowbreak{}952+\allowbreak{}n\ensuremath{\times}270,\allowbreak{}336\ \allowbreak{}B}；（3）分析 \code{DataPath\_xN} 的命令生成、DMA 分发、解包反量化、128-lane FP16 乘加树配合 FP32 scale/累加、head-wise 注意力与硬件贪心采样机制，并核对论文描述与当前 RTL 实现之间的对应关系；（4）实现 \code{[timing]} 分项计时与自动化评测流程，并针对 64 深度无背压 \code{tokenIndex} 队列溢出问题设计 PS 侧 prefill 写节流机制。实验结果表明：E1 上下文扫描（25–487 token）的纯 decode 吞吐为 4.299–4.468 tok/s（中位 4.436 tok/s），prefill 时间近似线性（约 217 ms/token，R\textsuperscript{2}=0.99997）；E2 主结果（20 条 prompt \ensuremath{\times}3，60/60 有效）的纯 decode 吞吐中位为 4.458 tok/s（范围 4.341–4.485 tok/s），四类负载中位为 4.369–4.472 tok/s，长文摘要类（218–329 token）TTFT 中位为 58.78 s；E3 300 MHz 连续运行的四类各 15 轮测试中 decode 变异系数为 0.18–0.60\%，未出现挂起或加载错误。按 \code{W(n)} 口径反推的有效带宽为 15.35–15.67 GB/s（中位 15.58 GB/s），与观测到的上下文相关吞吐衰减一致。290/280 MHz 降频运行与板级功耗尚未测试（\code{\ensuremath{\square}}）。
+
+\textbf{关键词}：FPGA；大语言模型推理；ZCU102；EdgeLLM；AWQ 权重量化；KV cache 量化；裸机系统；Roofline 模型；系统实现
+
+\newpage
+
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+
+Deploying 7B-scale large language models on edge FPGAs is primarily limited by memory capacity and effective bandwidth, because each autoregressive decode step must read the full model weights. This paper presents the implementation and evaluation of an EdgeLLM-style whole-network datapath system for LLaMA2-7B AWQ W4A16 g128 + KV8 inference on a Xilinx ZCU102 (XCZU9EG) board, operating in a bare-metal environment with 4 GiB PS DDR4 and no Linux. The processing system (PS) handles SD-card loading, tokenization, AXI-Lite control and UART output, while the programmable logic (PL) runs the single-core \code{DataPath\_xN} datapath covering weight unpacking, QKV/FFN matrix multiplication, attention, RoPE, RMSNorm, softmax, KV-cache management and greedy sampling. We first implement the end-to-end build and resolve two critical defects: reset polarity/logic merging errors and the 32-bit address truncation in \code{AxiDatamover128b40}, which previously aliased the upper 2 GiB model segment and produced FP16 qNaN logits. We then provide a bit-level account of the weight and memory layout, including AWQ dense/sparse packing, 8 KiB page de-interleaving across four DMA channels, \code{AddressRemap}, KV8 quantization with 32-bit scale-zero packing, and the per-token traffic model \code{W(\allowbreak{}n)\allowbreak{}=\allowbreak{}3,\allowbreak{}485,\allowbreak{}949,\allowbreak{}952+\allowbreak{}n\ensuremath{\times}270,\allowbreak{}336\ \allowbreak{}B}. We further analyze the \code{DataPath\_xN} microarchitecture and control protocol, and introduce a PS-side prefill throttling mechanism to eliminate the overflow of the 64-deep backpressure-free \code{tokenIndex} queues. Experimental results show that the pure decode throughput is 4.299–4.468 tok/s (median 4.436 tok/s) over 25–487-token contexts in E1, with near-linear prefill latency of about 217 ms/token (R\textsuperscript{2}=0.99997), and 4.341–4.485 tok/s (median 4.458 tok/s) across 60 valid runs in E2; the four workload categories have medians of 4.369–4.472 tok/s, and long-summary prompts (218–329 tokens) achieve a median time-to-first-token of 58.78 s. The 300 MHz stability test (E3) shows decode coefficients of variation of 0.18–0.60\% without hangs or load errors. The effective bandwidth inferred from \code{W(n)} is 15.35–15.67 GB/s (median 15.58 GB/s), consistent with the measured context-dependent throughput degradation. Down-clocked 290/280 MHz operation and board-level power consumption remain untested (\ensuremath{\square}).
+
+\textbf{Keywords}: FPGA; large language model inference; ZCU102; EdgeLLM; AWQ weight quantization; KV cache quantization; bare-metal system; roofline model; system implementation
+
+\begin{evidencebox}
+\small 证据标注说明：为区分定量结论的来源，本文在相关陈述后标注 \code{[实测]}（本工作实验或产物核验）、\code{[文档]}（代码、厂商文档或运行日志）、\code{[论文]}（论文原文）、\code{[估算]}（基于公式或已知数据的推算）以及 \code{\ensuremath{\square}}（尚未完成）。
+\end{evidencebox}
+
+\newpage
+
+\tableofcontents
+
+\newpage
+
+\section{引言}
+
+\subsection{研究背景与动机}
+
+自回归大语言模型在 decode 阶段逐 token 生成输出，每生成一个 token 均需从外部存储读取全部线性层权重及当前上下文对应的 KV cache。以 LLaMA2-7B 为例，即使权重被量化至 4-bit，单次 decode 仍需读取约 3.5 GB 权重，算术强度仅约 1–2 FLOP/byte，远低于现代计算设备的计算带宽比。因此，端侧 decode 的瓶颈在于存储容量与有效带宽，而非峰值算力。
+
+Xilinx ZCU102（XCZU9EG）提供 4\ensuremath{\times}Cortex-A53、4 GiB PS DDR4 与 512 MiB PL DDR4。其中 PL DDR 为 16-bit 接口、带宽约 4.8 GB/s，难以容纳 7B 模型 W4 权重；同时 ZU9EG 不含 URAM。上述约束决定了系统需将约 4 GB 的权重及 KV 预留空间置于 PS DDR4，由 PS 以裸机方式负责控制与分词，并由 PL 通过 4\ensuremath{\times}128-bit HP 端口直接流式访问 DDR。
+
+\subsection{研究问题与研究目标}
+
+围绕上述约束，本文关注以下三个研究问题：
+
+\begin{enumerate}
+
+  \item 在复用 \code{DataPath\_xN} 整网数据流核心算法的前提下，如何在 ZCU102 上实现可靠的端到端裸机推理系统？
+
+  \item AWQ/KV8 权重打包与 \code{DataPath\_xN} 微架构如何与 ZCU102 的 4 GiB 地址空间、40 位高地址访问以及 4 个 128-bit HP 端口相匹配？
+
+  \item 在 300 MHz、4\ensuremath{\times}HP、PS-DDR-only 配置下，系统的带宽边界、正确性证据与实测吞吐如何相互印证？
+
+\end{enumerate}
+
+本文的研究目标为：部署 LLaMA2-7B-chat AWQ W4A16 g128 + KV8 模型；权重全部存放于 PS DDR4；PS 不参与矩阵计算；构建链从 RTL/BD 到 \code{BOOT.bin} 可复现；支持 TTFT、decode 吞吐、带宽利用率、资源与时序测量。训练、多 batch、其他模型迁移以及缺乏实测依据的能效结论不属于本文研究范围。
+
+\subsection{主要贡献}
+
+本文的主要贡献如下：
+
+\begin{itemize}
+
+  \item \textbf{系统实现与缺陷修复}：完成 ZCU102 的 BD、平台、BSP、ELF 与 \code{BOOT.bin} 构建；定位并修复复位极性/AND 合并错误与 DataMover 默认 32 位地址截断缺陷（高位模型别名导致 logits 全为 qNaN），并通过修复版探针与 40 位生产版完成板级验证。
+
+  \item \textbf{权重与存储布局的位级分析}：核实 AWQ dense/sparse 布局、8 KiB 页四路去交织、按层 bank 切分、\code{AddressRemap} 边界、KV8 量化与 scale-zero 打包，给出全模型字节核算与每 token 流量模型，并纠正 KV8 量化除数应为 255。
+
+  \item \textbf{微架构与运行时机制分析}：剖析 \code{DataPath\_xN} 从命令/DMA、解包反量化、128-lane FP16 DOT/AXPY 到 FP32 scale/累加的精度分层，head-wise 注意力、RMSNorm/SiLU、硬件采样，以及 PS 寄存器协议、prefill 流控与 \code{[timing]} 分项计时方法。
+
+  \item \textbf{可复现评测与稳定性验证}：构建 roofline 模型、实验矩阵与自动化解析工具，完成 E1 上下文扫描、E2 主结果（60 轮）与 E3 300 MHz 稳定性测试，并通过 \code{W(n)} 流量模型解释上下文相关的吞吐衰减；同时定位 64 深 \code{tokenIndex} 队列溢出问题并提出 PS 侧写节流方案。
+
+\end{itemize}
+
+\subsection{论文组织结构}
+
+本文其余部分组织如下：第 2 节综述相关工作；第 3 节建立 decode 阶段的 roofline 模型并分析 ZCU102 平台约束；第 4 节介绍系统总体架构；第 5–8 节分别阐述权重表示与存储布局、\code{DataPath\_xN} 微架构、PS 裸机运行时与控制协议、系统实现与构建过程；第 9–10 节给出实验方法、评测结果与性能分析；第 11–12 节讨论设计权衡、局限性与结论。
+
+\section{相关工作}
+
+\subsection{端侧 LLM 的 FPGA 加速脉络}
+
+端侧 FPGA LLM 加速器按权重驻留位置分为片上存储受限型与外部 DDR 带宽型。文献[2]的 EdgeLLM 以权重驻留外部 DDR、裸机控制、head-wise 融合与 KV8 量化为核心，通过片上反量化与 FP32 累加缓解外部带宽瓶颈，其整网数据流架构是本文实现的直接基础。文献[3]的 Hummingbird 侧重 embedding 卸载与更长上下文支持；文献[4]的 LlamaF 讨论 LLaMA 系列在 FPGA 上的带宽受限特征。与这些工作不同，本文不提出新的矩阵阵列或量化算法，而聚焦在 ZCU102 上完成 EdgeLLM 整网数据流的工程实现、代码级机制核对、关键缺陷修复与系统化实测；RTL 与打包器基于 \code{llama-fpga}[1] 的 \code{DataPath\_xN} 与 \code{model2bin.py}。
+
+\subsection{本文定位}
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 1}\quad 相关工作关注点与本文定位。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[l,m,wd=3.049cm] Q[l,m,wd=6.599cm] Q[l,m,wd=5.999cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{工作}} & \textbf{\mbox{核心关注}} & \textbf{\mbox{本文关系}} \\
+EdgeLLM [2] & 外部 DDR 带宽型整网数据流、片上\mbox{反量化}、KV8、head-\allowbreak{}wise 融合 & 架构基础：采用其单核 \code{DataPath\_xN} 数据流与 AWQ/\allowbreak{}KV8 格式 \\
+Hummingbird [3] & embedding 卸载与长上下文支持 & 背景：不同设计侧重，仅作技术脉络 \\
+LlamaF [4] & LLaMA 系列 FPGA 加速与带宽瓶颈 & 背景：说明外部带宽的主导性 \\
+本文系统 & ZCU102 裸机部署、4\ensuremath{\times}HP/\allowbreak{}40 位寻址、\mbox{缺陷修复}、分项计时与上下文评测 & 聚焦自身实现机制与实测证据 \\
+\end{longtblr}
+\endgroup
+\par
+
+\section{问题建模与设计约束}
+
+\subsection{Decode 阶段的 Roofline 模型}
+
+对于单流（batch size 为 1）的自回归 decode，每生成一个 token 的时间近似为：
+
+\begin{equation}
+T_{\text{token}} \approx \max\left(\frac{W_{\text{bytes}}}{B_{\text{eff}}},\; \frac{C_{\text{flops}}}{P_{\text{eff}}}\right)
+\tag{1}
+\end{equation}
+
+其中 \code{W\_bytes} 为每 token 需从外部存储读取的权重与 KV 字节数，\code{B\_eff} 为有效带宽，\code{C\_flops} 为每 token 计算量，\code{P\_eff} 为有效算力。对于 LLaMA2-7B W4，\code{W\_bytes} 约为 3.3–3.8 GB，而算术强度仅约 1–2 FLOP/byte，第一项远大于第二项，故 decode 吞吐上限由 \code{B\_eff\ /\ W\_bytes} 决定。AWQ W4A16 g128 的有效位宽为：
+
+\begin{equation}
+\begin{aligned}
+&4\ \text{bit (weight)} + 16/128\ \text{bit (scale)} + 4/128\ \text{bit (zero)}\\
+&= 4.15625\ \text{bit/weight}\\
+&= 0.51953125\ \text{B/weight}
+\end{aligned}
+\tag{2}
+\end{equation}
+
+依据本地 packed 文件逐项核算，decode 每 token 需读取的线性权重、final norm 与 lm\_head 合计为 3,485,941,760 B（约 3.49 GB），另加 8 KiB 的 embedding 行与随上下文增长的 KV 读取；n-token 上下文的每 token 读流量为 \code{W(\allowbreak{}n)\allowbreak{}=\allowbreak{}3,\allowbreak{}485,\allowbreak{}949,\allowbreak{}952+\allowbreak{}n\ensuremath{\times}270,\allowbreak{}336\ \allowbreak{}B}（核算细节见 \S{}5.5）。在 1024-token 上下文最坏情况下 \code{W(1024)\ensuremath{\approx}3.76\ GB}。后文的带宽利用率与上下文扩展分析均采用这一与本地打包文件逐字节一致的 \code{W(n)} 口径。
+
+\subsection{ZCU102 存储带宽约束}
+
+ZCU102 的 PS DDR4 为 64-bit 接口，表 2 给出两种工作频率口径及端口理论带宽。以 n=25 时的本地流量 W(25)=3.4927 GB/token 计，端口理论上限为：
+
+\begin{equation}
+\begin{aligned}
+17.06\ \text{GB/s} \div W(25) &= 17.06 / 3.4927 \approx 4.88\ \text{tok/s}\\
+19.20\ \text{GB/s} \div W(25) &= 19.20 / 3.4927 \approx 5.50\ \text{tok/s}
+\end{aligned}
+\tag{3}
+\end{equation}
+
+上述结果为端口理论吞吐上限；实际有效带宽需由实测吞吐与 \code{W(n)} 反推得到（\S{}10.4）。ZCU102 的 4 GiB 容量可容纳 4.02 GB 模型布局与代码/BSS，但可用带宽受 64-bit PS DDR4 接口限制。
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 2}\quad ZCU102 存储资源与带宽参数。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[c,m,wd=6.306cm] Q[c,m,wd=3.973cm] Q[l,m,wd=5.368cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{存储}/\allowbreak{}\mbox{端口}\mbox{\mbox{口径}}} & \textbf{\mbox{容量}/\allowbreak{}\mbox{带宽}} & \textbf{\mbox{说明}} \\
+PS DDR4 2133 MT/\allowbreak{}s \ensuremath{\times} 64-bit & 17.06~GB/\allowbreak{}s & 本工程静态配置 \code{\mbox{[文档]}} \\
+PS DDR4 2400 MT/\allowbreak{}s \ensuremath{\times} 64-bit & 19.2~GB/\allowbreak{}s & 1-rank SODIMM 现实上限 \code{\mbox{[文档]}} \\
+4\ensuremath{\times}HP AXI @333~MHz \ensuremath{\times} 128-bit & \textasciitilde{}21.3~GB/\allowbreak{}s & 端口理论上限，高于 DDR \code{\mbox{[文档]}} \\
+PL DDR4 16-bit & 512~MiB / 4.8~GB/\allowbreak{}s & 本设计不用于权重 \code{\mbox{[文档]}} \\
+\end{longtblr}
+\endgroup
+\par
+
+\subsection{目标平台规格}
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 3}\quad ZCU102 平台规格与启动接口（来源：\code{docs/\allowbreak{}board-\allowbreak{}reference.md} 与官方文档[7]）。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[l,m,wd=2.179cm] Q[l,m,wd=8.223cm] Q[l,m,wd=5.245cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{项目}} & \textbf{\mbox{规格}} & \textbf{\mbox{备注}} \\
+MPSoC & XCZU9EG-\allowbreak{}2FFVB1156E & 4\ensuremath{\times}Cortex-\allowbreak{}A53 + 2\ensuremath{\times}R5F + Mali-\allowbreak{}400 \\
+PL 资源 & 274,080 LUT / 548,160 FF / 912 BRAM / 0 URAM / 2,520 DSP & DS891 \\
+PS DDR4 & 4~GiB，64-bit，J1 SODIMM & 权重、KV、代码/\allowbreak{}BSS 所在 \\
+PL DDR4 & 512~MiB，16-bit，4.8~GB/\allowbreak{}s & 本设计不用 \\
+启动卡 & J100，SD3.0，FAT32 单分区 & 根目录四件 \\
+启动拨码 & SW6[4:1] = \code{1110}（仅 1 号 ON） & 上电前设置 \\
+串口 & J83，CP2108 port0，115200 8N1 & 唯一控制台 \\
+电源 & J52，12~V & \mbox{开发板}供电 \\
+\end{longtblr}
+\endgroup
+\par
+
+上述平台特性共同决定了系统的设计约束：
+
+\begin{enumerate}
+
+  \item \textbf{PS DDR4 独占}：PL DDR 容量仅为 7B W4 权重的约 12.5\%，带宽约为 PS DDR 的 28\%，且 ZU9EG 无 URAM 可补充容量；将热权重置于 PL DDR 会显著降低 decode 吞吐。因此，权重全部放入 PS DDR4，PL 通过 4 个 HP 端口直接读取；系统采用单核 \code{DataPath\_xN} 结构，其 4 个 128-bit HP 端口直接对应 ZCU102 的 PS DDR4 读通路。
+
+  \item \textbf{裸机执行}：4 GiB 内存需优先留给约 3.75 GiB 的权重/KV 与 BSS（FSBL 需清零约 1.79 GiB \code{.bss}），不引入 Linux 与网络协议栈；控制面仅使用 UART 与 AXI-Lite 寄存器。
+
+  \item \textbf{存储带宽与端口并行}：decode 上限由 \code{B\_eff\ /\ W(n)} 决定，要求 4 个 128-bit HP 端口同时工作，并将内部 512-bit 数据流拆分为 4 路 128-bit DMA 传输。
+
+  \item \textbf{时序余量约束}：300 MHz 下 WNS 仅为 +0.015 ns 量级；若板级运行不稳定，应优先测试 290/280 MHz 版本，而不采用超频方案。
+
+  \item \textbf{离线运行约束}：外部交互只能由主机侧代理经 \code{[timing]} 或串口完成，或使用预录数据；系统本身不提供网络栈与外部工具调用能力。
+
+\end{enumerate}
+
+\subsection{设计目标与范围}
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 4}\quad 设计目标与范围。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[l,m,wd=1.838cm] Q[l,m,wd=7.655cm] Q[l,m,wd=6.154cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{类别}} & \textbf{\mbox{目标}} & \textbf{\mbox{验收}\mbox{\mbox{口径}}/\allowbreak{}\mbox{说明}} \\
+模型 & LLaMA2-7B-\allowbreak{}chat AWQ W4A16 g128 + KV8 & 本地打包并经哈希与字节核算校验（\S{}5） \\
+平台 & ZCU102，PS DDR4-only，不使用 PL DDR 放权重 & 高 2~GiB 放置 \code{llama0}，低 2~GiB 放置 \code{llama1} 与代码 \\
+控制 & PS 裸机，无 Linux/网络；UART 为唯一控制台 & FSBL/\allowbreak{}PMUFW/\allowbreak{}bitstream/\allowbreak{}ELF 组成 \code{BOOT.bin} \\
+加速 & PL 运行完整 \code{DataPath\_xN}，PS 不参与矩阵计算 & PS 只负责加载、分词、写 token、轮询输出 \\
+可复现 & 从 RTL/\allowbreak{}BD 到 \code{BOOT.bin} 的命令、哈希与时序报告齐全 & 产物哈希与构建日志入附录 C \\
+可评测 & 支持 TTFT、decode tok/\allowbreak{}s、带宽利用率、资源/\allowbreak{}时序测量 & 未完成项统一记为 \code{\ensuremath{\square}} \\
+范围外 & 训练/\allowbreak{}反向传播、多 batch、其他模型迁移、无测量依据的能效结论 & 不在本文研究范围内 \\
+\end{longtblr}
+\endgroup
+\par
+
+\section{系统架构}
+
+\subsection{总体架构}
+
+图 1 给出 ZCU102 上 EdgeLLM 系统的总体架构。系统由 PS 侧裸机应用与 PL 侧 \code{DataPath\_xN} 加速器组成，二者通过 AXI-Lite 控制通道和 4\ensuremath{\times}128-bit HP 数据通道连接。PS 从 SD 卡加载模型和 tokenizer，将 prompt/生成 token 写入控制寄存器并轮询结果；PL 自主从 PS DDR4 读取权重与 KV cache，完成整网前向计算，最终把 greedy 采样得到的 token id 写回 AXI-Lite 寄存器。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % group boxes
+  \draw[groupbox] (-0.05,-2.75) rectangle (4.60,2.35);
+  \node[anchor=north west,font=\scriptsize\sffamily\bfseries,text=accent] at (0.05,2.27) {PS：4×Cortex-A53 裸机};
+  \draw[groupbox] (7.00,-2.75) rectangle (16.00,2.35);
+  \node[anchor=north west,font=\scriptsize\sffamily\bfseries,text=accent] at (7.10,2.27) {PL：互联与 \texttt{DataPath\_xN} 加速器};
+
+  % PS nodes
+  \node[block, text width=4.15cm, minimum height=1.25cm] (app) at (2.28,0.95) {\texttt{zcu102\_sdk.c}\\FATFS / tokenizer / 控制循环};
+  \node[cylinder, shape border rotate=90, aspect=0.28, draw=black!45, fill=black!3,
+        align=center, font=\scriptsize, minimum width=3.65cm, minimum height=1.35cm] (ddr) at (2.28,-1.60) {PS DDR4 4 GiB\\低 2 GiB + 高 2 GiB};
+
+  % external nodes
+  \node[ext, text width=2.00cm] (sd) at (0.85,3.75) {SD 卡 J100\\\texttt{BOOT.bin}\\+\texttt{llama0/1}\\+\texttt{tkz}};
+  \node[ext, text width=1.60cm] (uart) at (3.90,3.75) {J83 UART0\\115200 8N1};
+
+  % PL nodes
+  \node[block, text width=3.00cm] (sc0) at (8.95,0.95) {\texttt{smartconnect\_ctrl}\\AXI-Lite};
+  \node[block, text width=3.70cm, minimum height=1.25cm] (dp) at (13.65,0.65) {\texttt{DataPath\_xN}\\S00\_AXIL / 4×HP};
+  \node[block, text width=3.30cm] (sc1) at (9.10,-1.55) {\texttt{smartconnect\_hp0..3}\\4×128-bit HP};
+
+  % arrows
+  \draw[arr] (app.east) -- node[above=2pt, lbl, text width=2.35cm]{M\_AXI\_HPM0\_FPD\\AXI-Lite\\0x100\_0000\_0000} (sc0.west);
+  \draw[arr] (sc0.east) -- node[above, lbl]{AXI-Lite} (dp.west);
+  \draw[arr] (dp.south west) -- node[above right, lbl, pos=0.55]{4×128-bit HP} (sc1.east);
+  \draw[arr] (sc1.west) -- node[above, lbl]{40-bit 地址} (ddr.east);
+  \draw[arr] (sd.south) -- (app.155);
+  \draw[arr, <->] (uart.south) -- (app.25);
+  \draw[arrd] (dp.north) -- (13.65,4.90) -- (2.28,4.90) -- (app.north);
+  \node[above=3pt, lbl, font=\scriptsize] at (8.20,4.90) {token / status（经 AXI-Lite 寄存器）};
+\end{tikzpicture}
+\figcaption{1}{ZCU102 EdgeLLM 系统总体架构（PS 裸机控制 + PL 整网数据流）。}
+\end{figure}
+
+\subsection{PS 与 PL 的功能划分}
+
+系统把“控制/分词/串口”和“数值计算/权重搬运/采样”严格分离。PS 不接触 logits，也不参与任何矩阵乘法；PL 不读取 SD 卡、不做分词，也不处理网络协议。该划分使 PS 的 1.79 GiB \code{.bss} 与代码空间占据低 DDR 的一部分，而 PL 通过 HP 口直接读写权重与 KV 区域。
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 5}\quad PS/\allowbreak{}PL 功能划分。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[l,m,wd=3.581cm] Q[l,m,wd=7.433cm] Q[l,m,wd=4.632cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{侧}} & \textbf{\mbox{负责}} & \textbf{\mbox{不负责}} \\
+PS（4\ensuremath{\times}A53 裸机） & SD 卡 FATFS 读取、tokenizer 建表与编码/\allowbreak{}解码、写 token 到 AXI-\allowbreak{}Lite、轮询输出 token、UART 打印与计时 & 矩阵乘、attention、embedding 查表、读取 logits、网络 \\
+PL（\code{DataPath\_xN}） & 按 token id 取 embedding 行；QKV/\allowbreak{}FFN 矩阵乘、attention、RoPE、RMSNorm、Softmax、SiLU、KV cache、lm\_head、greedy 采样 & 读 SD 卡、分词、网络、主机交互 \\
+\end{longtblr}
+\endgroup
+\par
+
+\subsection{地址空间与内存布局}
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 6}\quad ZCU102 地址空间与内存映射。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[l,m,wd=3.907cm] Q[l,m,wd=6.534cm] Q[l,m,wd=5.205cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{地址范围}} & \textbf{\mbox{用途}} & \textbf{\mbox{证据}} \\
+\code{0x0000\_0000}–\code{0x7FFF\_FFFF} & 低 2~GiB：向量、text/\allowbreak{}data、BSS（含 \code{region\_0} 暂存数组）；\code{llama1.bin} 实际加载到 \code{0x36000}（\code{SECOND\_\allowbreak{}BANK\_\allowbreak{}BASE}），不是 \code{\&region\_0} 起始地址 & \code{lscript.ld:38-\allowbreak{}44}；\code{zcu102\_\allowbreak{}sdk.c:72,\allowbreak{}91,\allowbreak{}196-\allowbreak{}203} \code{\mbox{[实测]}} \\
+\code{0x8\_\allowbreak{}0000\_\allowbreak{}0000}–\code{0x8\_\allowbreak{}7FFF\_\allowbreak{}FFFF} & 高 2~GiB：\code{llama0.bin} 原始\mbox{镜像}（embedding + 第 0–15~层） & \code{zcu102\_\allowbreak{}sdk.c:60}；\code{lscript.ld:44} \\
+\code{0x100\_\allowbreak{}0000\_\allowbreak{}0000} + \code{0..0xFFFF} & EdgeLLM AXI-\allowbreak{}Lite：BD range 64~KiB；RTL 仅解码 \code{addr[9:0]}，有效寄存器窗口 1~KiB & \code{create\_\allowbreak{}bd\_\allowbreak{}edgellm\_\allowbreak{}zcu102.tcl:213-\allowbreak{}217}；\code{AxiLiteCtrl.scala:35-\allowbreak{}37} \\
+\code{0xFF5E00C0} & PL0 ref control（仅 \code{ENABLE\_\allowbreak{}PL\_\allowbreak{}CLK\_\allowbreak{}TEST=\allowbreak{}1} 的调试构建改写，用于\mbox{验证}约 225~MHz） & \code{zcu102\_\allowbreak{}sdk.c:54,\allowbreak{}57,\allowbreak{}174-\allowbreak{}189} \\
+\end{longtblr}
+\endgroup
+\par
+
+链接脚本和运行时检查保证 \code{region\_0} 覆盖 \code{0x36000} 起的 \code{llama1.bin} 目标区间；\code{llama0.bin} 必须整段落入高 2 GiB，因此 FSBL 必须保留 \code{PSU\_\allowbreak{}DYNAMIC\_\allowbreak{}DDR\_\allowbreak{}CONFIG\_\allowbreak{}EN=\allowbreak{}1}。应用在启动阶段遍历高 2 GiB 写入 64 个 64-bit 模式并读回，以确认高地址 DDR 可写。
+
+\subsection{AXI 互联、时钟与复位}
+
+\begin{itemize}
+
+  \item \textbf{控制通道}：\code{M\_\allowbreak{}AXI\_\allowbreak{}HPM0\_\allowbreak{}FPD\ \allowbreak{}\ensuremath{\rightarrow}\ \allowbreak{}smartconnect\_\allowbreak{}ctrl\ \allowbreak{}\ensuremath{\rightarrow}\ \allowbreak{}datapath\_\allowbreak{}0/\allowbreak{}S00\_\allowbreak{}AXIL}，基址 \code{0x100\_0000\_0000}。BD 的 AXI-Lite range 设为 64 KiB，RTL 只使用 \code{addr[9:0]}，因此有效寄存器窗口为 1 KiB。
+
+  \item \textbf{权重数据通道}：\code{datapath\_\allowbreak{}0/\allowbreak{}m\_\allowbreak{}axi\_\allowbreak{}hp\_\allowbreak{}0\_\allowbreak{}0..3\ \allowbreak{}\ensuremath{\rightarrow}\ \allowbreak{}smartconnect\_\allowbreak{}hp0..3\ \allowbreak{}\ensuremath{\rightarrow}\ \allowbreak{}S\_\allowbreak{}AXI\_\allowbreak{}HP0..3\_\allowbreak{}FPD}。每个 HP 口 128-bit；内部 512-bit 流由 4 个 \code{AxiDatamover128b40} 拆成 4\ensuremath{\times}128-bit（40-bit 地址、burst=64、BTT 21-bit），4 个通道分别对应 HP0..3。
+
+  \item \textbf{时钟}：PS \code{pl\_clk0}（99.990005 MHz）经 \code{clk\_wiz\_0} 倍频到 299.970015 MHz；所有 PL AXI 口与 \code{DataPath\_xN} core 共用同一时钟域。
+
+  \item \textbf{复位}：\code{rst\_axi\_0} 由 \code{pl\_resetn0} 驱动，复位 5 个 smartconnect；\code{proc\_sys\_reset\_0} 的 \code{ext\_\allowbreak{}reset\_\allowbreak{}in\ \allowbreak{}=\ \allowbreak{}pl\_\allowbreak{}resetn0\ \allowbreak{}AND\ \allowbreak{}datapath\_\allowbreak{}0/\allowbreak{}softReset}，只复位数据面。\code{DataPath\_xN} 的 \code{resetOut\ =\ !resetDly}（空闲高、写 \code{0xC0} 时产生低脉冲），因此两个 \code{proc\_sys\_reset} 均配置为低有效（\code{C\_EXT\_RESET\_HIGH=0}、\code{C\_AUX\_RESET\_HIGH=0}），合并逻辑为 AND（缺陷与修复见 \S{}8.2）。
+
+\end{itemize}
+
+证据：\code{scripts/\allowbreak{}create\_\allowbreak{}bd\_\allowbreak{}edgellm\_\allowbreak{}zcu102.tcl:78-\allowbreak{}179}；\code{docs/\allowbreak{}zcu104-\allowbreak{}pspl-\allowbreak{}to-\allowbreak{}zcu102.md:120-\allowbreak{}149} \code{[实测]}。
+
+\subsection{启动链与 SD 卡布局}
+
+上电后的启动顺序为：
+
+\begin{Verbatim}
+BootROM → FSBL → PMUFW → bitstream → app ELF (EL3)
+\end{Verbatim}
+
+\code{BOOT.bin} 由 \code{bootgen} 按 BIF 生成，包含以下镜像：
+
+\begin{Verbatim}
+[bootloader, destination_cpu=a53-0] fsbl.elf
+[pmufw_image] pmufw.elf
+[destination_device=pl] edgellm_300mhz.bit
+[destination_cpu=a53-0, exception_level=el-3] zcu102_edgellm_app.elf
+\end{Verbatim}
+
+SD 根目录包含四个文件（FAT32 单分区），其布局与校验和见表 7。需要说明的是，FSBL 会清零约 1.79 GiB \code{.bss}，因此 \code{Hello\ World} 前出现数十秒停顿属于正常现象，并非系统死机 \code{[文档]}（\code{docs/board-guide.md:44}）。
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 7}\quad SD 卡根目录文件布局与校验和摘要。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[l,m,wd=2.594cm] Q[c,m,wd=3.009cm] Q[l,m,wd=5.478cm] Q[l,m,wd=4.285cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{文件}} & \textbf{\mbox{字节}} & \textbf{\mbox{哈希摘要}} & \textbf{\mbox{说明}} \\
+\code{BOOT.bin} & 27,002,824 / 27,006,920 & clock-\allowbreak{}test \code{A56390D5\ldots{}}；\mbox{探针}\mbox{修复版} \code{4F825F4E\ldots{}}；生产\mbox{修复版} \code{F370EEAC\ldots{}}；当前实验版 \code{8A64A523\ldots{}} & 前三者 27,002,824~B；计时拆分+长 prompt+prefill \mbox{流控}版 27,006,920~B 已写入 \code{LLAMA300} \mbox{开发板}并通过 E1；本地 \code{sd/BOOT.bin} 仍是 225~MHz clock-\allowbreak{}test \\
+\code{llama0.bin} & 2,109,472,768 & SHA256 \code{45BB125D\ldots{}B5C2C093} & FP16 embedding + 第 0–15~层 \\
+\code{llama1.bin} & 1,915,437,056 & SHA256 \code{7E947C15\ldots{}AD294AFE} & 第 16–31~层 + final norm + lm\_head \\
+\code{tkz.bin} & 433,869 & SHA256 \code{50A52EF8\ldots{}63ECE361} & llama2.c 风格词表 \\
+\end{longtblr}
+\endgroup
+\par
+
+\subsection{端到端推理流程}
+
+\begin{enumerate}
+
+  \item 上电后 BootROM 与 FSBL 读取 SD 卡中的 \code{BOOT.bin}，依次加载 PMUFW、PL 比特流和应用 ELF。
+
+  \item 应用初始化 UART 与 FATFS，打印地址与高 DDR 探针结果，然后通过 \code{testReg} 写读确认 AXI-Lite 可访问。
+
+  \item 将 \code{llama0.bin} 读入 \code{0x8\_0000\_0000}，将 \code{llama1.bin} 读入 \code{0x36000}；两者均读回求和做完整性检查。
+
+  \item 读取 \code{tkz.bin} 构建 tokenizer，按字符串排序词表以支持二分查找。
+
+  \item 每轮对话开始时写 \code{0xC0=1} 触发软复位，随后通过 \code{0x0C} 读回确认 AXI-Lite 存活；从 UART 读取 prompt，按 \code{[INST]\ldots{}[/INST]} 模板编码后发送 prefill token。PS 每写一个 token 等待 \code{0x04[15:0]} tokenCnt 递增再写下一个，防止 RTL 64 深无背压 \code{tokenIndex} 队列溢出（\S{}6.7、\S{}7.5）。
+
+  \item 最后一个 prefill token 写完后轮询 \code{0x04[31]} 读取首个输出 token；随后每读到 token 就写回 \code{0x0009\_0000\textbar{}tok} 触发下一 token，并写 \code{0x80=1} 清除 sticky argMaxVld；遇到 EOS（token 2）或连续 20 个 \code{<unk>} 中止，每轮输出 \code{[timing]} 分项行（\S{}7.6），经 UART 打印后进入下一轮（默认 \code{NUM\_TURN=16}）。
+
+\end{enumerate}
+
+\section{权重表示、量化与存储布局}
+
+\subsection{模型配置与混合精度策略}
+
+系统采用 LLaMA2-7B-chat[6] AWQ[5] 4-bit 权重包（\code{meta-\allowbreak{}llama/\allowbreak{}Llama-\allowbreak{}2-\allowbreak{}7b-\allowbreak{}chat-\allowbreak{}hf}），模型文件 \code{llama0.bin}/\code{llama1.bin} 由 \code{model2bin.py} 打包生成。表 8 汇总了模型结构与量化策略。该模型并非所有层均采用统一的量化方式：\code{mlp.down\_proj} 在 AWQ 导出时被列入不转换列表，采用 min-max 伪量化并转置为稀疏 AXPY 行；\code{lm\_head} 同样采用伪量化 dense 格式；embedding 保持 FP16 不量化。
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 8}\quad LLaMA2-7B 模型配置与量化策略。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[l,m,wd=3.089cm] Q[l,m,wd=6.694cm] Q[l,m,wd=5.864cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{项目}} & \textbf{\mbox{值}} & \textbf{\mbox{证据}} \\
+模型 & \code{meta-\allowbreak{}llama/\allowbreak{}Llama-\allowbreak{}2-\allowbreak{}7b-\allowbreak{}chat-\allowbreak{}hf} & \code{gen\_\allowbreak{}bin.ipynb} cell 1 \code{\mbox{[文档]}} \\
+层数 / 头数 / head\_dim & 32 / 32 / 128 & \code{LLaMA2\_\allowbreak{}7B.scala:5} \\
+hidden / FFN & 4096 / 11008 & 同上 \\
+词表 & 32000 & 同上 \\
+上下文长度 & 1024~token & \code{EdgeLLMInst.scala} 中 \code{maxToken=\allowbreak{}1024}；\S{}10.1 实测 1024 回卷 \\
+主量化 & AutoAWQ \code{GEMV}，W4A16，g128，\code{zero\_\allowbreak{}point=\allowbreak{}True}，\code{SCALE\_UP=4} & \code{gen\_\allowbreak{}bin.ipynb} cell 2–3 \code{\mbox{[文档]}} \\
+\code{mlp.down\_\allowbreak{}proj} & 不在 AWQ 转换列表；min-\allowbreak{}max 伪量化，转置成稀疏 AXPY 行 & \code{gen\_\allowbreak{}bin.ipynb}；\code{model2bin.py:167-\allowbreak{}199,\allowbreak{}341-\allowbreak{}386,\allowbreak{}445-\allowbreak{}453} \\
+\code{lm\_head} & min-\allowbreak{}max 伪量化 dense，位于 \code{llama1.bin} 末尾 & \code{model2bin.py:487-\allowbreak{}513} \\
+embedding & FP16，未量化（32000\ensuremath{\times}4096），行内 4 路去交织 & \code{model2bin.py:487-\allowbreak{}513} \\
+格式总览 & Q/\allowbreak{}K/\allowbreak{}V/\allowbreak{}O/\allowbreak{}gate = AWQ W4 dense；\code{up\_proj} = AWQ W4 sparse；\code{down\_proj} = pseudo-\allowbreak{}quant sparse AXPY；\code{lm\_head} = pseudo-\allowbreak{}quant dense & \code{model2bin.py:304-\allowbreak{}386,\allowbreak{}443-\allowbreak{}513} \\
+\end{longtblr}
+\endgroup
+\par
+
+\subsection{AWQ W4A16 g128 的权重打包}
+
+\code{python/model2bin.py} 的打包目标是让 PL 每个 512-bit beat 获得连续的权重与元数据，避免逐组读取 scale/zero 的小包。每个 128 权重 group 包含 4-bit weight、16-bit FP16 scale（离线乘 \code{SCALE\_UP=4}）和 4-bit zero。AutoAWQ GEMV 权重按 \code{[out,\ in/8]} int32 存储，每 int32 的低 nibble 对应先出现的输入通道；\code{pack\_uint4\_array\_fast()} 按下列规则打包（\code{model2bin.py:27-34,76-81}）：
+
+\begin{equation}
+\texttt{byte}[k] = w[2k] \mid (w[2k+1] \ll 4)
+\tag{4}
+\end{equation}
+
+\subsubsection{Dense 权重格式}
+
+\code{pack\_\allowbreak{}weight\_\allowbreak{}scale\_\allowbreak{}zero\_\allowbreak{}fast(\allowbreak{})} 用于 \code{q/k/v\_proj}、\code{o\_proj}、\code{gate\_proj} 与 \code{lm\_head}（\code{model2bin.py:105-\allowbreak{}130,\allowbreak{}238-\allowbreak{}301,\allowbreak{}423-\allowbreak{}484}）：
+
+\begin{itemize}
+
+  \item 每次处理 4 个输出行：先写 4 行共 64 B zero（每行 16 B，即 32 个 4-bit zero），再依次写 4 组 \code{64\ B\ scale\ +\ 2048\ B\ weight}；
+
+  \item 每 4 行大小为 \code{64\ \allowbreak{}+\ \allowbreak{}4\ \allowbreak{}\ensuremath{\times}\ \allowbreak{}(\allowbreak{}64\ \allowbreak{}+\ \allowbreak{}2048)\ \allowbreak{}=\ \allowbreak{}8,\allowbreak{}512\ \allowbreak{}B}，平均 \textbf{2,128 B/行}（16 B zero + 64 B scale + 2048 B weight）；
+
+  \item 64 B scale 由 32 个 FP16 组成，对应 4096 个输入通道 / 128 group；
+
+  \item 离线将 scale 乘 4，用于抵消 RTL 的 \code{Int4Int8FP16Conv} 在转换后执行的 \code{Fp16ScaleDown(...,2)} 除以 4（\code{convert/\allowbreak{}Int4Int8FP16Conv.scala:73}）；该乘法仅影响 FP16 动态范围，真正的 scale 乘法在引擎 FP32 域完成。
+
+\end{itemize}
+
+以 4096 输入通道的行为例：32 个 g128 组，每组 128 个 4-bit 权重占 64 B（恰好一个 512-bit beat），32 组共 2,048 B（32 beat）；32 个 FP16 scale 共 64 B（1 beat）；32 个 4-bit zero 共 16 B。4 行块实际按 \code{4\ensuremath{\times}16\ \allowbreak{}B\ \allowbreak{}zero\ \allowbreak{}\ensuremath{\rightarrow}\ \allowbreak{}4\ensuremath{\times}(\allowbreak{}64\ \allowbreak{}B\ \allowbreak{}scale\ \allowbreak{}\ensuremath{\rightarrow}\ \allowbreak{}2048\ \allowbreak{}B\ \allowbreak{}weight)} 排列，因此平均每行 2,128 B；连续读入时可按 zero beat \ensuremath{\rightarrow} scale beat \ensuremath{\rightarrow} weight beat 的顺序送入分发器，无需逐组插入小包传输。
+
+\subsubsection{Sparse 权重格式}
+
+\code{sparse\_pack()} 用于 \code{up\_proj} 的 AWQ 权重与 \code{down\_proj} 的伪量化权重（\code{model2bin.py:141-\allowbreak{}156,\allowbreak{}304-\allowbreak{}386}）：
+
+\begin{itemize}
+
+  \item 每行先写 128 B 元数据：每个 128 权重 group 对应一个 20-bit pack， \code{pack\ \allowbreak{}=\ \allowbreak{}(\allowbreak{}fp16\_\allowbreak{}scale(\allowbreak{}\ensuremath{\times}4)\ \allowbreak{}<<\ \allowbreak{}4)\ \allowbreak{}\textbar{}\allowbreak{}\ \allowbreak{}zero4}，其中 bit[3:0] 为 4-bit zero，bit[19:4] 为 FP16 scale；
+
+  \item 512-bit beat 最多容纳 \code{floor(512/20)=25} 个 pack；32 个 group 分 2 个 64 B little-endian beat：第 1 beat 装 25 个 pack，第 2 beat 装 7 个有效 pack、其余 18 槽补零，共 128 B 元数据（\code{model2bin.py:141-156}）；
+
+  \item 后接 2048 B weight，因此每行 \textbf{2,176 B}；
+
+  \item \code{down\_proj} 不做 AWQ，导出时转置为“输入通道为行、输出通道按 128 分组”的布局，以匹配 sparse AXPY 数据流；这里的“sparse”是打包布局与 tag 分发格式，并非权重剪枝（\S{}6.6）。
+
+\end{itemize}
+
+\subsubsection{8 KiB 页与四路 DMA 去交织}
+
+每个权重段按 \code{PAGE\_SIZE=8192} 向上取整，末尾补零。对本设计的单核 4 路拆分配置（\code{bus\_width=512}、\code{dma\_split=4}），每页内的 512-bit 传输按 64 B beat 拆成 4 条 16 B 带并重排：
+
+\begin{equation}
+\text{\small\texttt{[stripe0:\ 2048\ B][stripe1:\ 2048\ B][stripe2:\ 2048\ B][stripe3:\ 2048\ B]}}
+\tag{5}
+\end{equation}
+
+设 8 KiB page 包含 128 个 64 B beat，\code{k} 为原 beat 序号、\code{s\ensuremath{\in}\{0,1,2,3\}} 为 stripe 序号；\code{model2bin.py:159-164} 的 \code{reshape(\allowbreak{}[\allowbreak{}-\allowbreak{}1,\allowbreak{}4,\allowbreak{}16]\allowbreak{})\allowbreak{}.transpose(\allowbreak{}[\allowbreak{}1,\allowbreak{}0,\allowbreak{}2]\allowbreak{})} 把原 beat \code{k} 的第 \code{s} 个 16 B 片段放到 \code{page\_base\ +\ s\ensuremath{\times}2048\ +\ k\ensuremath{\times}16}。于是 4 个 \code{AxiDatamover128b40} 各顺序读取一条连续 2 KiB 带，\code{SplitAxiDatamover} 在核内按 512-bit beat 重组 4 条带，既保持每路长突发，又避免 4 路通道争抢同一页内交错地址。
+
+典型填充如下（\code{model2bin.py:159-\allowbreak{}164,\allowbreak{}202-\allowbreak{}220}）：
+
+\begin{itemize}
+
+  \item 每个 Q/K/V head：272,384 B \ensuremath{\rightarrow} 278,528 B（34 页，末页 2048 B 数据 + 6144 B 零）；
+
+  \item \code{gate\_proj}：23,425,024 B \ensuremath{\rightarrow} 23,429,120 B；
+
+  \item \code{lm\_head}：68,096,000 B \ensuremath{\rightarrow} 68,100,096 B。
+
+\end{itemize}
+
+\code{dma\_split=[4,1]} 中的第二个 1 在 \code{num\_core=1} 配置下未使用；旧函数 \code{pack\_weight\_scale\_zero()}（\code{model2bin.py:55-73}）是死代码，实际路径调用 \code{\_fast} 版本。
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 9}\quad 权重打包格式与对齐尺寸汇总。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\footnotesize
+\begin{longtblr}{colspec={Q[l,m,wd=1.550cm] Q[l,m,wd=2.851cm] Q[l,m,wd=2.151cm] Q[l,m,wd=4.551cm] Q[l,m,wd=3.981cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{类型}} & \textbf{\mbox{适用层}} & \textbf{\mbox{行}/\allowbreak{}\mbox{块粒度}} & \textbf{\mbox{元数据布局}} & \textbf{\mbox{尺寸}} \\
+Dense & Q/\allowbreak{}K/\allowbreak{}V/\allowbreak{}O/\allowbreak{}gate/\allowbreak{}lm\_head & 4~行一块 & 4\ensuremath{\times}16~B zero + 4\ensuremath{\times}(64~B scale + 2048~B weight) & 8,512~B/\allowbreak{}4~行；\mbox{平均} 2,128~B/行 \\
+Sparse & \code{up\_proj}、\code{down\_proj} & 每输出行 & 128~B（32\ensuremath{\times}20-bit pack，分 2~个~beat） & 2,176~B/行 \\
+Page & 所有线性权重段 & 8~KiB 页 & 页内 4 路 16~B 带重排 & 向上取整到 8,192~B \\
+Embedding & 词表 embedding & 每 token 一行 & 无量化，行内 4 路去交织 & 8,192~B/行（4096\ensuremath{\times}2~B） \\
+\end{longtblr}
+\endgroup
+\par
+
+\subsection{Bank 切分与地址重映射}
+
+\code{gen\_bin.ipynb} 以 \code{LlamaModelFromAWQ(\allowbreak{}model.model,\ \allowbreak{}128,\ \allowbreak{}1,\ \allowbreak{}[\allowbreak{}4,\ \allowbreak{}1]\allowbreak{},\ \allowbreak{}SCALE\_\allowbreak{}UP=\allowbreak{}4)}（\code{num\_core=1}、\code{dma\_split=[4,1]}、\code{SCALE\_UP=4}）生成权重包，按\textbf{层}将模型切分为两个文件，而非按张量并行切分（\code{model2bin.py:578-591}）：
+
+\begin{align}
+\texttt{llama0.bin} &= \texttt{embedding} + \texttt{layers 0..15} \nonumber\\
+&= 262{,}144{,}000 + 16 \times 115{,}458{,}048 \nonumber\\
+&= 2{,}109{,}472{,}768\ \text{B} = \text{\texttt{0x7DBC0000}} \tag{6}\\[6pt]
+\texttt{llama1.bin} &= \texttt{layers 16..31} + \texttt{final norm} + \texttt{lm\_head} \nonumber\\
+&= 16 \times 115{,}458{,}048 + 8{,}192 + 68{,}100{,}096 \nonumber\\
+&= 1{,}915{,}437{,}056\ \text{B} = \text{\texttt{0x722B4000}} \tag{7}\\[6pt]
+\text{每层} &= \text{attn\_norm } 8{,}192 \nonumber\\
+&\quad + 32 \times (\text{Q } 278{,}528 + \text{K } 278{,}528 + \text{V } 278{,}528 + \text{KV 预留 } 270{,}336) \nonumber\\
+&\quad + \text{attnO } 8{,}716{,}288 + \text{mlp\_norm } 8{,}192 \nonumber\\
+&\quad + \text{gate } 23{,}429{,}120 + \text{up } 23{,}953{,}408 + \text{down } 23{,}953{,}408 \nonumber\\
+&= 115{,}458{,}048\ \text{B} = \text{\texttt{0x6E1C000}} \tag{8}
+\end{align}
+
+其中 \code{Q/K/V} 每项是 32 个 head 合计后的字节数（每 head 278,528 B），\code{KV\ 预留} 为每 head 270,336 B \ensuremath{\times} 32；embedding 为 32000\ensuremath{\times}4096\ensuremath{\times}2 = 262,144,000 B（\code{0x0FA00000}，未量化并带行内 4 路去交织）；final norm 为 8,192 B；lm\_head 为 68,100,096 B。两文件合计 \textbf{4,024,909,824 B = 0xEFE74000}，包含每层 KV 预留（文件中为全零占位，运行时由 PL 填充）。权重中的 scale/zero 元数据与 KV 的 32-bit scale-zero pack 是两套独立格式，不可混用。
+
+\code{DataPath\_xN} 内的 \code{AddressRemap} 以逻辑偏移 \code{0x7DBC0000} 为界进行地址映射：
+
+\begin{align}
+\text{addr} &< \text{\texttt{0x7DBC0000}}: & \text{phys} &= \text{\texttt{0x8\_0000\_0000}} + \text{addr}\quad (\text{高 DDR，llama0}) \nonumber\\
+\text{addr} &\ge \text{\texttt{0x7DBC0000}}: & \text{phys} &= \text{\texttt{0x36000}} + (\text{addr} - \text{\texttt{0x7DBC0000}})\quad (\text{低 DDR，llama1}) \tag{9}
+\end{align}
+
+例如 embedding 与第 0–15 层逻辑偏移 < \code{0x7DBC0000}，物理落在 \code{0x8\_0000\_0000} 起的高 2 GiB；第 16 层起点逻辑偏移 \code{0x7DBC0000} 映射到物理 \code{0x36000}，第 16–31 层、final norm 与 lm\_head 顺序落在低 DDR。该映射同时作用于 MM2S 与 S2MM 通道（网表 \code{DataPath\_xN.v:10715-10724} 的 \code{AddressRemap} 实例），并与 \code{zcu102\_sdk.c} 的加载目标 \code{0x8\_0000\_0000} 和 \code{0x36000} 一致；PS 加载完模型后调用 \code{Xil\_DCacheFlush()}，确保不经过 A53 D-cache 的 PL DMA 能看到 DDR 中的新数据（\S{}7.1）。
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 10}\quad 模型文件与每层字节组成。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[l,m,wd=2.299cm] Q[l,m,wd=5.549cm] Q[l,m,wd=7.798cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{项}} & \textbf{\mbox{大小}/\allowbreak{}\mbox{公式}} & \textbf{\mbox{说明}} \\
+\code{llama0.bin} & 2,109,472,768~B = \code{0x7DBC0000} & FP16 embedding（262,144,000~B）+ 16~层 \\
+\code{llama1.bin} & 1,915,437,056~B = \code{0x722B4000} & 16~层 + final norm（8,192~B）+ lm\_head（68,100,096~B） \\
+单层字节 & 115,458,048~B = \code{0x6E1C000} & 含 32 头 KV 预留 8,650,752~B \\
+两文件合计 & 4,024,909,824~B = \code{0xEFE74000} & 与 SHA256 校验文件一致 \\
+\end{longtblr}
+\endgroup
+\par
+
+\subsection{KV cache 与 KV8 量化}
+
+每层每头 KV cache 的容量与结构如下：
+
+\begin{align}
+\text{K cache:} &\quad \text{headDim} \times \text{maxToken} = 128 \times 1024 = 131{,}072\ \text{B} \nonumber\\
+\text{V cache:} &\quad 128 \times 1024 = 131{,}072\ \text{B} \nonumber\\
+\text{K/V scale-zero:} &\quad 2 \times (4\ \text{B} \times 1024) = 8{,}192\ \text{B}\quad (\text{K、V 各 } 4{,}096\ \text{B}) \nonumber\\
+\text{每层每头合计：} &\quad 131{,}072 + 131{,}072 + 8{,}192 = 270{,}336\ \text{B} \nonumber\\
+\text{全模型：} &\quad 270{,}336 \times 32 \times 32 = 276{,}824{,}064\ \text{B} = 264\ \text{MiB} \tag{10}
+\end{align}
+
+KV8 量化的粒度为每个 token、每个 head 的 128 维 K 向量与 V 向量分别量化。具体过程为非对称仿射 int8 量化：
+
+\begin{align}
+\text{scale} &= (\max - \min) / 255 \nonumber\\
+&\qquad \text{\footnotesize（\texttt{maxIntFP16Init=0x5bf8=255.0}；\texttt{GetScaleZero.scala:75}）}\nonumber\\
+\text{zero} &= \operatorname{round}(-\min / \text{scale})\quad \text{（clamp 到 } [0,255]\text{）}\nonumber\\
+q &= \operatorname{clamp}(\operatorname{round}(x / \text{scale}) + \text{zero},\, 0,\, 255)\tag{11}
+\end{align}
+
+（\code{quant/\allowbreak{}FindRange.scala:28-\allowbreak{}83}；\code{GetScaleZero.scala:29-75}；\code{LinearQuant.scala:30-49}。\code{0x5bf8} 的 FP16 值为 \code{1.9921875\ensuremath{\times}2\textasciicircum{}7=255.0}，因此除数应为 255 而非 128；\code{GetScaleZero} 用 \code{fp16div12} 求 scale、用 \code{fp16toint9d4} 将 \code{\ensuremath{-}min/scale} 四舍五入后饱和到 8-bit，\code{LinearQuant} 再执行 \code{round(x/scale)+zero} 并 clamp 到 \code{[0,255]}。）
+
+每个 K/V 向量的 scale-zero 对应一个 32-bit 打包字：\code{KvScaleZeroPacker} 先经 \code{Fp16ScaleUp(scale,2)} 将 FP16 scale 放大 4 倍，再拼接为 \code{[\allowbreak{}31:0]\ \allowbreak{}=\ \allowbreak{}\{\allowbreak{}8'b0,\ \allowbreak{}zero8,\ \allowbreak{}fp16\_\allowbreak{}scale\ensuremath{\times}4\}}（bits[31:24]=0、[23:16]=zero、[15:0]=放大后的 scale；\code{KvScaleZeroPacker.scala:32-\allowbreak{}60}）。512-bit 总线可容纳 16 个 pack，FIFO 攒满 16 个 token 后整包写回 DDR（\code{KvScaleZeroPacker.scala:62-\allowbreak{}107}）。对单个 token、单个 head，K/V 的 int8 数据各 128 B、scale-zero 各 4 B，因此每个上下文 token 的全模型 KV 读取量为 \code{(\allowbreak{}128+\allowbreak{}128+\allowbreak{}4+\allowbreak{}4)\ \allowbreak{}B\ \allowbreak{}\ensuremath{\times}\ \allowbreak{}32\ \allowbreak{}头\ \allowbreak{}\ensuremath{\times}\ \allowbreak{}32\ \allowbreak{}层\ \allowbreak{}=\ \allowbreak{}270,\allowbreak{}336\ \allowbreak{}B\ \allowbreak{}=\ \allowbreak{}264\ \allowbreak{}KiB}，n-token 上下文的 decode KV 流量为 \code{n\ \ensuremath{\times}\ 270,336\ B}（n=1024 时 264 MiB）。
+
+\begin{itemize}
+
+  \item \textbf{写回/读取时序}：S2MM 每 token 写回 K/V int8 cache（每 head 128 B）；每 16 个 token 在 \code{s2mmTokenCntLow.andR} 时写回 K/V scale-zero（4 B/token，512-bit beat 装 16 token）；
+
+  \item \textbf{片上 FIFO 旁路}：\code{token<16} 时 \code{noSzFromMem} 跳过外部 scale-zero 读取，改由片上 packer FIFO 提供；\code{token\ensuremath{\geq}16} 才从 DDR 读回（\code{GenMemCmdLenAlign.scala:63-\allowbreak{}67,\allowbreak{}773-\allowbreak{}819}；\code{AxiBusDistributor.scala:354-\allowbreak{}460}）；
+
+  \item KV8 使 KV cache 体积仅为 FP16 的一半，是 1024-token 上下文能够放入 4 GiB 的关键因素之一；
+
+  \item 264 MiB 是最大上下文下的预留容量，并非每 token 全量读取：decode 仅读取当前前缀对应的 KV，短上下文时远小于该值；它也不是权重元数据中的 20-bit sparse pack。
+
+\end{itemize}
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 11}\quad KV8 量化与 scale-\allowbreak{}zero 打包参数。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[l,m,wd=2.434cm] Q[l,m,wd=6.594cm] Q[l,m,wd=6.619cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{参数}} & \textbf{\mbox{值}/\allowbreak{}\mbox{规则}} & \textbf{\mbox{来源}/\allowbreak{}\mbox{说明}} \\
+量化对象 & 每 token、每 head、每 128 维 K/\allowbreak{}V 向量 & \code{FindRange.scala} / \code{LinearQuant.scala} \\
+量化公式 & \code{scale=\allowbreak{}(\allowbreak{}max\ensuremath{-}min)\allowbreak{}/\allowbreak{}255}，\code{zero=\allowbreak{}round(\allowbreak{}\ensuremath{-}min/\allowbreak{}scale)}，\code{q=\allowbreak{}clamp(\allowbreak{}round(\allowbreak{}x/\allowbreak{}scale)\allowbreak{}+\allowbreak{}zero,\allowbreak{}0,\allowbreak{}255)} & 非对称仿射 int8；\code{maxIntFP16Init=\allowbreak{}0x5bf8=\allowbreak{}255.0} \\
+Pack 格式 & 32-bit：\code{\{\allowbreak{}8'b零,\ \allowbreak{}zero8,\ \allowbreak{}fp16\_\allowbreak{}scale\ensuremath{\times}4\}} & \code{KvScaleZeroPacker.scala} \\
+总线打包 & 16~个~pack / 512-bit beat & 16~token/次写回 \\
+每 token 写回 & K/\allowbreak{}V int8 cache：128~B/\allowbreak{}head & S2MM \\
+1024 ctx 预留总量 & 276,824,064~B（264~MiB） & 全模型 32~层\ensuremath{\times}32 头 \\
+\end{longtblr}
+\endgroup
+\par
+
+\subsection{全模型字节核算与每 token 流量}
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 12}\quad 全模型存储与每 token 读取字节核算。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[l,m,wd=3.722cm] Q[l,m,wd=5.635cm] Q[l,m,wd=6.289cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{项目}} & \textbf{\mbox{数值}} & \textbf{\mbox{说明}} \\
+线性权重有效位宽 & dense 4.15625~bit/\allowbreak{}weight；sparse 4.25~bit/\allowbreak{}weight & dense：4 + 16/\allowbreak{}128 + 4/\allowbreak{}128；sparse：2,176~B/行含 128~B beat 对齐（80~B 有效元数据 pad 到 128~B） \\
+每线性权重字节 & dense 0.51953125~B；sparse 0.53125~B & 分别对应 4.15625/\allowbreak{}8 与 4.25/\allowbreak{}8；仅在线性权重上成立 \\
+embedding（FP16） & 262,144,000~B（6.51\%） & 32000 \ensuremath{\times} 4096 \ensuremath{\times} 2 \\
+32~层~padded 权重（不含 KV） & 3,417,833,472~B（84.92\%） & 32 \ensuremath{\times} (115,458,048 \ensuremath{-} 8,650,752) \\
+final norm + lm\_head & 68,108,288~B（1.69\%） & 8,192 + 68,100,096 \\
+KV 预留（KV8，1024 ctx） & 276,824,064~B（6.88\%） & 264~MiB \\
+\textbf{两个模型文件合计} & \textbf{4,024,909,824~B = 0xEFE74000} & 与模型哈希清单一致 \\
+每 decode token 权重读取 & 3,485,941,760~B（约 3.49~GB） & padded 线性权重 + final norm + lm\_head，不含 KV 与 embedding 行 \\
+每 token 附加读取 & embedding 行 8~KiB + KV 读取（最坏约 264~MiB） & 上下文 1024 时合计约 3.76~GB \\
+\end{longtblr}
+\endgroup
+\par
+
+每 decode token 权重读取可复算为 \code{32\ \allowbreak{}\ensuremath{\times}\ \allowbreak{}(\allowbreak{}115,\allowbreak{}458,\allowbreak{}048\ \allowbreak{}\ensuremath{-}\ \allowbreak{}8,\allowbreak{}650,\allowbreak{}752)\ \allowbreak{}+\ \allowbreak{}8,\allowbreak{}192\ \allowbreak{}+\ \allowbreak{}68,\allowbreak{}100,\allowbreak{}096\ \allowbreak{}=\ \allowbreak{}3,\allowbreak{}485,\allowbreak{}941,\allowbreak{}760\ \allowbreak{}B}。若上下文长度为 n，KV 实际读取为 \code{n\ \ensuremath{\times}\ 270,336\ B}、embedding 行为 8,192 B，则每 token 外部读流量为 \code{W(\allowbreak{}n)\ \allowbreak{}=\ \allowbreak{}3,\allowbreak{}485,\allowbreak{}949,\allowbreak{}952\ \allowbreak{}+\ \allowbreak{}n\ \allowbreak{}\ensuremath{\times}\ \allowbreak{}270,\allowbreak{}336\ \allowbreak{}B}；n=1024 时 W(1024)=3,762,774,016 B（约 3.76 GB）。该式是第 10.4 节解释 E1 上下文衰减的基础。
+
+\subsection{打包正确性验证}
+
+打包器的正确性通过三类证据交叉验证：
+
+\begin{enumerate}
+
+  \item \textbf{字节级复算}：按 \code{GenMemCmdLenAlign} 的层长度公式复算得到 \code{denseLayer\_len=0x6E1C000}，前半 \code{0x7DBC0000}、后半 \code{0x722B4000}，与 \code{llama0.bin}/\code{llama1.bin} 实际字节数逐字节相等 \code{[实测]}；
+
+  \item \textbf{哈希校验}：模型包 \code{llama0.bin}/\code{llama1.bin}/\code{tkz.bin} 已在主机侧与卡上核对 SHA256/MD5（见附录 C），板级 \code{LOAD0/1} 读回字节数与 \code{BANK0/1\_SUM} 与主机一致；
+
+  \item \textbf{打包参数一致性}：权重包由 notebook 使用 \code{num\_core=1}、\code{dma\_split=[4,1]}、\code{SCALE\_UP=4} 生成，与本设计采用的单核 4 路 DMA 参数一致 \code{[文档]}（\code{model2bin.py:578-591}；\code{sources.md}）。
+
+\end{enumerate}
+
+\section{\texorpdfstring{\code{DataPath\_xN}}{DataPath\_xN} 微架构设计与分析}
+
+\begin{quote}
+\small 本节以本设计采用的 \code{DataPath\_xN.v} 网表配置（\code{numOfCore=1}、\code{DMA\_SPLIT=[4]}、\code{cmdAddrWidth=40}、4\ensuremath{\times}128-bit HP）为准。\code{EdgeLLMInst.scala:11-17} 中对应参数为 \code{DMA\_SPLIT=List(4)}、\code{cmdAddrWidth=List(40)}、\code{splitBaseAddr=\allowbreak{}List(\allowbreak{}(\allowbreak{}0x800000000L,\ \allowbreak{}0x36000)\allowbreak{})}、\code{numOfCore=1}、\code{sync=true}、\code{resetLowPolarity=true}。
+\end{quote}
+
+\subsection{顶层参数化与单核实例化}
+
+\code{DataPath\_xN} 是一个参数化的多核外壳（\code{top/\allowbreak{}DataPath\_\allowbreak{}xN.scala:10-\allowbreak{}140}）：
+
+\begin{itemize}
+
+  \item 例化 \code{numOfCore} 个 \code{DataPath} 核；每核按 \code{DMA\_SPLIT(i)} 选择单口 \code{m\_axi} 或多口 \code{m\_axi\_hp}；
+
+  \item 内部核 \code{resetActiveLevel\ =\ LOW}；\code{sync=true} 时各核共用 \code{S00\_ACLK/S00\_ARESETN}，不同步时才使用每核 \code{core\_clk/core\_rstn}；
+
+  \item 多核通过 \code{c2c} 环完成 AllGather/AllReduce；token 流由 \code{tokenIndex} FIFO 分发到各核；
+
+  \item \code{cmdSel} 仅在 \code{numOfCore=\allowbreak{}=\allowbreak{}1\ \allowbreak{}\&\&\ \allowbreak{}DMA\_\allowbreak{}SPLIT=\allowbreak{}1} 或 \code{numOfCore==4} 时接入核心，当前单核配置下无效（\code{DataPath\_xN.scala:215-219}）。
+
+\end{itemize}
+
+本设计网表仅有一个计算核 \code{coreArea\_0\_core}（\code{DataPath\_xN.v:337}），但具有 4 个 \code{m\_axi\_hp\_0\_0..3} 端口，每个端口为 128-bit 数据 + 40-bit 地址。内部 512-bit 数据流由 \code{SplitAxiDatamover} 拆成 4 个 \code{AxiDatamover128b40}（128-bit MM2S/S2MM、40-bit 地址、BTT 21-bit，\code{DataPath\_\allowbreak{}xN.v:11202,\allowbreak{}11273,\allowbreak{}11344,\allowbreak{}11415}；\code{DataPath.scala:275-283}）。因此，\textbf{4 个 HP 口是同一计算核的 DMA 通道，并非 4 个计算核}；\code{numOfCore=1} 的性能上限由 4 路聚合带宽而非 4 核并行度决定，核内 512-bit 流拆成 4\ensuremath{\times}128-bit 是与外部 HP 端口匹配的带宽路径。ZCU102 BD 将 4 个端口映射到 \code{S\_AXI\_HP0..3\_FPD}（\code{scripts/\allowbreak{}create\_\allowbreak{}bd\_\allowbreak{}edgellm\_\allowbreak{}zcu102.tcl:198-\allowbreak{}210}）。\code{DataPath\_xN.v} 网表大小为 2,087,775 B（43,267 行），\code{AddressRemap} 实例同时作用于 MM2S 与 S2MM 通道（\code{DataPath\_xN.v:1321,1331}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[block, text width=2.75cm, minimum height=1.55cm] (hp) at (1.55,1.00) {\textbf{4×128-bit HP / 40-bit}\\PS DDR};
+  \node[block, text width=2.75cm, minimum height=1.55cm] (cmd) at (4.90,1.00) {\texttt{GenMemCmdLenAlign}\\层 / 权重 / KV 命令};
+  \node[block, text width=2.75cm, minimum height=1.55cm] (dm) at (8.25,1.00) {\texttt{SplitAxiDatamover}\\4×\\\texttt{AxiDatamover128b40}};
+  \node[block, text width=2.75cm, minimum height=1.55cm] (bi) at (11.60,1.00) {\texttt{AxiBusDistributor}\\\texttt{+ BusIn}\\tag 分发 / 解包\\反量化};
+  \node[block, text width=2.75cm, minimum height=1.55cm] (dot) at (14.95,1.00) {\texttt{MulAddSGNew}\\128-lane DOT/AXPY\\+ FP32 Acc};
+
+  \node[block2, text width=3.05cm, minimum height=1.40cm] (att) at (2.55,-2.10) {\texttt{AttnSubMod}\\RoPE / QK\\Softmax / KV8};
+  \node[block2, text width=3.05cm, minimum height=1.40cm] (norm) at (6.35,-2.10) {\texttt{RMSNormFp32 / MLP}\\残差};
+  \node[block2, text width=3.05cm, minimum height=1.40cm] (log) at (10.15,-2.10) {\texttt{LmHead +}\\\texttt{GreedySampler}};
+  \node[block2, text width=3.05cm, minimum height=1.40cm] (tok) at (13.95,-2.10) {token $\rightarrow$\\AXI-Lite $\rightarrow$ PS};
+
+  \draw[arr] (hp) -- (cmd);
+  \draw[arr] (cmd) -- (dm);
+  \draw[arr] (dm) -- (bi);
+  \draw[arr] (bi) -- (dot);
+  \draw[arr, rounded corners=4pt] (dot.south) -- ++(0,-0.75) -| (att.north);
+  \node[lbl] at (8.55,-0.525) {下一阶段};
+  \draw[arr] (att) -- (norm);
+  \draw[arr] (norm) -- (log);
+  \draw[arr] (log) -- (tok);
+\end{tikzpicture}
+\figcaption{2}{\code{DataPath\_xN} 单核数据流与关键子模块（简化的单向视图；实际还包含 KV 回写、残差注入、head-wise 循环与多轮状态机）。}
+\end{figure}
+
+\subsection{命令生成与数据搬运}
+
+\code{GenMemCmdLenAlign}（取代旧版 \code{GenMemCmd}；\code{DataPath.scala:163-176}）依据 token tag（prefill/last/decode）与 head/layer 状态生成 MM2S/S2MM 命令：
+
+\begin{itemize}
+
+  \item \textbf{层内顺序}：每层依次处理 attn LN scale、Q/K/V 权重与 KV cache、attnO、MLP LN scale、gate/up/down；最后一层后追加 final norm 与 lm\_head；
+
+  \item \textbf{embedding 读取}：输入 token 的 embedding 行地址由 \code{token\ \allowbreak{}*\ \allowbreak{}tokenIn\ \allowbreak{}+\ \allowbreak{}vocabTable\_\allowbreak{}addr} 计算（\code{tokenIn=8192\ B}），PL 自行 DMA 读取，PS 只写 token id（\code{GenMemCmdLenAlign.scala:127-\allowbreak{}138}）；
+
+  \item \textbf{page 与分片}：权重段按 8 KiB 页拆分，每页含 4 条 2 KiB 连续 stripe（\S{}5.2.3）；\code{SplitAxiDatamoverCmd} 将每条命令按 \code{splitLen=len/4}、\code{offsetBase*i} 分到 4 个 datamover，使每个通道顺序读自己的 stripe、核内再按 512-bit beat 重组；KV cache/scale-zero 使用 \code{offsetTable} 特殊分片（\code{model2bin.py:159-\allowbreak{}164,\allowbreak{}202-\allowbreak{}220}；\code{SplitAxiDatamoverCmd.scala:17-\allowbreak{}45}；\code{DataPath.scala:275-283}）；
+
+  \item \textbf{地址重映射}：命令经侧路 \code{AddressRemap} 完成 \code{addr\ \allowbreak{}<\ \allowbreak{}0x7DBC0000\ \allowbreak{}\ensuremath{\rightarrow}\ \allowbreak{}0x8\_\allowbreak{}0000\_\allowbreak{}0000+\allowbreak{}addr}、\code{addr\ \allowbreak{}\ensuremath{\geq}\ \allowbreak{}0x7DBC0000\ \allowbreak{}\ensuremath{\rightarrow}\ \allowbreak{}0x36000+\allowbreak{}(\allowbreak{}addr\ensuremath{-}0x7DBC0000)} 映射后进入 \code{AxiDatamover128b40}；
+
+  \item \textbf{prefill 专用分支}：首个 token 与 \code{prefill\ \&\ layerCntOvf} 条件走 \code{attnKV}（生成 \code{K\_NO\_ATTN}/\code{V\_NO\_ATTN} 数据）；\code{token<16} 时 \code{noSzFromMem} 跳过外部 KV scale-zero 读取，改用片上 packer FIFO；last-prefill tag 清除 prefill 标志并在最后一层产生首个 logits（\code{GenMemCmdLenAlign.scala:63-\allowbreak{}67,\allowbreak{}626-\allowbreak{}629,\allowbreak{}661-\allowbreak{}714}）。
+
+\end{itemize}
+
+证据：\code{GenMemCmdLenAlign.scala:594-\allowbreak{}624}（tag FIFO）；\code{GenAxiDataMoverCmd.scala}；\code{util/\allowbreak{}GenSplitAlignTransfer.scala:15-\allowbreak{}87}；\code{DataPath.scala:163-\allowbreak{}176,\allowbreak{}254-\allowbreak{}329}。
+
+\subsection{数据分发、解包与反量化}
+
+\begin{itemize}
+
+  \item \textbf{\code{AxiBusDistributor}} 按 6-bit \code{dest/tuser} 分流 dense 权重、sparse 权重、KV 与 LN scale，并把 dense 权重流拆成 zero beat、16-bit scale beat 和权重 beat（\code{AxiBusDistributor.scala:87-\allowbreak{}158,\allowbreak{}181-\allowbreak{}470,\allowbreak{}525-\allowbreak{}540}；\code{DenseCase.scala:20-58}）。
+
+  \item \textbf{\code{BusInSubModNew}} 接收 512-bit 数据流并缓存激活；\code{kvHit} 选择 int8（KV）或 int4（权重）通路；embedding token 行走 \code{selExtTokenSqr} 旁路进入 \code{Serial2Parallel}，\textbf{不进行反量化}（\code{BusInSubModNew.scala:57-\allowbreak{}67,\allowbreak{}106-\allowbreak{}119}）。
+
+  \item \textbf{\code{Int4Int8FP16Conv}} 没有 scale 输入：对每个 lane 依次执行 \code{q\ \ensuremath{-}\ zero}、9-bit signed fixed、转 FP16、再经 \code{Fp16ScaleDown(...,2)} \textbf{除以 4}；int8 KV 路径每两个 512-bit beat 拼出 128 个 int8 lane（\code{convert/\allowbreak{}Int4Int8FP16Conv.scala:14-\allowbreak{}19,\allowbreak{}31-\allowbreak{}73}）。该除以 4 用于补偿离线的 \code{SCALE\_UP=4}，并非“激活按维度缩放”，该模块也不执行 scale 乘法。
+
+  \item \textbf{scale 在引擎侧应用}：dense 的 16-bit scale 进入 \code{postScale}，V/sparse 的 scale 进入 \code{preScale}，在 \code{Fp32AccEngine} / \code{AddEngineNew} 的 FP32 域乘入（\code{AxiBusDistributor.scala:423-\allowbreak{}460,\allowbreak{}525-\allowbreak{}585}；\code{Fp32AccEngine.scala:29-66}）。因此离线 \code{\ensuremath{\times}4} 与 RTL \code{/4} 的配合只调节 FP16 动态范围；真正的反量化乘加发生在 FP32 累加之前。
+
+\end{itemize}
+
+将 dense 路径按数值写开（\code{q} 为 4-bit 权重，\code{z} 为 4-bit zero，\code{s} 为离线 FP16 scale，存储值 \code{s'=4s}）：
+
+\begin{align}
+y &= \operatorname{Fp16ScaleDown}(\text{\texttt{fp16\_fixed}}(q - z), 2) = \operatorname{fp16}((q - z)/4) \nonumber\\
+\text{out} &= \operatorname{fp32}(y) \times \operatorname{fp32}(s') = ((q - z) \times 4s) / 4 = (q - z) \times s \tag{12}
+\end{align}
+
+其中 \code{fp16int9d4} 将 9-bit 有符号差值转换为 FP16，\code{Fp16ScaleDown(...,2)} 执行除以 4；\code{/4} 与离线 \code{\ensuremath{\times}4} 在数值上抵消，但 \code{/4} 发生在 FP16 转换之后、\code{\ensuremath{\times}4s} 发生在 \code{Fp32AccEngine} 的 FP32 乘法中，所以 scale 的真实乘法与跨 128-weight group 的累加都在 FP32 域完成。
+
+\subsection{DOT/AXPY 引擎与浮点精度分层}
+
+\code{MulAddSGNew} 是 128-lane FP16 点积/AXPY 引擎（\code{top/\allowbreak{}MulAddSGNew.scala:39-\allowbreak{}133}）：
+
+\begin{itemize}
+
+  \item \code{parallelBit\ \allowbreak{}=\ \allowbreak{}16\ \allowbreak{}\ensuremath{\times}\ \allowbreak{}128\ \allowbreak{}=\ \allowbreak{}2048}，即 128 个 FP16 lane；按 \code{sgSplit=4} 拆成 4 个 32-lane \code{MulAddEngineNew}（\code{MulEngine} + \code{AddEngineNew}）；
+
+  \item \textbf{dot 模式}：\code{MulEngine} 先将激活拍存入分布式 RAM，32 lane 使用 \code{fp16mul6} 做乘加，\code{AddEngineNew} 用 \code{fp16add6} 加法树归约成每个 bank 1 个 FP16 部分和；
+
+  \item \textbf{跨 bank / 跨 group 精度}：4 个 bank 的 FP16 部分和进入 \code{Fp32AccEngine}，经 FP16\ensuremath{\rightarrow}FP32 平衡加法树求和后乘 \textbf{FP32 \code{postScale}}，再用 \code{fp32acc22} 做 \textbf{FP32 累加}（跨 128 权重 group），最后 \code{fp32toFp16} 输出（\code{core/\allowbreak{}Fp32AccEngine.scala:29-\allowbreak{}66}；\code{core/\allowbreak{}AddEngineNew.scala:101-\allowbreak{}150,\allowbreak{}188-\allowbreak{}258}）。主 GEMV 链\textbf{不使用 \code{fp16acc16}}；该 IP 只出现在 \code{QKMul} 与 \code{SerialSafeSoftmax}（\code{DataPath\_xN.v:25207,25440}）。据此可明确各计算阶段的精度职责：128-lane 内乘加/加法树在 FP16 域（\code{fp16mul6}/\code{fp16add6}，AXPY 为 \code{fp16mul7s}），scale 乘法与跨 32 组累加在 FP32 域，\code{fp32toFp16} 是最终回舍入点；
+
+  \item \textbf{AXPY 模式}：使用 \code{fp16mul7s} 块乘加，并可通过 \code{enResAdd} 注入残差（MLP down 路径）。\code{Config} 只有 dot 与 AXPY（full/partial AXPY）两类算术配置；\textbf{dense/sparse 属于权重打包与总线 tag 分发路径，并不是独立的稀疏计算引擎模式}（\code{AddEngineNew.scala:29-\allowbreak{}43,\allowbreak{}76-\allowbreak{}79,\allowbreak{}327-\allowbreak{}330}；\code{AxiBusDistributor.scala:95-\allowbreak{}129}）；
+
+  \item AWQ 每 128 权重 group 的 scale 恰好对应一个 512-bit beat 的 \code{postScale}，在 FP32 域乘入后再跨组累加，最后才转换回 FP16。
+
+\end{itemize}
+
+本设计综合使用 304 DSP（12.06\%），与 128-lane FP16 乘加树及 FP32 累加/控制逻辑的资源需求一致 \code{[实测]}（\code{edgellm\_utilization.rpt}）。
+
+\subsection{注意力流水与 Head-wise 融合}
+
+本设计按 head 做细粒度融合，而不是先完成全部 Q/K/V 投影后再做 attention：
+
+\begin{enumerate}
+
+  \item 对单个 head 依次执行：W\_Q 投影 \ensuremath{\rightarrow} W\_K 投影（DOT 逐元素输出，Q/K 生成时\textbf{立即}做 RoPE）\ensuremath{\rightarrow} 当前 Q·K（local QK）\ensuremath{\rightarrow} Q 与历史 K cache 的 DOT（QK cache）\ensuremath{\rightarrow} W\_V 投影 \ensuremath{\rightarrow} 用 softmax 概率对历史 V cache 加权求和；
+
+  \item RoPE、QK、softmax、K/V 量化与 scale/zero FIFO 写回被隐藏在后续稠密 DOT 之后：W\_K 之后启动的 softmax 在 W\_V 与加权求和之前已有足够处理时间；
+
+  \item K/V 在生成时于片上完成 KV8 量化后写回外部存储；所有 head 完成后拼接做 W\_O；
+
+  \item post-attention RMSNorm 不在 W\_O 产出时合并完成：本设计 \code{DataPath\_xN.v} 网表中\textbf{不存在} \code{SquareSum} / \code{RMSLayerNorm} 实例，实际由 \code{NormSubModNew\ \allowbreak{}\ensuremath{\rightarrow}\ \allowbreak{}RMSNormFp32} 在后续流式完成（见 \S{}6.6）；
+
+  \item prefill 没有独立矩阵阵列，仍逐 token 复用 decode 流水（包含 \S{}6.2 的 first-token/attnKV/noSzFromMem 分支），这是长 prompt 初始化较慢的主要来源。
+
+\end{enumerate}
+
+其 RTL 实现细节包括：
+
+\begin{itemize}
+
+  \item \code{AttnSubMod} 组合了 \code{SerialRoPE}、\code{QKMul}、\code{SerialSafeSoftmax}、\code{QuantWrapper} 与 \code{KvScaleZeroPacker}（\code{top/\allowbreak{}AttnSubMod.scala:48-\allowbreak{}175}）。
+
+  \item \code{SerialRoPE}：\code{headDim=128}、\code{ropePoint=16384}；频率 ROM 与索引生成使用 FP32，旋转乘加使用 FP16（\code{fp16mul6}/\code{fp16add8}）（\code{rope/\allowbreak{}SerialRoPE.scala:48-\allowbreak{}101}；\code{rope/\allowbreak{}InvFreqRom.scala:14-\allowbreak{}20}）。
+
+  \item \code{sqrtHeadDim=0x2da8} 实际表示 \textbf{1/\ensuremath{\surd}128 \ensuremath{\approx} 0.08839}（不是 \ensuremath{\surd}128）；\code{VecOutSubMod} 的 \code{ropeOut} 缩放（\code{ATTN\_Q\_ROTATE} 路径）与 \code{QKMul} 的 \code{qIn} 缩放均使用 \code{0x2da8}（\code{LLaMA2\_7B.scala:14}；\code{VecOutSubMod.scala:95-106}；\code{QKMul.scala:43-48}）。
+
+  \item \code{SerialSafeSoftmax} 为 \textbf{FP16 三遍实现}：max 扫描（初值 \code{-inf=0xfc00}）\ensuremath{\rightarrow} 减 max 后 exp 求和（输入低于 \ensuremath{-}16 时截断到 \code{0xcc00}）\ensuremath{\rightarrow} 除以 sum；\code{seqLen=status.token}，FIFO 深度 \code{maxSeqLen=1024}（\code{attn/\allowbreak{}SerialSafeSoftmax.scala:24-\allowbreak{}25,\allowbreak{}50-\allowbreak{}113,\allowbreak{}143-\allowbreak{}170}；\code{AttnSubMod.scala:162-168}）。
+
+  \item \code{QKMul} 使用 \code{fp16acc16} 对 128 维 Q/K 点积累加并输出 1 个 scalar；QK cache 的 engine \code{dotOut} 经 64 拍延迟与 local QK 对齐后进入 softmax（\code{attn/QKMul.scala:78-107}；\code{AttnSubMod.scala:148-168}）。
+
+\end{itemize}
+
+\subsection{RMSNorm、MLP、残差与 KV 打包}
+
+\begin{itemize}
+
+  \item \textbf{RMSNorm 为 FP32 实现}：\code{NormSubModNew} 例化 \code{RMSNormFp32}，流程为 FP16\ensuremath{\rightarrow}FP32、平方和 \code{fp32acc22}、\code{Fp32ScaleDown(\allowbreak{}log2(\allowbreak{}dim)\allowbreak{}=\allowbreak{}12)} 求均值、\code{fp32rsqrt32} 求 rsqrt、输入 LN scale（FP16\ensuremath{\rightarrow}FP32）乘归一化因子、最后转回 FP16（\code{norm/\allowbreak{}RMSNormFp32.scala:30-\allowbreak{}125}；\code{NormSubModNew.scala:70-82}）。\code{DataPath\_xN.v} 网表中不存在 \code{SquareSum}、\code{RMSLayerNorm}、\code{ReduceFilter} 实例；单核路径不使用 \code{NormBuffer}，仅多核路径走 \code{AllGatherSubModNew} + \code{c2c/AllReduce}（\code{DataPath.scala:503-\allowbreak{}513,\allowbreak{}614-\allowbreak{}615}；\code{NormBuffer.scala:8-102}）。
+
+  \item \textbf{SiLU 与 MLP}：\code{SiluFp32} 执行 FP16\ensuremath{\rightarrow}FP32、\code{exp(\ensuremath{-}x)}（\code{fp32exp20}）、\code{1+exp}（\code{fp32add11}）、\code{x/(1+exp)}（\code{fp32div28}）再转回 FP16（\code{mlp/SiluFp32.scala:31-46}）；\code{UGMul} 将 SiLU(gate) 与 up 相乘，其内部 \code{URAM16x16384Fifo} 标注 \code{ram\_style="ultra"}。ZU9EG 没有 URAM，综合时映射为 BRAM/分布式 RAM（资源表 URAM=0），这是设计在 ZU9EG 上需要注意的隐式资源风险（\code{util/\allowbreak{}URAM16x16384Fifo.scala:15-\allowbreak{}16}；\code{UGMul.scala:46,142}）。
+
+  \item \textbf{predictor/sparse MLP 在当前配置下关闭}：当 \code{sparseSupportCond} 为 false 时，\code{GenCfg.mlpSparse} 被禁用，\code{StateGen.enPredictor} 与 \code{DataPath.enFatRelu} 清零（\code{GenMemCmdLenAlign.scala:197-\allowbreak{}207}；\code{GenCfg.scala:99-117}；\code{StateGen.scala:53-54}；\code{DataPath.scala:723-732}）。但 \code{up\_proj}/\code{down\_proj} 的权重仍采用第 5.2 节的 20-bit sparse \textbf{数据布局}；这是打包格式，不是权重剪枝。
+
+  \item \textbf{残差}：\code{ResidualBuffer} 用 \code{LargeBankFifo} 存储 32\ensuremath{\times}2048-bit 并行字（4096 个 FP16）；attn 残差由 \code{SerialResAdd} 通过 \code{fp16add6} 完成；MLP down 残差在 \code{AddEngineNew} 的 AXPY 路径经 \code{enResAdd} 注入（\code{residual/\allowbreak{}ResidualBuffer.scala:17-\allowbreak{}19,\allowbreak{}74-\allowbreak{}88}；\code{SerialResAdd.scala:35-52}；\code{AddEngineNew.scala:327-330}）。
+
+  \item \textbf{KV8 量化}：每个 token、每 head、每 128 维向量独立量化，公式与 pack 见第 5.4 节；K/V 的 scale-zero 为 32-bit \code{\{\allowbreak{}8'b0,\ \allowbreak{}zero8,\ \allowbreak{}fp16\_\allowbreak{}scale\ensuremath{\times}4\}}（bits[31:24]=0、[23:16]=zero、[15:0]=scale\ensuremath{\times}4），16 个 token 拼成 512-bit beat；K/V int8 每 token 写回，scale-zero 每 16 token 写回（\code{KvScaleZeroPacker.scala:32-\allowbreak{}60,\allowbreak{}62-\allowbreak{}107,\allowbreak{}260-\allowbreak{}288}；\code{GenMemCmdLenAlign.scala:773-\allowbreak{}819}）。前 16 token 的 scale-zero 不走 DDR，而由片上 packer FIFO 提供；\code{token\ensuremath{\geq}16} 后才从 DRAM 读回（\code{AxiBusDistributor.scala:354-\allowbreak{}460}）。
+
+\end{itemize}
+
+\subsection{硬件贪心采样与层调度}
+
+\code{GreedySampler} 是完全由硬件实现的 argmax（\code{mlp/\allowbreak{}GreedySampler.scala:25-\allowbreak{}82}；\code{DataPath.scala:680-\allowbreak{}681,\allowbreak{}718-\allowbreak{}719}）：
+
+\begin{itemize}
+
+  \item 只接收 tag 为 \code{LOGITS\_PROJ\_OUT=35} 的 FP16 logits 流；
+
+  \item 当前最大值初值为 \code{-inf=0xfc00}，仅当严格满足 \code{max\ <\ logit} 时更新（相等时保留较小 index）；
+
+  \item 遍历 \code{vocabSize=32000} 个 logits，\code{cntOvf} 下一拍输出 valid；
+
+  \item 输出 16-bit argmax（实际有效 15 bit）与单拍 valid；\code{endOfDecode} 硬连 0，EOS 由 PS 判断 token==2。
+
+\end{itemize}
+
+\code{StateGen}/\code{GenCfg} 负责层状态推进与协议语义：
+
+\begin{itemize}
+
+  \item \textbf{prefill}：RTL 对 \code{0x00} 写入不按 \code{tokenCnt} 反压，\code{AxiLiteCtrl} 每写触发一拍无背压 \code{tokenIndex} Flow；\code{DataPath} 内 \code{tokenIndexFifo}（64 深，\code{DataPath.scala:204}）以及 \code{StateGen.scala:60/122}、\code{GenCfg.scala:198}、\code{KvScaleZeroPacker.scala:76/\allowbreak{}171}、\code{VecOutBuf.scala:113/264} 的 64 深队列每个 token pass（约 212 ms）才弹出。连续写入 >64 个 prefill token 会静默丢令牌并挂起（2026-12-15 n=127 复现）；当前 PS 每写一个 token 等待 \code{reg04[15:0]} tokenCnt 递增，属于 PS 侧流控而非 RTL 修复（\S{}7.5）。最后一个 token 用 \code{0x0005\_0000} 标记；last-prefill 清除 prefill 标志后，最后一个 token 的最后一层产生首个 logits（\code{StateGen.scala:95-\allowbreak{}115,\allowbreak{}117-\allowbreak{}205}；\code{GenMemCmdLenAlign.scala:626-\allowbreak{}629}）；
+
+  \item \textbf{decode}：每生成一个 token 后写 \code{0x0009\_0000\textbar{}tok} 触发下一个 token；读取 \code{0x04} 后写 \code{0x80=1}，该操作\textbf{只清除 \code{argMaxVldLock}/\code{argMaxIndexLock}}，并非启动 strobe；
+
+  \item \textbf{状态寄存器}：\code{0x04[15:0]} 为 2 拍延迟的 \code{StateGen.status.token}（10-bit token 位置/计数，1024 回绕，不是 token id）；\code{0x04[31]} 为 sticky \code{argMaxVldLock}，必须写 \code{0x80=1} 清除；\code{0x04[30:16]} 为 15-bit argmax index（\code{AxiLiteCtrl.scala:83-110}）；
+
+  \item \textbf{软复位}：\code{0xC0=1} 经约 4 周期自清脉冲和 64 周期延迟后产生 active-low \code{softReset}（\code{resetOut=!resetDly}），由外部 \code{proc\_sys\_reset\_0} 复位数据面逻辑与计数器；\textbf{不会擦除 DRAM 中的 KV cache}，有效范围由 token/seqLen 屏蔽；
+
+  \item 层计数 \code{0x20} 可读（0..31 回绕）。
+
+\end{itemize}
+
+关键 tensor tag 与 param tag 完整列表见附录 A；两套编号不可混用，修改模型结构时必须同步更新两张映射表。
+
+\subsection{资源占用与时序结果}
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 13}\quad 生产版 40 位构建的资源利用率（\code{build/\allowbreak{}llama2-\allowbreak{}7b/\allowbreak{}vivado/\allowbreak{}edgellm\_\allowbreak{}rst\_\allowbreak{}bd/\allowbreak{}edgellm\_\allowbreak{}utilization.rpt}，2026-12-15 \code{\mbox{[实测]}}）。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[l,m,wd=6.530cm] Q[c,m,wd=3.859cm] Q[l,m,wd=5.257cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{资源}} & \textbf{\mbox{用量}} & \textbf{\mbox{占比}} \\
+CLB LUT & 86,517 & 31.57\% \\
+LUT as Logic & 69,344 & 25.30\% \\
+LUT as Memory & 17,173 & 11.93\% \\
+CLB Registers & 123,691 & 22.56\% \\
+CARRY8 & 4,109 & 11.99\% \\
+Block RAM Tile & 112.5 & 12.34\% \\
+RAMB36 / FIFO & 103 & 11.29\% \\
+RAMB18 & 19 & 1.04\% \\
+DSP48E2 & 304 & 12.06\% \\
+URAM & 0 & ZU9EG 无 URAM \\
+MMCM & 1 & 25.00\% \\
+\end{longtblr}
+\endgroup
+\par
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 14}\quad 关键构建版本的时序结果（routed timing summary，\code{\mbox{[实测]}}）。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\fontsize{8.5pt}{10.2pt}\selectfont
+\begin{longtblr}{colspec={Q[l,m,wd=2.420cm] Q[c,m,wd=1.780cm] Q[c,m,wd=1.260cm] Q[c,m,wd=1.260cm] Q[c,m,wd=1.550cm] Q[c,m,wd=1.780cm] Q[l,m,wd=4.471cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{构建}} & \textbf{Datamover \mbox{地址位宽}} & \textbf{WNS (ns)} & \textbf{WHS (ns)} & \textbf{WPWS (ns)} & \textbf{\mbox{失败端点}} & \textbf{\mbox{结论}} \\
+2026-12-15 生产版（40 位） & 40 & \textbf{+0.015} & \textbf{+0.010} & +0.167 & 0 / 432,026 & \code{All\ \allowbreak{}user\ \allowbreak{}specified\ \allowbreak{}timing\ \allowbreak{}constraints\ \allowbreak{}are\ \allowbreak{}met.} \\
+2026-12-14 \mbox{修复版}\mbox{探针}（40 位） & 40 & +0.013 & +0.010 & — & — & \code{All\ \allowbreak{}user\ \allowbreak{}specified\ \allowbreak{}timing\ \allowbreak{}constraints\ \allowbreak{}are\ \allowbreak{}met.} \\
+2026-12-11 生产版（历史） & 32 & +0.014 & +0.009 & +0.167 & 0 / 430,318 & 已弃用并\mbox{归档} \\
+2026-12-14 \mbox{修复}前\mbox{探针}（历史） & 32 & +0.020 & +0.004 & — & — & 已\mbox{归档} \\
+\end{longtblr}
+\endgroup
+\par
+
+300 MHz 下建立/保持时间余量极小（WNS +0.015 ns、WHS +0.010 ns）。若板级运行出现不稳定或挂起，应优先重出 290/280 MHz 比特流进行验证，而不采用超频或放宽约束的做法。构建日志 \code{vivado.log} 记录 \code{EDGELLM\_WNS=0.015}、\code{EDGELLM\_RESULT=OK}、\code{DRC\ finished\ with\ 0\ Errors}，退出时间为 2026-12-15 16:48:35 \code{[实测]}。
+
+\subsection{关键设计机制的实现核对}
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 15}\quad 关键设计机制在本设计中的实现与证据。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[l,m,wd=3.749cm] Q[l,m,wd=6.399cm] Q[l,m,wd=5.499cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{机制}} & \textbf{RTL/\mbox{软件证据}} & \textbf{\mbox{本设计实现与}\mbox{\mbox{验证}}} \\
+裸机独占 4~GiB DDR & \code{zcu102\_\allowbreak{}sdk.c:117-\allowbreak{}149}；无 OS & \code{llama0/1} 组成 4.02~GB 级布局，FSBL 清零约 1.79~GiB BSS \\
+4\ensuremath{\times}128-bit HP @300~MHz 对齐 DDR 带宽 & 4\ensuremath{\times}\code{AxiDatamover128b40}，40-bit 地址（\code{AxiDatamover128b40.xci:15-\allowbreak{}45}） & ZCU102 使用 HP0..3 + \code{clk\_wiz\_0} 299.970~MHz；DDR 带宽\mbox{口径} 17.06–19.2~GB/\allowbreak{}s \\
+AWQ W4A16 g128 总线对齐打包 & \code{model2bin.py:105-\allowbreak{}156}；dense 2,128~B/行、sparse 2,176~B/行；8~KiB page 去交织 & 权重包与打包公式、文件字节数逐字节核对（\S{}5.6） \\
+KV8 片上量化 + 16-token sz 打包 & \code{FindRange}/\code{GetScaleZero}/\code{LinearQuant}；\code{KvScaleZeroPacker} 32-bit pack，16~token/\allowbreak{}512-bit & 264~MiB 预留；前 16~token 的 sz 走片上 FIFO，\code{token<16} 读路径特殊 \\
+head-\allowbreak{}wise 融合 attention，隐藏杂项 & \code{AttnSubMod} + \code{VecOutSubMod} & predictor/\allowbreak{}sparse MLP 在当前配置关闭，prefill 有专用分支 \\
+128-lane FP16 DOT + FP32 累加/\allowbreak{}scale & \code{MulAddSGNew}/\code{Fp32AccEngine}/\code{fp32acc22}；\code{fp16mul6}/\code{fp16add6}/\code{fp16mul7s} & 综合 304 DSP；\code{fp16acc16} 只用于 QKMul/\allowbreak{}Softmax，不在 GEMV 主链 \\
+FP16 embedding 全表 + PL 按 token 取行 & \code{GenMemCmdLenAlign.scala:127-\allowbreak{}138}；\code{BusInSubModNew} token 旁路 & 262~MB 位于高 DDR 起始；PS 不读 embedding \\
+硬件 greedy sampler，logits 不出 PL & \code{GreedySampler.scala:25-\allowbreak{}82}；\code{AxiLiteCtrl.scala:83-\allowbreak{}110} & 15-bit argmax 经 \code{0x04} sticky 读出，\code{0x80} 清除 \\
+prefill 复用 decode 流水 & PS 每 token 等待 tokenCnt 递增后写入；\code{StateGen}/\code{GenMemCmdLenAlign} 分支 & 长 prompt 线性耗时 \textasciitilde{}212–217~ms/\allowbreak{}token（\S{}10.4） \\
+\end{longtblr}
+\endgroup
+\par
+
+\section{PS 裸机运行时设计与控制协议}
+
+\subsection{初始化与启动流程}
+
+\code{main()} 的执行顺序如下（\code{zcu102\_sdk.c:169-435}）：
+
+\begin{enumerate}
+
+  \item 调用 \code{init\_platform()} 初始化平台与 UART；
+
+  \item 可选降频实验：仅当 \code{ENABLE\_PL\_CLK\_TEST=1}（默认 0）时，改写 \code{PL0\_REF\_CTRL} 将 PL0 参考时钟从 100 MHz 调到 75 MHz（\code{clk\_wiz\_0} 输出随之降至约 225 MHz），用于判断是否由 300 MHz 时序导致挂起；默认路径保持 300 MHz；
+
+  \item 检查 \code{region\_0} 是否覆盖 \code{0x36000..0x36000+\allowbreak{}second\_\allowbreak{}bank}；
+
+  \item 打印 \code{Hello\ World}、地址映射与高 DDR 探针结果；
+
+  \item 向 \code{0x0C} 写 77 并读回，确认 AXI-Lite 可访问；
+
+  \item 挂载 FATFS，读取 \code{llama0.bin} 到高 DDR 并读回求和；
+
+  \item 读取 \code{llama1.bin} 到 \code{0x36000} 并读回求和；
+
+  \item 调用 \code{Xil\_DCacheFlush()}；
+
+  \item 读取 \code{tkz.bin} 构建 tokenizer 并对词表排序；
+
+  \item 进入 16 轮 prompt/decode 循环。
+
+\end{enumerate}
+
+\subsection{内存布局与链接脚本}
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 16}\quad 内存段与链接布局。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[l,m,wd=3.820cm] Q[l,m,wd=4.833cm] Q[l,m,wd=6.994cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{段}} & \textbf{\mbox{位置}} & \textbf{\mbox{说明}} \\
+\code{.text}/\code{.data} & 低 DDR 起始 & 代码、常量与 BSP \\
+\code{.bss} + \code{region\_0} & 低 DDR，覆盖 \code{0x36000} 起的 netlist bank & \code{region\_\allowbreak{}0[\allowbreak{}second\_\allowbreak{}bank+\allowbreak{}0x2000]}；运行时检查确认覆盖 \\
+heap / stack & 低 DDR，\code{.bss} 之后 & \code{\_\allowbreak{}HEAP\_\allowbreak{}SIZE=\allowbreak{}0x2000}、\code{\_\allowbreak{}STACK\_\allowbreak{}SIZE=\allowbreak{}0x2000} \\
+\code{llama0.bin} & \code{0x8\_\allowbreak{}0000\_\allowbreak{}0000} & 高 2~GiB，运行时通过 \code{f\_read} 加载 \\
+AXI-\allowbreak{}Lite & \code{0x100\_\allowbreak{}0000\_\allowbreak{}0000} & Device 映射，non-\allowbreak{}cacheable \\
+\end{longtblr}
+\endgroup
+\par
+
+低 DDR 的 \code{.bss} 约 1.79 GiB（ELF bss 1,916,590,768 B），其中 \code{region\_0} 被放大到覆盖 \code{0x36000..0x36000+\allowbreak{}second\_\allowbreak{}bank}，因此 FSBL 清零 \code{.bss} 会顺带清零 \code{llama1} 的目标区间，也造成 \code{Hello\ World} 前数十秒停顿。模型由 PS 通过 FATFS 读入后执行 \code{Xil\_DCacheFlush()}：PL 的 DMA 不经过 A53 D-cache，必须先把 PS 写入 DDR 的权重数据刷到内存可见。链接脚本见 \code{lscript.ld:38-47}；BSP 的 \code{translation\_table.S} 将 \code{0x1000000000} 映射为 Device 属性 \code{[文档]}（\code{docs/\allowbreak{}zcu104-\allowbreak{}pspl-\allowbreak{}to-\allowbreak{}zcu102.md:77-\allowbreak{}88}）。
+
+\subsection{Tokenizer 与分词流程}
+
+\begin{itemize}
+
+  \item \code{tkz.bin} 采用 llama2.c 风格词表：文件头为 \code{int32\ max\_token\_length}（实测 27），随后是 32000 条 \code{float32\ \allowbreak{}score\ \allowbreak{}+\ \allowbreak{}int32\ \allowbreak{}len\ \allowbreak{}+\ \allowbreak{}len\ \allowbreak{}字节字符串}（字符串无 \code{\textbackslash{}0}，由 C 代码读入后补齐）。头部 256,004 B + 字符串 177,865 B = \textbf{433,869 B}（\code{zcu102\_sdk.c:512-540}）；
+
+  \item token 0 为 \code{<unk>}，1 为 \code{\textbackslash{}n<s>\textbackslash{}n}，2 为 \code{\textbackslash{}n</s>\textbackslash{}n}，3..258 为单字节回退 token \code{<0x00>\ldots{}}；\code{build\_tokenizer()} 将整个文件读入 \code{vocab\_space}，\code{sort\_vocab()} 按字符串排序，\code{str\_lookup()} 二分查找；
+
+  \item \code{encode()} 为 llama2.c 风格 BPE：BOS=1，非空输入添加 dummy prefix \code{"\ "}，逐 UTF-8 codepoint 查表，未命中回退为 \code{byte+3}，再按 \code{vocab\_scores} 贪心合并最高分相邻 pair 直至无法合并；\code{decode()} 将 \code{<0xXX>} 转回单字节并处理 BOS 后的前导空格（\code{zcu102\_sdk.c:577-680}）；
+
+  \item \code{VOCAB\_SIZE=32000}，与 LLaMA2-7B 词表一致。
+
+\end{itemize}
+
+\subsection{寄存器接口与语义}
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 17}\quad EdgeLLM AXI-\allowbreak{}Lite 寄存器接口（\code{AxiLiteCtrl.scala:50-\allowbreak{}130}；综合网表 \code{DataPath\_\allowbreak{}xN.v:2343-\allowbreak{}2392}；本地 docs/\allowbreak{}edgellm-\allowbreak{}zcu102.md）。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[l,m,wd=3.055cm] Q[l,m,wd=1.544cm] Q[c,m,wd=2.389cm] Q[l,m,wd=8.377cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{偏移}} & \textbf{\mbox{访问}} & \textbf{\mbox{位域}} & \textbf{\mbox{含义}} \\
+\code{0x00} & W & bits 15..0 & token id \\
+\code{0x00} & W & bit 16 & token valid \\
+\code{0x00} & W & bit 17 & prefill token \\
+\code{0x00} & W & bit 18 & last prefill token \\
+\code{0x00} & W & bit 19 & decode token \\
+\code{0x04} & R & bits 15..0 & tokenCnt（延迟后的 \code{status\_\allowbreak{}tokenCnt}，非通用“已输出 token 数”） \\
+\code{0x04} & R & bits 30..16 & argmax index（15-bit legacy） \\
+\code{0x04} & R & bit 31 & argmax valid（sticky） \\
+\code{0x08} & R & bit 0 & prefill active \\
+\code{0x0C} & RW & 31..0 & testReg（写 77 读回\mbox{验证}） \\
+\code{0x10} & W/\allowbreak{}R & 15..0 / 31..0 & W：\code{destTokenCnt}（timer 比较）；R：\code{timer} \\
+\code{0x20} & R & bits 7..0 & layer count（0..31 回绕） \\
+\code{0x24} & W & bits 1..0 & \code{cmdSel}（供其它分支使用；LLaMA2 单核配置固定无效） \\
+\code{0x28–0x38} & R & 31..0 & 本地调试\mbox{探针}扩展：前 4~个~tag-\allowbreak{}35 logits 与 sampled argmax \\
+\code{0x44} & R & 31..0 & \code{magicNum=\allowbreak{}0x4d}（77） \\
+\code{0x80} & W & bit 0 & \code{argMaxVldClr}（只清 \code{argMaxVldLock/\allowbreak{}argMaxIndexLock}，不启动 decode） \\
+\code{0xC0} & W & bit 0 & \code{softReset}（低有效脉冲，经 \code{proc\_\allowbreak{}sys\_\allowbreak{}reset\_\allowbreak{}0} 复位数据面） \\
+\end{longtblr}
+\endgroup
+\par
+
+写 \code{0x00} 时 bit16（\code{tokenVld}）形成一拍 \code{tokenIndex} Flow，bit17/18/19 经优先级编码成 \code{tuser} tag（0=prefill、1=last prefill、2=decode），与 16-bit token id 一起进入 PL 的状态/分发队列（\code{AxiLiteCtrl.scala:50-\allowbreak{}54,\allowbreak{}130-\allowbreak{}138}）；因此 bit16 必须与对应的 tag 位同时写入。SDK 的典型写序列如下：
+
+\begin{Verbatim}
+Xil_Out32(BASE+0x00, 0x00030000 + tok);  // prefill token
+Xil_Out32(BASE+0x00, 0x00050000 + tok);  // last prefill token
+Xil_Out32(BASE+0x00, 0x00090000 + tok);  // decode token (starts next token)
+Xil_Out32(BASE+0x80, 1);                 // clear latched argMaxVld/argMaxIndex
+\end{Verbatim}
+
+\subsection{Prefill 与 decode 控制循环}
+
+\begin{itemize}
+
+  \item \textbf{prefill 写节流}：对 prompt 每个 token 写 \code{0x00}（非最后 \code{0x0003\_0000\textbar{}tok}，最后 \code{0x0005\_0000\textbar{}tok}），写前记录 \code{before\ =\ reg04\ \&\ 0xffff}，写后轮询直到 \code{reg04[15:0]} tokenCnt 变化（自旋上限 \code{2\ensuremath{\times}10\textasciicircum{}8}，超时打印 \code{[\allowbreak{}warn]\ \allowbreak{}prefill\ \allowbreak{}token\ \allowbreak{}i\ \allowbreak{}timeout}）。依据：RTL \code{tokenIndex} 为无背压 Flow，核内多个 64 深队列每完成一个 token pass 才弹出（\S{}6.7）；不加节流地连续写入时，>64 prompt token 会溢出（2026-12-15 n=127 挂起复现）。节流后同一时刻最多 1 个 token 在途，E1 的 127/235/487 token prompt 全部通过；等待发生在写 token 阶段，其硬件处理时间计入 \code{prefill\_us}；
+
+  \item \textbf{首个输出}：最后一个 prefill token 写入后，PS 轮询 \code{0x04[31]} 直到置位，取 \code{(reg>>16)\&0x7fff} 作为首个 token；该时间点记 \code{tFirst}，用于拆分 \code{prefill\_us}/\code{decode\_us}；
+
+  \item \textbf{decode 循环}：把当前 token 写回 \code{0x00}（\code{0x0009\_0000\textbar{}tok}）触发下一 token，写 \code{0x80=1} 清 \code{argMaxVldLock/\allowbreak{}argMaxIndexLock}，再轮询 \code{0x04[31]}；
+
+  \item \textbf{终止条件}：token==2（EOS）或连续 20 个 \code{<unk>}（token 0）主动中止；每轮结束打印 \code{Elapsed\ \allowbreak{}PS\ \allowbreak{}...\ \allowbreak{}tps\ \allowbreak{}...\ \allowbreak{}total\ \allowbreak{}token\ \allowbreak{}...} 与 \code{[timing]} 行（\S{}7.6）。
+
+\end{itemize}
+
+\subsection{测量口径与计时仪器化}
+
+本文在 \code{zcu102\_sdk.c} 中实现了分项计时：在 \code{i\ ==\ 0} 的首个生成 token 就绪处记录 \code{tFirst}（\code{currTk} bit31 首次置位，位于 \code{[dbg]} 打印之前），并在结束时输出：
+
+\begin{Verbatim}
+[timing] encode_us=363 prefill_us=4867148 decode_us=54786275 prompt_tokens=23 gen_tokens=245 decode_steps=244 prefill_tps=4.726 decode_tps=4.454
+\end{Verbatim}
+
+\begin{itemize}
+
+  \item \code{encode\_us}：tokenizer（\code{encode()}）耗时，单列；
+
+  \item \code{prefill\_us}：从开始写 prompt token 到首 token 就绪（AXI-Lite 写 token 为 \textmu{}s 级，\ensuremath{\approx} 表 23 的 TTFT）；
+
+  \item \code{decode\_us}：首 token 到结束（\code{Elapsed\ \allowbreak{}PS\ \allowbreak{}=\ \allowbreak{}prefill\_\allowbreak{}us\ \allowbreak{}+\ \allowbreak{}decode\_\allowbreak{}us} 已在板级核对一致）；
+
+  \item \code{gen\_\allowbreak{}tokens\ \allowbreak{}=\ \allowbreak{}total\ \allowbreak{}token\ \allowbreak{}\ensuremath{-}\ \allowbreak{}prompt\_\allowbreak{}tokens}（含 EOS），\code{decode\_\allowbreak{}steps\ \allowbreak{}=\ \allowbreak{}gen\_\allowbreak{}tokens\ \allowbreak{}\ensuremath{-}\ \allowbreak{}1}；
+
+  \item \code{prefill\_\allowbreak{}tps\ \allowbreak{}=\ \allowbreak{}prompt\_\allowbreak{}tokens\ \allowbreak{}/\ \allowbreak{}prefill\_\allowbreak{}us}，\code{decode\_\allowbreak{}tps\ \allowbreak{}=\ \allowbreak{}decode\_\allowbreak{}steps\ \allowbreak{}/\ \allowbreak{}decode\_\allowbreak{}us}（纯 decode）。
+
+\end{itemize}
+
+计时口径上，\code{tCur} 在 \code{encode()} 后、写第一个 prompt token 前取，\code{tFirst} 在 \code{currTk} bit31 首次置位且 debug 打印之前取，\code{tEnd} 在 decode 结束后取；因此 \code{prefill\_us\ +\ decode\_us} 与 \code{Elapsed\ PS} 一致（首测 4,867,148 + 54,786,275 = 59,653,423 \textmu{}s），\code{encode\_us} 单列。\code{gen\_\allowbreak{}tokens\ \allowbreak{}=\ \allowbreak{}total\ \allowbreak{}token\ \allowbreak{}\ensuremath{-}\ \allowbreak{}prompt\_\allowbreak{}tokens} 包含 EOS，\code{decode\_\allowbreak{}steps\ \allowbreak{}=\ \allowbreak{}gen\_\allowbreak{}tokens\ \allowbreak{}\ensuremath{-}\ \allowbreak{}1} 是因为首个 token 由 prefill 末尾产生、后续每个 decode 步产生一个 token；\code{decode\_us} 仍包含 UART 打印（约 1–3 ms/token <2\%），解释结果时需保留该误差边界。
+
+为支持 E1/E2 的长 prompt 输入，本文将 \code{MAX\_PROMPT\_LEN} 从 64 字符提高至 2048 字符（\code{rendered\_prompt[4096]}、\code{prompt\_tokens[4096]}），比特流保持不变。对应的 ELF 与 BOOT 版本演进为：计时拆分首版 ELF \code{840E9D4B\ldots{}} / BOOT \code{31B7E2B8\ldots{}}；扩大 prompt 缓冲后的 ELF \code{CBCA4822\ldots{}} / BOOT \code{302C6699\ldots{}}；加入 prefill 流控后的 ELF \code{D1B12617\ldots{}} / BOOT \code{8A64A523\ldots{}}（27,006,920 B，已部署至 \code{LLAMA300} 开发板，四件 MD5 均匹配，并通过 E1 15 轮复测）。\S{}10.1 首测日志取自 \code{31B7E2B8\ldots{}} 版本。
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 18}\quad 整轮粗粒度\mbox{口径}与分项计时\mbox{口径}对比。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[l,m,wd=1.992cm] Q[l,m,wd=6.338cm] Q[l,m,wd=7.317cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{项目}} & \textbf{\mbox{早期整轮计时版}} & \textbf{\mbox{分项计时版}} \\
+计时区间 & \code{tCur} 在 encode 之后、prefill 之前取；\code{tEnd} 在 decode 之后取；\code{tUsed} 覆盖 prefill+decode，不含 encode & \code{encode\_us} / \code{prefill\_us} / \code{decode\_us} 三项分开打印；\code{tUsed} 保留作对比 \\
+token 计数 & \code{token\_cnt} 在 prefill 循环中自增，包含 prompt token & \code{prompt\_\allowbreak{}tokens} 与 \code{gen\_tokens} 分开；\code{decode\_\allowbreak{}steps\ \allowbreak{}=\ \allowbreak{}gen\_\allowbreak{}tokens\ \allowbreak{}\ensuremath{-}\ \allowbreak{}1} \\
+串口影响 & 循环内包含 \code{decode()}/\code{safe\_\allowbreak{}printf(\allowbreak{})} 的 UART 打印时间 & 仍在 decode 循环内（115200 baud，约 1–3~ms/\allowbreak{}token，相对 \textasciitilde{}224~ms/\allowbreak{}token <2\%），报告时注明 \\
+整轮粗粒度\mbox{吞吐} & \code{tps\ \ensuremath{\approx}\ 4.64}（\mbox{探针}）/ 4.49、4.39（生产版串口 tps） & 保留 \code{Elapsed\ \allowbreak{}PS\ \allowbreak{}\ldots{}\ \allowbreak{}tps\ \allowbreak{}\ldots{}\ \allowbreak{}total\ \allowbreak{}token} 行以便对照，不作为正式结论 \\
+输出方式 & 每 token 打印与调试日志 & 每轮输出 \code{[timing]} 行；主机用 \code{tools/\allowbreak{}parse\_\allowbreak{}timing\_\allowbreak{}log.py} 解析为 CSV；\code{tools/\allowbreak{}tkz\_\allowbreak{}tokenize.py} 离线校准 prompt token 数（已与 4~条板级日志完全一致） \\
+已知约束 & — & \code{maxToken\ \allowbreak{}=\ \allowbreak{}1024}（prompt+生成）；超出会 KV 回卷（见 10.1 Turn 1）；\code{MAX\_\allowbreak{}DECODE\_\allowbreak{}LEN\ \allowbreak{}=\ \allowbreak{}1000} 未改 \\
+\end{longtblr}
+\endgroup
+\par
+
+正式实验设计（prompt 集、E1–E3 流程、CSV schema、回填位置）见 \code{docs/\allowbreak{}report/\allowbreak{}experiments/\allowbreak{}DESIGN.md}；已有实测记录见 \code{docs/\allowbreak{}report/\allowbreak{}experiments/\allowbreak{}E-\allowbreak{}2026-\allowbreak{}12-\allowbreak{}15-\allowbreak{}timing-\allowbreak{}split.md}。
+
+\section{系统实现与构建}
+
+\subsection{工具链与工程组织}
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 19}\quad 构建工具链与环境。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[l,m,wd=4.041cm] Q[l,m,wd=3.862cm] Q[l,m,wd=7.744cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{用途}} & \textbf{\mbox{工具}/\allowbreak{}\mbox{版本}} & \textbf{\mbox{路径}} \\
+Vivado / HLS / 综合实现 & Vivado 2026.1 & \code{E:\textbackslash{}\allowbreak{}Vivado\textbackslash{}\allowbreak{}2026.1} \\
+裸机平台/\allowbreak{}BSP/应用与 bootgen & Vitis Unified 2026.1.1 & \code{G:\textbackslash{}\allowbreak{}BaiduNetdiskDownload\textbackslash{}\allowbreak{}2026.1.1} \\
+主机脚本 & \code{uv} + Python & \code{C:\textbackslash{}\allowbreak{}Users\textbackslash{}\allowbreak{}86187\textbackslash{}\allowbreak{}.local\textbackslash{}\allowbreak{}bin\textbackslash{}\allowbreak{}uv.exe} \\
+\end{longtblr}
+\endgroup
+\par
+
+两套 AMD 工具树不可混用：Vivado 树不含 \code{aarch64-none-elf-gcc}，裸机应用必须使用 Vitis Unified 环境（\code{scripts\textbackslash{}vitis\_app\_env.bat}）。Vitis 工作区默认与平台共用 \code{edgellm/zcu102\_app/ws}；应用构建需独占工作区，残留的 Java 进程或 \code{ws\textbackslash{}\_ide\textbackslash{}.wsdata\textbackslash{}.lock} 会导致 workspace in use。主机内存约 13.7 GB，单次实现峰值约 5.5 GB，构建期间不应并行启动第二个 Vivado 任务。
+
+\subsection{BD 构建与关键缺陷修复}
+
+\code{scripts/\allowbreak{}create\_\allowbreak{}bd\_\allowbreak{}edgellm\_\allowbreak{}zcu102.tcl} 的构建内容如下：
+
+\begin{itemize}
+
+  \item 目标器件 \code{xczu9eg-ffvb1156-2-e}，board part \code{xilinx.com:zcu102:part0:3.4}；
+
+  \item 引入 \code{DataPath\_xN.v} 网表；
+
+  \item 重建 \code{AxiDatamover128b40} 与全部浮点 IP（原 \code{.xci} 锁定在 \code{xck26/2022.2}，与 XCZU9EG 及 Vivado 2026.1 不兼容，无法直接复用）；
+
+  \item 实例化 PS \code{zynq\_ultra\_ps\_e:3.5}，启用 \code{M\_AXI\_HPM0\_FPD} 与 \code{S\_AXI\_HP0..3\_FPD}；
+
+  \item \code{clk\_wiz\_0} 将 99.990005 MHz 的 \code{pl\_clk0} 倍频到 300 MHz；
+
+  \item 两个 \code{proc\_sys\_reset} 均配置为低有效，合并逻辑 \code{util\_vector\_logic\_0} 为 AND；
+
+  \item AXI-Lite 基址 \code{0x1000000000}，BD range 64 KiB（RTL 仅解码 1 KiB 窗口）；
+
+  \item 两个 BD 脚本（\code{create\_\allowbreak{}bd\_\allowbreak{}edgellm\_\allowbreak{}zcu102.tcl} 与 \code{create\_\allowbreak{}bd\_\allowbreak{}edgellm\_\allowbreak{}debug.tcl}）均设置 \code{CONFIG.c\_addr\_width\ \{40\}}，并在生成后校验 \code{.xci} 中 \code{C\_M\_AXI\_MM2S\_ADDR\_WIDTH}/\code{C\_M\_AXI\_S2MM\_ADDR\_WIDTH} 的生成值为 40。
+
+\end{itemize}
+
+\subsubsection{复位极性与合并逻辑缺陷及修复}
+
+2026-12-08 首次板级运行时，串口输出至 \code{High\ DDR\ probe\ OK} 后，首次 AXI-Lite 写操作发生挂起。经排查，问题源于两处 BD 配置错误（\code{docs/\allowbreak{}zcu104-\allowbreak{}pspl-\allowbreak{}to-\allowbreak{}zcu102.md:120-\allowbreak{}222}）：
+
+\begin{enumerate}
+
+  \item \code{proc\_sys\_reset} 的 \code{C\_EXT\_RESET\_HIGH} 默认为 1（高有效），而 \code{DataPath\_xN} RTL 中 \code{softReset\ =\ !resetDly}（空闲高、写 \code{0xC0} 时产生低脉冲），\code{pl\_resetn0} 空闲也为 1；接到高有效复位输入端等效于将数据面永久置于复位状态；
+
+  \item 合并 \code{pl\_resetn0} 与 \code{softReset} 的 \code{util\_vector\_logic} 被写成 OR，而本设计 RTL 要求 AND；OR 逻辑会使软复位脉冲失效。
+
+\end{enumerate}
+
+修复后两个 \code{proc\_sys\_reset} 均为 \code{C\_EXT\_RESET\_HIGH=0}、\code{C\_AUX\_RESET\_HIGH=0}，\code{util\_vector\_logic\_0} 为 AND；修正结果通过生成后的 \code{.xci} 值确认（\code{value\_src=propagated}），而不可仅凭 \code{[BD\ 41-737]\ read-only} 之类的 BD 警告判断。
+
+\subsubsection{DataMover 地址位宽截断缺陷及修复}
+
+2026-12-14 修复前，系统能够正常加载模型、完成 32 层执行，但每个 token 的 argmax 恒为 0，输出 20 个 \code{<unk>} 后中止。调试探针读出的 tag-35 logits 为 \code{7e00\ 7e00\ 7e00\ 7e00}，即 fp16 qNaN。
+
+根因是 BD 重建 \code{AxiDatamover128b40} 时未显式指定 \code{CONFIG.c\_addr\_width}，IP 5.1 默认使用 32 位地址，生成的 \code{.xci} 中 \code{C\_M\_AXI\_MM2S\_ADDR\_WIDTH} 与 \code{C\_M\_AXI\_S2MM\_ADDR\_WIDTH} 均为 32。然而网表与模型布局均按 40 位地址设计：\code{m\_axi\_mm2s\_araddr[39:0]} 为 40 位，命令地址段位于 \code{[71:32]}，第一段模型（embedding + 前 16 层，2,109,472,768 B）位于 \code{0x8\_0000\_0000}。32 位地址将 \code{[39:32]} 截断后，高 2 GiB 访问全部按低 32 位别名回低 2 GiB。例如逻辑偏移使映射后物理地址为 \code{0x8\_0FA00000}（embedding 行）时，40 位地址的 bits[39:32]=\code{0x08}、bits[31:0]=\code{0x0FA00000}；32 位 DataMover 丢弃高 8 位后实际访问低 DDR 的 \code{0x0FA00000}，读到的是 \code{.bss}/代码/\code{llama1} 等无关字节，而高地址的模型权重未被读取；这些字节按 FP16 解释后产生大量 NaN，最终 logits 全为 NaN。该解释同时符合以下现象：
+
+\begin{itemize}
+
+  \item PS 侧加载与校验全部通过（\code{LOAD0/1} 读满、\code{BANK0/1\_SUM} 与主机一致）—— PS 侧寻址没有问题；
+
+  \item \code{maxLayer=31}，32 层全部执行 —— 流水本身仍在运行，只是数据错误；
+
+  \item 降频到约 225 MHz 后 argmax 仍为 0 —— 根因不是 300 MHz 时序；
+
+  \item 修复版 \code{.xci} 的 \code{c\_addr\_width} 生成值校验为 40/40。
+
+\end{itemize}
+
+修复方案是在两个 BD 脚本中设置 \code{CONFIG.c\_addr\_width\ \{40\}} 并校验生成的 \code{.xci}。修复版探针（2026-12-14 22:49 生成）于 2026-12-15 在 \code{LLAMA300} 开发板级输出通顺英文，\code{argmax=74af}、\code{decodeTk=29871}（第 10 节）。随后 40 位生产版于 2026-12-15 16:48 重建完成。
+
+\subsection{综合、实现与时序收敛}
+
+构建流程包含 35 个 OOC 综合模块与顶层综合/实现。生产版（2026-12-15 16:48）的构建日志记录如下：
+
+\begin{itemize}
+
+  \item \code{EDGELLM\_RESULT=OK}；
+
+  \item DRC \code{finished\ with\ 0\ Errors}；
+
+  \item xci 生成值 \code{C\_\allowbreak{}M\_\allowbreak{}AXI\_\allowbreak{}MM2S/\allowbreak{}S2MM\_\allowbreak{}ADDR\_\allowbreak{}WIDTH=\allowbreak{}40/\allowbreak{}40}；
+
+  \item routed timing：WNS \textbf{+0.015 ns}、WHS \textbf{+0.010 ns}、WPWS +0.167 ns，失败端点 0，\code{All\ \allowbreak{}user\ \allowbreak{}specified\ \allowbreak{}timing\ \allowbreak{}constraints\ \allowbreak{}are\ \allowbreak{}met.}；
+
+  \item 资源利用率见表 13。
+
+\end{itemize}
+
+修复版探针（2026-12-14）时序为 WNS +0.013 / WHS +0.010；历史 12-11 生产版（32 位 datamover）为 WNS +0.014 / WHS +0.009，已归档至 \code{edgellm\_\allowbreak{}rst\_\allowbreak{}bd/\allowbreak{}archive\_\allowbreak{}20261214\_\allowbreak{}pre\_\allowbreak{}fix/}。相关报告路径：\code{build/\allowbreak{}llama2-\allowbreak{}7b/\allowbreak{}vivado/\allowbreak{}edgellm\_\allowbreak{}rst\_\allowbreak{}bd/\allowbreak{}proj\_\allowbreak{}edgellm/\allowbreak{}edgellm\_\allowbreak{}zcu102.runs/\allowbreak{}impl\_\allowbreak{}1/\allowbreak{}edgellm\_\allowbreak{}bd\_\allowbreak{}wrapper\_\allowbreak{}timing\_\allowbreak{}summary\_\allowbreak{}routed.rpt}、\code{edgellm\_utilization.rpt} 与 \code{vivado.log}。
+
+\subsection{Vitis 平台、BSP 与应用 ELF}
+
+\begin{Verbatim}
+call F:\FPGA\scripts\vitis_app_env.bat
+vitis -s F:\FPGA\edgellm\zcu102_app\scripts\create_platform.py
+vitis -s F:\FPGA\edgellm\zcu102_app\scripts\create_app.py
+\end{Verbatim}
+
+\begin{itemize}
+
+  \item 平台 \code{zcu102\_edgellm} 来自 \code{build/\allowbreak{}export/\allowbreak{}edgellm\_\allowbreak{}bd.xsa}（1,081,664 B）；含比特流的 routed XSA 为 \code{build/\allowbreak{}export/\allowbreak{}edgellm\_\allowbreak{}300mhz.xsa}（4,641,969 B，MD5 \code{4B3E2BF49B4FF7AF\allowbreak{}45ECF5AB67AECAE5}）；
+
+  \item UART0 作为 stdout/stdin；\code{xilffs.fs\_interface=SD}；
+
+  \item 探针基线 ELF 为 674,280 B（18:03 重编，默认 300 MHz），MD5 \code{39F52C36D49AFEF7\allowbreak{}E894D2EBB8DBE6E3}，text 192,544 B / data 3,408 B / bss 1,916,590,768 B，包含 \code{0x28–0x38} 探针读取代码；当前实验 ELF 为 678,880 B，MD5 \code{D1B126177FC6ADB8\allowbreak{}A5FF78FF370BD7F4}（加入 \code{[timing]}、\code{MAX\_PROMPT\_LEN=2048} 与 prefill 流控）。
+
+\end{itemize}
+
+\subsection{\texorpdfstring{\code{BOOT.bin}}{BOOT.bin} 组装与可复现性}
+
+\code{BOOT.bin} 由 \code{bootgen} 按 BIF 组装，FSBL/PMUFW 默认取自同一平台导出件，确保与 EdgeLLM XSA 同源：
+
+\begin{Verbatim}
+pwsh -File F:\FPGA\edgellm\zcu102_app\scripts\make_boot_bin.ps1 `
+  -Elf F:\FPGA\edgellm\zcu102_app\ws\zcu102_edgellm_app\build\zcu102_edgellm_app.elf `
+  -Bit F:\FPGA\build\export\edgellm_300mhz.bit
+\end{Verbatim}
+
+构建过程中涉及多种 \code{BOOT.bin} 版本，分别用于调试、正确性验证与性能实验：
+
+\begin{itemize}
+
+  \item \textbf{clock-test 镜像}（\code{edgellm/\allowbreak{}zcu102\_\allowbreak{}app/\allowbreak{}sd/\allowbreak{}BOOT.bin}）：27,002,824 B，MD5 \code{A56390D57282B342\allowbreak{}F07AF7D6F7B4A8A7}，17:14 生成，PL 约 225 MHz，不用于正式测试；
+
+  \item \textbf{修复版探针 BOOT}（\code{build/\allowbreak{}llama2-\allowbreak{}7b/\allowbreak{}baremetal/\allowbreak{}out\_\allowbreak{}dbg/\allowbreak{}BOOT.bin}）：27,002,824 B，MD5 \code{4F825F4E2E453103\allowbreak{}5315A5520EADBC5F}，与探针 ELF 同源，仅比特流为 40 位修复版；已于 2026-12-15 在 \code{LLAMA300} 开发板完成板级验证；
+
+  \item \textbf{40 位生产版 BOOT}（历史生产包，已由后续实验版替换）：27,002,824 B，MD5 \code{F370EEAC49A95C67\allowbreak{}9B40F077692F96EC}，16:49 组装，使用探针基线 ELF \code{39F52C36\ldots{}} 与生产版 40 位比特流 \code{1DCCEFA6\ldots{}}；已于 2026-12-15 写入 \code{LLAMA300} 开发板并完成两轮板级验证（通顺英文、正常 \code{</s>}，按生成 token 折算约 4.10/4.23 tok/s，整轮粗粒度口径）\code{[实测]}。
+
+  \item \textbf{实验 BOOT}（\code{edgellm/\allowbreak{}zcu102\_\allowbreak{}app/\allowbreak{}out/\allowbreak{}BOOT.bin} 当前内容）：27,006,920 B，MD5 \code{8A64A523B75E9BDC\allowbreak{}0F209BCE2DCF95AD}，使用同源 40 位比特流 \code{1DCCEFA6\ldots{}} 与实验 ELF \code{D1B12617\ldots{}}（\code{[timing]} 分项计时 + \code{MAX\_PROMPT\_LEN=2048} + prefill 写节流）；已于 2026-12-15 写入 \code{LLAMA300} 开发板并完成 E1 15 轮复测（15/15 有效、\code{eos=1}）。生产正确性基线仍由 \code{F370EEAC\ldots{}} 两轮对话与分项计时首测共同覆盖；E1（15 轮）与 E2（60 轮）主结果均在该实验 BOOT 上完成（全部有效、\code{eos=1}）。
+
+\end{itemize}
+
+BOOT 组装的可重复性已经过验证：使用探针 bit 重新组装可精确复现 \code{4F825F4E\ldots{}}，使用生产 bit 可精确复现 \code{F370EEAC\ldots{}}，说明组装结果可重复，且差异仅来自比特流段（修复前探针 BOOT 为 \code{242DD8E9\ldots{}}）。
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 20}\quad 构建产物与校验和摘要（2026-12-15）。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\scriptsize
+\begin{longtblr}{colspec={Q[l,m,wd=3.191cm] Q[c,m,wd=1.748cm] Q[l,m,wd=5.498cm] Q[l,m,wd=4.929cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{产物}} & \textbf{\mbox{字节}} & \textbf{MD5} & \textbf{\mbox{状态}} \\
+生产版 40 位 bit \code{build/\allowbreak{}export/\allowbreak{}edgellm\_\allowbreak{}300mhz.bit} & 26,510,998 & \code{1DCCEFA65092BE4E\allowbreak{}8746F5E0302423EE} & 2026-12-15 16:44 生产构建 \\
+生产版 40 位 XSA \code{build/\allowbreak{}export/\allowbreak{}edgellm\_\allowbreak{}300mhz.xsa} & 4,641,969 & \code{4B3E2BF49B4FF7AF\allowbreak{}45ECF5AB67AECAE5} & 2026-12-15 16:48 \\
+生产版 40 位 BOOT \code{edgellm/\allowbreak{}zcu102\_\allowbreak{}app/\allowbreak{}out/\allowbreak{}BOOT.bin} & 27,002,824 & \code{F370EEAC49A95C67\allowbreak{}9B40F077692F96EC} & 已写入 \code{LLAMA300} \mbox{开发板}并完成板级\mbox{验证}（Turn 0/\allowbreak{}1 通顺英文） \\
+\mbox{修复版}\mbox{探针} bit（\code{edgellm\_\allowbreak{}dbg\_\allowbreak{}bd}） & 26,510,998 & \code{5FDAEA4AEBB7A26D\allowbreak{}EA6408CECF8B2F17} & 已板级\mbox{验证} \\
+\mbox{修复版}\mbox{探针} XSA & 4,611,810 & \code{004F762A593EB241\allowbreak{}A7E842D98F994D92} & — \\
+\mbox{修复版}\mbox{探针} BOOT（\code{out\_\allowbreak{}dbg/\allowbreak{}BOOT.bin}） & 27,002,824 & \code{4F825F4E2E453103\allowbreak{}5315A5520EADBC5F} & 2026-12-15 板级\mbox{验证}通过 \\
+本地 clock-\allowbreak{}test BOOT（\code{sd/BOOT.bin}） & 27,002,824 & \code{A56390D57282B342\allowbreak{}F07AF7D6F7B4A8A7} & 225~MHz 调试\mbox{镜像}，勿用于正式测试 \\
+\mbox{探针}基线 ELF & 674,280 & \code{39F52C36D49AFEF7\allowbreak{}E894D2EBB8DBE6E3} & 18:03 重编，默认 300~MHz \\
+当前实验 ELF & 678,880 & \code{D1B126177FC6ADB8\allowbreak{}A5FF78FF370BD7F4} & \code{[timing]} + \code{MAX\_\allowbreak{}PROMPT\_\allowbreak{}LEN=\allowbreak{}2048} + prefill \mbox{流控} \\
+当前实验 BOOT & 27,006,920 & \code{8A64A523B75E9BDC\allowbreak{}0F209BCE2DCF95AD} & 同上 ELF + 40 位 bit \code{1DCCEFA6\ldots{}}；已写入 \code{LLAMA300} \mbox{开发板}，E1 15/\allowbreak{}15 与 E2 60/\allowbreak{}60 通过 \\
+历史 12-11 生产版 bit & 26,510,998 & \code{36F244B5E6D07EE9\allowbreak{}2FD407B133AC5473} & 32 位地址，已弃用并\mbox{归档} \\
+\end{longtblr}
+\endgroup
+\par
+
+\subsection{构建复现流程}
+
+\begin{Verbatim}
+# 1) BD + 比特流（约 2.5 h）
+call E:\Vivado\2026.1\Vivado\settings64.bat
+vivado -mode batch -source scripts\create_bd_edgellm_zcu102.tcl `
+  -tclargs F:/FPGA/build/llama2-7b/vivado/edgellm_rst_bd bit
+
+# 2) 平台/BSP/ELF
+call G:\BaiduNetdiskDownload\2026.1.1\Vitis\settings64.bat
+vitis -s edgellm\zcu102_app\scripts\create_platform.py
+vitis -s edgellm\zcu102_app\scripts\create_app.py
+
+# 3) BOOT.bin
+pwsh -File edgellm\zcu102_app\scripts\make_boot_bin.ps1 `
+  -Elf edgellm\zcu102_app\ws\zcu102_edgellm_app\build\zcu102_edgellm_app.elf `
+  -Bit build\export\edgellm_300mhz.bit
+\end{Verbatim}
+
+构建复现的前置条件包括：\code{build/tmp/repos/llama-fpga} 位于 commit \code{bdd9020}；\code{build/\allowbreak{}export/\allowbreak{}edgellm\_\allowbreak{}300mhz.bit} 存在；Vitis 工作区未被残留进程或锁文件占用。复现完成后需重新核对 bit/XSA/BOOT 的 MD5 是否与表 20 一致。
+
+\section{实验方法与评测设计}
+
+\subsection{研究问题}
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 21}\quad 研究问题与\mbox{验证}结果。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\footnotesize
+\begin{longtblr}{colspec={Q[c,m,wd=1.384cm] Q[l,m,wd=3.416cm] Q[l,m,wd=4.566cm] Q[l,m,wd=6.000cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{编号}} & \textbf{\mbox{研究问题}} & \textbf{\mbox{预期}/\allowbreak{}\mbox{\mbox{验证}}\mbox{目标}} & \textbf{\mbox{\mbox{验证}}\mbox{结果}} \\
+RQ1 & ZCU102 上 LLaMA2-7B AWQ 4-bit 的纯 decode \mbox{吞吐}是多少？ & \mbox{吞吐}应处于带宽模型预期的量级（n=25 端口理论上限约 4.88–5.50 tok/\allowbreak{}s \code{\mbox{[估算]}}） & E1 15~轮 \textbf{4.299–4.468 tok/\allowbreak{}s}（中位 4.436）；E2 主结果 60~轮 \textbf{4.341–4.485 tok/\allowbreak{}s}（中位 4.458，四类中位 4.369–4.472），均 100\% 有效 \code{\mbox{[实测]}} \\
+RQ2 & 实测\mbox{吞吐}与 roofline 模型的差距如何？ & 有效带宽利用率应达到端口带宽的约 80\% 以上 & E1/\allowbreak{}E2 按 \code{W(n)} 局部流量\mbox{口径}反推有效带宽 \textbf{15.35–15.67~GB/\allowbreak{}s}（中位 15.58；约为 17.06/\allowbreak{}19.2~GB/\allowbreak{}s 的 90–92\%/\allowbreak{}80–82\%，\S{}10.4，\code{\mbox{[估算]}}） \\
+RQ3 & 300~MHz 连续运行的\mbox{稳定}性与系统边界如何？ & 四类各连续 15~轮无挂起、无 LOAD 错误；量化上下文与长 prompt 边界 & E3 300~MHz 四类各连续 15~轮~CV 0.18–0.60\%、无挂起 \code{\mbox{[实测]}}；1024~token 上下文与长 prompt prefill 成本已量化；290/\allowbreak{}280~MHz 与功耗 \code{\ensuremath{\square}} \\
+\end{longtblr}
+\endgroup
+\par
+
+\subsection{分析参照与评测口径}
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 22}\quad 性能分析参照。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[c,m,wd=1.472cm] Q[l,m,wd=5.040cm] Q[l,m,wd=4.872cm] Q[l,m,wd=3.981cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{编号}} & \textbf{\mbox{定义}} & \textbf{\mbox{作用}} & \textbf{\mbox{说明}} \\
+R0 & 解析 roofline：本地 packed 流量 \code{W(n)} 与 DDR 端口带宽 & 为\mbox{吞吐}上限与有效带宽解释提供基准 & 计算值，非实测 \\
+R1 & E1 上下文扩展自洽检验（表 28b） & 用 \code{W(n)} 与有效带宽预测各档\mbox{吞吐}，并与实测对照 & 以 n=25 实测为基准，\code{\mbox{[估算]}} \\
+R2 & E2 类别与输出长度分布 & 分析长文摘要、代码等负载对 TTFT 与 decode 的影响 & 同一模型、量化与 prompt 集，非跨方案对比 \\
+B2 & ZCU102 A53 CPU 小模型参考（llama.cpp \code{b1-f5027fb}，2025-05-29 历史日志） & 提供同板 CPU 端小模型的量级参照，不参与严格加速比计算 & Qwen2.5/\allowbreak{}Qwen3 0.5B–4B GGUF（Q4\_K\_M/\allowbreak{}Q5\_K\_M/\allowbreak{}Q8\_0）：prefill 1.1–8.5 t/s、decode 0.9–5.2 t/s；模型/\allowbreak{}量化不同、单次短 prompt，见 \S{}10.4 表 28e \\
+\end{longtblr}
+\endgroup
+\par
+
+本文不进行跨平台性能排名或加速比计算；主要结论均来自相同模型、相同比特流与相同测量口径下的 E1/E2/E3 实验。外部数据仅用于解析模型与误差边界，不作为本文结论依据。另附 2025-05-29 用户历史日志记录的同板 A53 CPU 小模型参考（表 22 B2，\S{}10.4 表 28e），其模型/量化不同且为单次短 prompt，无重复测量，仅作同板 CPU 量级参照，未纳入严格加速比计算。
+
+\subsection{指标定义}
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 23}\quad 评测指标定义。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[l,m,wd=2.939cm] Q[l,m,wd=12.989cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{指标}} & \textbf{\mbox{定义}} \\
+TTFT & 自开始写入 prompt token 至首个输出 token 就绪（\code{0x04[31]} 置位）的时间；PS 端近似为 \code{encode\_\allowbreak{}us\ \allowbreak{}+\ \allowbreak{}prefill\_\allowbreak{}us} \\
+Decode tok/\allowbreak{}s & \code{decode\_\allowbreak{}steps\ \allowbreak{}/\ \allowbreak{}decode\_\allowbreak{}us}，其中 \code{decode\_\allowbreak{}steps\ \allowbreak{}=\ \allowbreak{}gen\_\allowbreak{}tokens\ \allowbreak{}\ensuremath{-}\ \allowbreak{}1}，不含 prompt 与 encode；UART 打印仍在区间内（<2\%） \\
+端到端延迟 & 自接收到 prompt 至编码、prefill、decode 与输出打印完成的墙钟时间 \\
+带宽利用率 & 每 token 读取字节数 \ensuremath{\times} decode tok/\allowbreak{}s \ensuremath{\div} 有效带宽 \\
+资源/\allowbreak{}时序 & LUT/\allowbreak{}FF/\allowbreak{}BRAM/\allowbreak{}DSP/\allowbreak{}URAM、WNS/\allowbreak{}WHS、Fmax \\
+功耗 & 板级功率计或 PMBus 测量；本文未测，记为 \code{\ensuremath{\square}} \\
+\end{longtblr}
+\endgroup
+\par
+
+\subsection{实验设计}
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 24}\quad 实验设计矩阵。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[c,m,wd=1.386cm] Q[l,m,wd=3.287cm] Q[l,m,wd=2.980cm] Q[l,m,wd=3.891cm] Q[l,m,wd=3.540cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{组别}} & \textbf{\mbox{变量}} & \textbf{\mbox{负载}} & \textbf{\mbox{测量内容}} & \textbf{\mbox{产出}} \\
+E1 & 上下文 25/\allowbreak{}55/\allowbreak{}127/\allowbreak{}235/\allowbreak{}487~token & 每档 3~次，自然 EOS & prefill\_us、decode\_tps、带宽核算 & \mbox{吞吐}–上下文曲线（已完成） \\
+E2 & 20~条固定 prompt \ensuremath{\times} 3~次（4 类各 5~条） & 短问答/\allowbreak{}长文摘要/\allowbreak{}代码/\allowbreak{}推理 & 端到端 P50/\allowbreak{}P95、decode\_tps、\code{[timing]} 全字段 & 主结果表 \code{results\_\allowbreak{}e2.csv}（已完成，60/\allowbreak{}60） \\
+E3 & 300~MHz 连续运行（290/\allowbreak{}280~MHz 待重建比特流） & 300~MHz 按 E2 四类各连续 15~轮；290/\allowbreak{}280 \code{\ensuremath{\square}} & decode\_tps 漂移、错误/\allowbreak{}挂起 & 300~MHz 完成（CV \ensuremath{\leq}0.60\%）；290/\allowbreak{}280 \code{\ensuremath{\square}} \\
+\end{longtblr}
+\endgroup
+\par
+
+\subsection{测量流程}
+
+\begin{enumerate}
+
+  \item 固定并记录比特流/\code{BOOT.bin} MD5、SW6 位置、开发板版本、室温与散热条件；
+
+  \item 每组重复 3 次并保留原始日志，报告中位数与范围；
+
+  \item 采用贪心解码（temperature=0）与固定 prompt，记录实际 \code{prompt\_tokens} 与 \code{gen\_tokens}；
+
+  \item PS 端使用 \code{XTime\_GetTime} 输出 \code{[timing]} 行；主机端使用 \code{tools/parse\_timing\_log.py} 转换为 CSV，并使用 \code{tools/tkz\_tokenize.py} 离线校准 prompt token 数，串口日志附主机时间戳；
+
+  \item 数据有效性过滤：要求 \code{prompt\_\allowbreak{}tokens\ \allowbreak{}+\ \allowbreak{}gen\_\allowbreak{}tokens\ \allowbreak{}\ensuremath{\leq}\ \allowbreak{}1024}、\code{eos=1}、\code{flag=ok}；\code{gen\_tokens=1000} 或发生回卷的轮次作废；
+
+  \item 更换开发板或比特流后重新采集数据，不跨版本拼接；若 300 MHz 出现不稳定，则依次测试 290/280 MHz，不采用超频方案。
+
+\end{enumerate}
+
+\subsection{计时仪器化与有效性威胁}
+
+本文在 \code{zcu102\_sdk.c} 中通过 \code{tCur}、\code{tFirst} 与 \code{tEnd} 实现分项计时：
+
+\begin{Verbatim}
+XTime_GetTime(&tCur); encode(...); XTime_GetTime(&tEnd);      // encode_us
+XTime_GetTime(&tCur);                                         // 开始写 prompt
+// ... 写 prompt tokens（每 token 等 tokenCnt 递增），等首个 token bit31=1
+XTime_GetTime(&tFirst);                                       // prefill_us = tFirst - tCur
+// ... decode 循环
+XTime_GetTime(&tEnd);                                         // decode_us = tEnd - tFirst
+printf("[timing] encode_us=.. prefill_us=.. decode_us=.. prompt_tokens=.. gen_tokens=.. decode_steps=.. prefill_tps=.. decode_tps=..\n");
+\end{Verbatim}
+
+主机端解析得到的 CSV 字段为 \code{turn,\allowbreak{}prompt,\allowbreak{}prompt\_\allowbreak{}tokens,\allowbreak{}gen\_\allowbreak{}tokens,\allowbreak{}decode\_\allowbreak{}steps,\allowbreak{}encode\_\allowbreak{}us,\allowbreak{}prefill\_\allowbreak{}us,\allowbreak{}decode\_\allowbreak{}us,\allowbreak{}prefill\_\allowbreak{}tps,\allowbreak{}decode\_\allowbreak{}tps,\allowbreak{}total\_\allowbreak{}us,\allowbreak{}coarse\_\allowbreak{}tps,\allowbreak{}eos,\allowbreak{}flag}。实验的主要有效性威胁包括：DDR 工作在 2133 或 2400 MT/s 的口径未经板级实测确认；UART \code{safe\_printf} 位于 decode 循环内（115200 baud，约 1–3 ms/token，相对约 224 ms/token 低于 2\%）；\code{maxToken=1024} 限制 prompt 与生成 token 总量，且 \code{MAX\_DECODE\_LEN=1000} 未按剩余窗口截断，超限时 KV cache 发生回卷；单板、单模型、无功耗计以及存储介质可靠性可疑的开发板限制了结论的外推范围，详见 \S{}11.2。
+
+\section{实验结果与分析}
+
+\subsection{板级正确性验证}
+
+在 \code{LLAMA300} 开发板级使用 BOOT \code{4F825F4E\ldots{}}（修复版 40 位探针比特流）运行，获得的串口输出如下 \code{[实测]}：
+
+\begin{Verbatim}
+[dbg first reg04=0xf4af000b layerCnt=0 maxLayer=31 prefill=0 decodeTk=29871]
+[dbg logits c407 c38f 444d c107 argmax=74af]
+LLM Response:
+  Hello! *smiling* It's nice to meet you. everyone! How are you today?
+  Is there something I can help you with or would you like to chat?
+</s>
+Elapsed PS 10569693 us, tps 4.635896, total token: 49
+\end{Verbatim}
+
+该输出表明：
+
+\begin{itemize}
+
+  \item \code{argmax=0x74af} 等于 29871，即 \code{\rule[-0.15ex]{0.55em}{0.12ex}Hello}，与 \code{decodeTk=29871} 一致；
+
+  \item 前四个 logits \code{c407\ c38f\ 444d\ c107} 均为有限 FP16 值（约 \ensuremath{-}4.03 / \ensuremath{-}3.78 / +4.30 / \ensuremath{-}2.51），不再是 \code{7e00}（NaN）；
+
+  \item 输出为通顺英文，而非全为 \code{<unk>}；
+
+  \item \code{tps\ \ensuremath{\approx}\ 4.64} 由 \code{49\ tokens\ /\ 10,569,693\ \textmu{}s} 得到，属于探针版整轮粗粒度口径（含调试打印、prefill 与 decode，并计入 prompt token），仅作调试参考，\textbf{不作为正式纯 decode 性能结论}。
+
+\end{itemize}
+
+\textbf{生产版板级验证。} 在相同开发板级使用生产 BOOT \code{F370EEAC\ldots{}} 进行两轮对话验证 \code{[实测]}：
+
+\begin{itemize}
+
+  \item Turn 0（prompt \code{你好，介绍一下你自己}，n=23）：\code{reg04=0xf4af0017}、\code{decodeTk=29871}；输出 “Hello! I'm LLaMA, an AI assistant developed by Meta AI \ldots{}” 通顺英文并在 \code{</s>} 正常结束；\code{Elapsed\ \allowbreak{}PS\ \allowbreak{}59741533\ \allowbreak{}us,\ \allowbreak{}tps\ \allowbreak{}4.485991,\ \allowbreak{}total\ \allowbreak{}token:\ \allowbreak{}268}；
+
+  \item Turn 1（prompt \code{在网上搜集有关deepseek的信息}，n=24）：\code{reg04=0xf4af0018}、\code{decodeTk=29871}；输出多段英文列表回答，存在 4-bit 模型常见的重复生成现象，但不构成功能错误，并以 \code{</s>} 正常结束；\code{Elapsed\ \allowbreak{}PS\ \allowbreak{}146211818\ \allowbreak{}us,\ \allowbreak{}tps\ \allowbreak{}4.390890,\ \allowbreak{}total\ \allowbreak{}token:\ \allowbreak{}642}；
+
+  \item 生产网表中 \code{[\allowbreak{}dbg\ \allowbreak{}logits\ \allowbreak{}0000\ \allowbreak{}0000\ \allowbreak{}0000\ \allowbreak{}0000\ \allowbreak{}argmax=\allowbreak{}0000]} 的读回属于正常现象：生产 \code{DataPath\_xN.v} 不含 \code{0x28..0x38} 调试探针寄存器，未映射地址读返回 0；正确性由通顺英文输出与 \code{reg04[30:16]=0x74af=29871}（即 \code{\rule[-0.15ex]{0.55em}{0.12ex}Hello}）共同验证；
+
+  \item \code{total\ token} 为 prompt token 与生成 token（含 EOS）之和。按生成 token 折算：Turn 0 为 245 tokens / 59.74 s \ensuremath{\approx} \textbf{4.10 tok/s}，Turn 1 为 618 tokens / 146.21 s \ensuremath{\approx} \textbf{4.23 tok/s}；串口 \code{tps} = \code{(n+gen)/elapsed} 分别为 4.49/4.39，包含 prompt 计数与 prefill，且未拆分 TTFT、prefill 与 decode，属于整轮粗粒度口径，不构成正式纯 decode 性能结论。
+
+\end{itemize}
+
+\textbf{分项计时验证。} 在 \code{LLAMA300} 开发板级使用 BOOT \code{31B7E2B8\ldots{}}（ELF \code{840E9D4B\ldots{}}，比特流 \code{1DCCEFA6\ldots{}}）进行分项计时测试：
+
+\begin{Verbatim}
+Turn 0, User Prompt: 你好，介绍一下你自己
+Encoding Process Elapsed 363 us
+[dbg prompt n=23] 1 518 25580 29962 29871 30919 31076 30214 31633 234 190 144 30287 30557 30919 30688
+[dbg first reg04=0xf4af0017 layerCnt=0 maxLayer=31 prefill=0 decodeTk=29871]
+LLM Response: Hello! I'm LLaMA, an AI assistant developed by Meta AI ... </s>
+Elapsed PS 59653423 us, tps 4.492617, total token: 268
+[timing] encode_us=363 prefill_us=4867148 decode_us=54786275 prompt_tokens=23 gen_tokens=245 decode_steps=244 prefill_tps=4.726 decode_tps=4.454
+Finish Decoding!
+\end{Verbatim}
+
+\begin{itemize}
+
+  \item 分项计时满足 \code{prefill\_\allowbreak{}us\ \allowbreak{}+\ \allowbreak{}decode\_\allowbreak{}us\ \allowbreak{}=\ \allowbreak{}59,\allowbreak{}653,\allowbreak{}423}，与 \code{Elapsed\ PS} 完全一致；加上 \code{encode\_us} 后为 59,653,786 \textmu{}s；
+
+  \item \textbf{单轮纯 decode 实测 4.454 tok/s}（244 步 / 54.786 s），prefill 4.867 s（23-token prompt），TTFT（encode+prefill）4.868 s；按生成 token 的端到端速率 4.108 tok/s；
+
+  \item 按 4.454 tok/s 与 \S{}5.5 的 \code{W(n)} 口径（n=23，W=3.4922 GB/token）反推 \code{[估算]}：有效带宽约 15.56 GB/s（对 17.06/19.2 GB/s 分别约 91.2\%/81.0\%）；
+
+  \item \textbf{上下文上限验证（Turn 1）}：prompt \code{你认为deepseek\ \allowbreak{}openai\ \allowbreak{}claude哪家公司你更喜欢}（n=31，\code{reg04=0xf4af001f}）生成至约 993 token 后开始持续输出 \code{\textbackslash{}t}（重复字节 token），直至 \code{MAX\_DECODE\_LEN=1000} 结束。原因在于网表 \code{maxToken=1024}，\code{31\ +\ 993\ =\ 1024}，第 994 个生成 token 的位置计数回卷并覆盖 KV[0]，使注意力读取到错位缓存；该现象与比特流及数据通路无关。后续实验须满足 \code{prompt\_\allowbreak{}tokens\ \allowbreak{}+\ \allowbreak{}gen\_\allowbreak{}tokens\ \allowbreak{}\ensuremath{\leq}\ \allowbreak{}1024}（\code{experiments/DESIGN.md}）。本文未修改应用层的 1000 步截断逻辑；
+
+  \item 为支持 E1/E2 的长 prompt，本文将 \code{MAX\_PROMPT\_LEN} 提高至 2048 字符并重新生成 ELF/BOOT（\code{CBCA4822\ldots{}} / \code{302C6699\ldots{}}，使用同一比特流 \code{1DCCEFA6\ldots{}}）；分项计时首版记录见 \code{experiments/\allowbreak{}E-\allowbreak{}2026-\allowbreak{}12-\allowbreak{}15-\allowbreak{}timing-\allowbreak{}split.md}。
+
+\end{itemize}
+
+\textbf{E1/E2/E3 实验执行概述。} E1 首轮测试（2026-12-15，BOOT \code{302C6699\ldots{}}）中，T24（n=25）与 T55（n=55）的 decode 吞吐分别为 4.474 与 4.470 tok/s；T128（n=127）在输出 \code{[dbg\ prompt\ n=127]} 后挂起。根因在于 \code{AxiLiteCtrl} 每次对 \code{0x00} 的写操作触发一拍无背压 \code{tokenIndex} Flow，而 RTL 中 \code{DataPath.scala:204} 的 \code{tokenIndexFifo} 及相关模块的 \code{queue(64)} 深度仅为 64，且每个 token pass（约 212 ms）仅弹出一项；PS 连续写入 127 个 prefill token 使队列溢出并丢失令牌。为此，PS 端在 prefill 写循环中每写入一个 token 后等待 \code{reg04[15:0]} tokenCnt 递增，再写入下一个 token（\code{StateGen.scala:171} 中每个 token pass 递增 1）。采用该流量控制机制的 ELF \code{D1B12617\ldots{}} / BOOT \code{8A64A523\ldots{}} 被部署至 \code{LLAMA300} 开发板，四件文件的 MD5 均校验通过。在该版本上，使用 \code{tools/zcu102\_bench.ps1} 完成 E1 5 档 \ensuremath{\times}3=15 轮（日志 \code{logs/\allowbreak{}serial-\allowbreak{}bench-\allowbreak{}20261215-\allowbreak{}182202.log}，解析结果 \code{experiments/results\_e1.csv}）与 E2 四类共 60 轮（日志 \code{logs/\allowbreak{}serial-\allowbreak{}bench-\allowbreak{}20261215-\allowbreak{}\{\allowbreak{}192920,\allowbreak{}194358,\allowbreak{}200454,\allowbreak{}201618\}.log}，解析结果 \code{experiments/results\_e2.csv}）实验。全部 75 轮均为 \code{flag=ok}、\code{eos=1}，无 \code{[\allowbreak{}warn]\ \allowbreak{}prefill\ \allowbreak{}token\ \allowbreak{}timeout}，\code{prompt+gen} 最大为 526（\ensuremath{\leq}1024）；T128/T256/T512 均正常完成，64 深队列挂起问题得到解决。详细结果见 \S{}10.4 表 28a–28d 与附录 C。
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 25}\quad 板级\mbox{验证}检查点（2026-12-14/\allowbreak{}15）。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[l,m,wd=3.449cm] Q[l,m,wd=4.449cm] Q[l,m,wd=7.748cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{检查点}} & \textbf{\mbox{结果}} & \textbf{\mbox{证据}} \\
+\code{llama0.bin} 读入 & 读满 2,109,472,768~B & \code{LOAD0\ \allowbreak{}fr=\allowbreak{}0\ \allowbreak{}br=\allowbreak{}2109472768} \\
+\code{llama1.bin} 读入 & 读满 1,915,437,056~B & \code{LOAD1\ \allowbreak{}fr=\allowbreak{}0\ \allowbreak{}br=\allowbreak{}1915437056} \\
+bank 校验和 & \code{e0700c3c} / \code{3237cba3} & 与主机端一致 \\
+首 16~B & 与源文件一致 & \code{BANK0\_HEAD}/\code{BANK1\_HEAD} \\
+prompt 编码 & \code{1\ \allowbreak{}518\ \allowbreak{}25580\ \allowbreak{}29962\ \allowbreak{}...} & 合法 LLaMA2 \code{[INST]} 编码 \\
+层执行 & \code{maxLayer=31} & 32~层全部执行；\code{layerCnt=0} 为计数器回卷 \\
+logits / argmax（\mbox{修复版}\mbox{探针}） & 有限 FP16，\code{argmax=74af} & \code{[\allowbreak{}dbg\ \allowbreak{}logits\ \allowbreak{}c407\ \allowbreak{}c38f\ \allowbreak{}444d\ \allowbreak{}c107\ \allowbreak{}argmax=\allowbreak{}74af]} \\
+token 输出（\mbox{修复版}\mbox{探针}） & 通顺英文 & \code{decodeTk=\allowbreak{}29871}，\code{Hello!\ \allowbreak{}*smiling*\ \allowbreak{}...} \\
+\mbox{修复版}\mbox{探针}板级运行 & 通过 & \code{LLAMA300} \mbox{开发板}，BOOT \code{4F825F4E\ldots{}}，2026-12-15 \\
+生产版板级运行（Turn 0） & 通过：通顺英文、\mbox{正常} \code{</s>} & \code{LLAMA300} \mbox{开发板}，BOOT \code{F370EEAC\ldots{}}；\code{Elapsed\ \allowbreak{}PS\ \allowbreak{}59741533\ \allowbreak{}us,\ \allowbreak{}tps\ \allowbreak{}4.485991,\ \allowbreak{}total\ \allowbreak{}token:\ \allowbreak{}268} \\
+生产版板级运行（Turn 1） & 通过：多段英文列表回答、\mbox{正常} \code{</s>}（存在小模型重复） & \code{Elapsed\ \allowbreak{}PS\ \allowbreak{}146211818\ \allowbreak{}us,\ \allowbreak{}tps\ \allowbreak{}4.390890,\ \allowbreak{}total\ \allowbreak{}token:\ \allowbreak{}642} \\
+生产版生成速率（整轮粗粒度） & 约 4.10 / 4.23 tok/\allowbreak{}s & Turn 0 245~tokens / 59.74~s；Turn 1 618~tokens / 146.21~s；含 prompt/\allowbreak{}prefill \mbox{口径}，未拆分 \\
+\mbox{修复}前记录（历史） & 失败（已\mbox{修复}） & argmax 恒 0 / \code{<unk>}；logits 全 \code{7e00}（FP16 qNaN） \\
+历史 225~MHz 试验 & 未通过（已排除） & 已确认 \code{PL0\_REF\_CTRL} 降频生效，argmax 仍为 0 \\
+计时拆分首轮（Turn 0） & 通过：decode 4.454 tok/\allowbreak{}s、prefill 4.867~s & BOOT \code{31B7E2B8\ldots{}}；\code{[\allowbreak{}timing]\ \allowbreak{}encode\_\allowbreak{}us=\allowbreak{}363\ \allowbreak{}prefill\_\allowbreak{}us=\allowbreak{}4867148\ \allowbreak{}decode\_\allowbreak{}us=\allowbreak{}54786275\ \allowbreak{}prompt\_\allowbreak{}tokens=\allowbreak{}23\ \allowbreak{}gen\_\allowbreak{}tokens=\allowbreak{}245\ \allowbreak{}decode\_\allowbreak{}steps=\allowbreak{}244\ \allowbreak{}prefill\_\allowbreak{}tps=\allowbreak{}4.726\ \allowbreak{}decode\_\allowbreak{}tps=\allowbreak{}4.454} \\
+上下文上限（Turn 1） & 复现：n=31 生成约 993~token 后持续 \code{\textbackslash{}t} & \code{maxToken=\allowbreak{}1024}（\code{EdgeLLMInst.scala:79}）；31+993=1024 回卷；\code{experiments/\allowbreak{}E-\allowbreak{}2026-\allowbreak{}12-\allowbreak{}15-\allowbreak{}timing-\allowbreak{}split.md} \\
+正式 decode tok/\allowbreak{}s（E1 15~轮） & 4.299–4.468 tok/\allowbreak{}s（中位 4.436）\code{\mbox{[实测]}} & BOOT \code{8A64A523\ldots{}}；\code{results\_\allowbreak{}e1.csv}；\code{experiments/\allowbreak{}E-\allowbreak{}2026-\allowbreak{}12-\allowbreak{}15-\allowbreak{}timing-\allowbreak{}split.md} \S{}6 \\
+E2 主结果（60~轮） & 4.341–4.485 tok/\allowbreak{}s（中位 4.458）\code{\mbox{[实测]}} & BOOT \code{8A64A523\ldots{}}；4 类各 15~轮；\code{results\_\allowbreak{}e2.csv}；全部 \code{flag=ok}/\code{eos=1} \\
+E3 300~MHz \mbox{稳定}性 & 4 类各连续 15~轮~CV \ensuremath{\leq}0.60\%，无挂起/\allowbreak{}LOAD 错误 \code{\mbox{[实测]}} & E2 四类运行即 E3 负载；290/\allowbreak{}280~MHz \code{\ensuremath{\square}} \\
+\end{longtblr}
+\endgroup
+\par
+
+\subsection{缺陷根因分析与修复前后对照}
+
+修复前调试探针（2026-12-14 19:49）的输出为 \code{[\allowbreak{}dbg\ \allowbreak{}logits\ \allowbreak{}7e00\ \allowbreak{}7e00\ \allowbreak{}7e00\ \allowbreak{}7e00\ \allowbreak{}argmax=\allowbreak{}0000]}，表明最终 tag-35 logits 本身即为 FP16 qNaN，而非 \code{GreedySampler} 索引路径出错。通过对以下替代假设的排查，进一步缩小了根因范围：
+
+\begin{itemize}
+
+  \item \textbf{数据或打包错误}：按层长度公式复算得到 \code{denseLayer\_len=0x6E1C000}、前半 \code{0x7DBC0000}、后半 \code{0x722B4000}，与 \code{llama0.bin}/\code{llama1.bin} 字节数逐字节一致；
+
+  \item \textbf{PS 加载错误}：PS 侧读回字节数、bank 校验和与首 16 B 均正确；
+
+  \item \textbf{时序错误}：将 PL 时钟降至约 225 MHz 后 argmax 仍为 0；
+
+  \item \textbf{采样器错误}：调试探针显示原因为 logits NaN，采样器只是读到 NaN。
+
+\end{itemize}
+
+最终将根因定位为 \S{}8.2.2 所述的 DataMover 32 位地址截断。修复版探针与生产版的地址位宽均设为 40，xci 生成值校验为 40/40；二者均在板级输出有效结果（\S{}10.1），验证了上述根因判断。
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 26}\quad \mbox{修复}前后各构建版本对照。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\footnotesize
+\begin{longtblr}{colspec={Q[l,m,wd=2.051cm] Q[c,m,wd=1.628cm] Q[l,m,wd=2.856cm] Q[c,m,wd=2.064cm] Q[l,m,wd=2.370cm] Q[l,m,wd=3.834cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{阶段}} & \textbf{\mbox{地址位宽}} & \textbf{Bit/\allowbreak{}XSA MD5} & \textbf{WNS / WHS (ns)} & \textbf{BOOT MD5} & \textbf{\mbox{板级状态}} \\
+\mbox{修复}前\mbox{探针}（12-14 19:49） & 32 & \code{7298DFCA\ldots{}} / \code{3F31171B\ldots{}} & +0.020 / +0.004 & \code{242DD8E9\ldots{}} & 失败：logits 全 qNaN，argmax=0000 \\
+\mbox{修复版}\mbox{探针}（12-14 22:49） & 40 & \code{5FDAEA4A\ldots{}} / \code{004F762A\ldots{}} & +0.013 / +0.010 & \code{4F825F4E\ldots{}} & 通过：通顺英文，\code{argmax=74af}、\code{decodeTk=\allowbreak{}29871} \\
+生产版（12-15 16:48） & 40 & \code{1DCCEFA6\ldots{}} / \code{4B3E2BF4\ldots{}} & +0.015 / +0.010 & \code{F370EEAC\ldots{}} & 通过：两轮通顺英文、\mbox{正常} \code{</s>}；整轮粗粒度 4.10/\allowbreak{}4.23 tok/\allowbreak{}s \\
+历史 12-11 生产版 & 32 & \code{36F244B5\ldots{}} / \code{6E5A1B23\ldots{}} & +0.014 / +0.009 & — & 已弃用并\mbox{归档} \\
+\end{longtblr}
+\endgroup
+\par
+
+\subsection{实验产物与验证状态}
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 27}\quad 实验产物与\mbox{验证}状态汇总（2026-12-15）。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[l,m,wd=3.696cm] Q[l,m,wd=7.140cm] Q[l,m,wd=4.811cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{项目}} & \textbf{\mbox{证据}/\allowbreak{}\mbox{产物}} & \textbf{\mbox{状态}} \\
+40 位生产版比特流/\allowbreak{}XSA & \code{build/\allowbreak{}export/\allowbreak{}edgellm\_\allowbreak{}300mhz.bit}（1DCCEFA6\ldots{}，26,510,998~B）；\code{.xsa}（4B3E2BF4\ldots{}，4,641,969~B） & 已重建完成 \code{\mbox{[实测]}} \\
+生产版时序/\allowbreak{}DRC & WNS +0.015 / WHS +0.010；DRC 0 Error；\code{EDGELLM\_\allowbreak{}RESULT=\allowbreak{}OK} & 满足约束 \code{\mbox{[实测]}} \\
+生产版 BOOT & \code{edgellm/\allowbreak{}zcu102\_\allowbreak{}app/\allowbreak{}out/\allowbreak{}BOOT.bin}（当前 \code{8A64A523\ldots{}} 计时拆分+长 prompt+prefill \mbox{流控}，27,006,920~B；历史 \code{F370EEAC\ldots{}}、\code{31B7E2B8\ldots{}}、\code{302C6699\ldots{}}） & \code{8A64A523\ldots{}} 已写入 \code{LLAMA300} \mbox{开发板}并完成 E1 15~轮与 E2 60~轮 \code{\mbox{[实测]}}；\code{F370EEAC\ldots{}}/\code{31B7E2B8\ldots{}} 均已板级\mbox{验证}；\code{302C6699\ldots{}} 存在 >64~token 挂起 \\
+生产版板级输出 & Turn 0/\allowbreak{}1 通顺英文、\mbox{正常} \code{</s>}；\code{reg04[\allowbreak{}30:16]\allowbreak{}=\allowbreak{}0x74af}；整轮粗粒度\mbox{吞吐}约 4.10/\allowbreak{}4.23 tok/\allowbreak{}s；分项计时 Turn 0 纯 decode 4.454 tok/\allowbreak{}s（n=1）；E1 15~轮纯 decode 4.299–4.468 tok/\allowbreak{}s（中位 4.436）；E2 60~轮 4.341–4.485 tok/\allowbreak{}s（中位 4.458），E3 300~MHz \mbox{稳定} & \mbox{验证}通过 \code{\mbox{[实测]}} \\
+本地 \code{sd/BOOT.bin} & \code{A56390D5\ldots{}}，17:14 的 225~MHz clock-\allowbreak{}test \mbox{镜像} & 非生产版本，不用于正式测试 \\
+\mbox{修复版}\mbox{探针}板级\mbox{验证} & \code{LLAMA300} \mbox{开发板}，BOOT \code{4F825F4E\ldots{}}，2026-12-15 & \mbox{验证}通过 \code{\mbox{[实测]}} \\
+\code{[timing]} 分项计时 & ELF \code{D1B12617\ldots{}} / BOOT \code{8A64A523\ldots{}}（当前，含 prefill \mbox{流控}）；历史 ELF \code{840E9D4B\ldots{}} / BOOT \code{31B7E2B8\ldots{}}、\code{CBCA4822\ldots{}} / \code{302C6699\ldots{}} & 已实现；E1 15~轮、E2 60~轮 + 首测 2~轮均\mbox{正常} \code{\mbox{[实测]}} \\
+实验设计/\allowbreak{}记录 & \code{experiments/\allowbreak{}DESIGN.md}、\code{prompts\_\allowbreak{}e1.csv}、\code{prompts\_\allowbreak{}e2.csv}、\code{E-\allowbreak{}2026-\allowbreak{}12-\allowbreak{}15-\allowbreak{}timing-\allowbreak{}split.md}、\code{results\_\allowbreak{}e1.csv}、\code{results\_\allowbreak{}e2.csv}、\code{tools/\allowbreak{}tkz\_\allowbreak{}tokenize.py}、\code{tools/\allowbreak{}parse\_\allowbreak{}timing\_\allowbreak{}log.py}、\code{tools/\allowbreak{}zcu102\_\allowbreak{}bench.ps1} & \textbf{E1（15/\allowbreak{}15）、E2（60/\allowbreak{}60）、E3 300~MHz 完成}；290/\allowbreak{}280~MHz 与功耗 \code{\ensuremath{\square}} \\
+正式 decode/\allowbreak{}TTFT、带宽与功耗测量 & E1 15~轮与 E2 60~轮完成；E3 300~MHz 完成；290/\allowbreak{}280~MHz 与功耗 \code{\ensuremath{\square}} & 主要板级实验已完成 \\
+\end{longtblr}
+\endgroup
+\par
+
+\subsection{性能分析：Roofline、上下文扩展与稳定性}
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 28}\quad 本系统主要实测结果汇总（BOOT \code{8A64A523\ldots{}}，300~MHz，\code{LLAMA300} \mbox{开发板}）。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[l,m,wd=3.527cm] Q[l,m,wd=7.100cm] Q[l,m,wd=5.020cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{指标}} & \textbf{\mbox{结果}} & \textbf{\mbox{证据}/\allowbreak{}\mbox{\mbox{口径}}} \\
+E2 主结果（20~条 \ensuremath{\times}3，60/\allowbreak{}60 有效） & 纯 decode 中位 \textbf{4.458 tok/\allowbreak{}s}（范围 4.341–4.485），四类中位 4.369–4.472 tok/\allowbreak{}s & \code{results\_\allowbreak{}e2.csv}；\code{decode\_\allowbreak{}steps/\allowbreak{}decode\_\allowbreak{}us} \code{\mbox{[实测]}} \\
+E1 上下文扫描（5~档 \ensuremath{\times}3，15/\allowbreak{}15 有效） & 纯 decode 4.299–4.468 tok/\allowbreak{}s（中位 4.436） & \code{results\_\allowbreak{}e1.csv}；表 28a \code{\mbox{[实测]}} \\
+长文摘要类 TTFT & 中位 \textbf{58.78~s}（范围 47.57–72.58~s；prefill 中位 57.67~s） & E2 long\_summary（n=218–329），表 28c \code{\mbox{[实测]}} \\
+Prefill 线性度 & \code{prefill\_\allowbreak{}us\ \allowbreak{}\ensuremath{\approx}\ \allowbreak{}217,\allowbreak{}401.5·n\ \allowbreak{}\ensuremath{-}\ \allowbreak{}337,\allowbreak{}035}（R\textsuperscript{2}=0.99997），约 212–217~ms/\allowbreak{}token & E1 表 28a \code{\mbox{[实测]}} \\
+有效带宽（反推） & 15.35–15.67~GB/\allowbreak{}s（中位 15.58，按 \code{W(n)} \mbox{口径}） & E1/\allowbreak{}E2 表 28b/\allowbreak{}28c \code{\mbox{[估算]}} \\
+E3 300~MHz \mbox{稳定}性 & 四类各连续 15~轮，decode CV 0.18–0.60\%，无挂起/\allowbreak{}LOAD 错误 & 表 28d \code{\mbox{[实测]}} \\
+运行边界 & 1024-token 上下文上限；\code{prompt\_\allowbreak{}tokens+\allowbreak{}gen\_\allowbreak{}tokens\ \allowbreak{}\ensuremath{\leq}1024} & \S{}10.1 Turn 1 \code{\mbox{[实测]}} \\
+\end{longtblr}
+\endgroup
+\par
+
+\begin{landscape}
+\thispagestyle{empty}
+\noindent{\small\color{black!55} 基于 FPGA 的 LLaMA2-7B 端侧推理系统 \hfill 技术报告 v1.1}\par
+\vspace{2pt}
+{\color{black!25}\hrule height 0.4pt}
+\vspace{8pt}
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{24.55cm}{\centering\textbf{表 28a}\quad E1 上下文扫描结果（BOOT \code{8A64A523\ldots{}}，每档 3~次，\code{experiments/\allowbreak{}results\_\allowbreak{}e1.csv}）。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\footnotesize
+\begin{longtblr}{colspec={Q[c,m,wd=2.581cm] Q[c,m,wd=2.044cm] Q[c,m,wd=2.366cm] Q[c,m,wd=2.743cm] Q[c,m,wd=3.818cm] Q[c,m,wd=3.657cm] Q[c,m,wd=2.743cm] Q[c,m,wd=2.850cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=3pt,
+  rowsep=2.2pt
+}
+\textbf{prompt\_tokens} & \textbf{gen\_tokens} & \textbf{decode\_steps} & \textbf{encode\_us} & \textbf{prefill\_us} & \textbf{decode\_us} & \textbf{prefill\_tps} & \textbf{decode\_tps} \\
+25 & 124 & 123 & 3,589 \ensuremath{\pm} 1 & 5,308,595 \ensuremath{\pm} 6,851 & 27,562,939 \ensuremath{\pm} 27,856 & 4.709 \ensuremath{\pm} 0.006 & 4.4627 \ensuremath{\pm} 0.0047 \\
+55 & 59 & 58 & 29,712 \ensuremath{\pm} 7 & 11,705,729 \ensuremath{\pm} 9,447 & 12,996,692 \ensuremath{\pm} 10,675 & 4.699 \ensuremath{\pm} 0.004 & 4.4627 \ensuremath{\pm} 0.0035 \\
+127 & 37 & 36 & 167,290 \ensuremath{\pm} 3 & 27,120,008 \ensuremath{\pm} 17,499 & 8,115,710 \ensuremath{\pm} 4,081 & 4.683 \ensuremath{\pm} 0.003 & 4.4357 \ensuremath{\pm} 0.0025 \\
+235 & 38 & 37 & 583,308 \ensuremath{\pm} 13 & 50,437,872 \ensuremath{\pm} 27,655 & 8,419,209 \ensuremath{\pm} 3,143 & 4.659 \ensuremath{\pm} 0.003 & 4.3947 \ensuremath{\pm} 0.0015 \\
+487 & 39 & 38 & 2,532,359 \ensuremath{\pm} 85 & 105,708,658 \ensuremath{\pm} 27,098 & 8,840,139 \ensuremath{\pm} 1,799 & 4.607 \ensuremath{\pm} 0.001 & 4.2987 \ensuremath{\pm} 0.0006 \\
+\end{longtblr}
+\endgroup
+\par
+\vspace{3pt}
+\noindent{\small （每档 n=3，均值 \ensuremath{\pm} 标准差；15/\allowbreak{}15 轮 \code{flag=ok}、\code{eos=1}，\code{prompt+gen} 最大 526 \ensuremath{\leq} 1024；\code{prefill\_\allowbreak{}us\ \allowbreak{}\ensuremath{\approx}\ \allowbreak{}217,\allowbreak{}401.5·n\ \allowbreak{}\ensuremath{-}\ \allowbreak{}337,\allowbreak{}035}，R\textsuperscript{2}=0.99997。）}\par
+\vfill
+\begin{center}\small\thepage\end{center}
+\end{landscape}
+
+生产版在 \code{LLAMA300} 开发板级完成了两轮板级对话验证；其整轮粗粒度生成速率约 4.10/4.23 tok/s，因未拆分计时，仅作调试参考。分项计时首轮（BOOT \code{31B7E2B8\ldots{}}，Turn 0）得到 \code{prefill\_us=4,867,148}、\code{decode\_us=54,786,275}、\code{decode\_tps=4.454}（n=1）。随后在包含 prefill 写节流的 BOOT \code{8A64A523\ldots{}} 上完成 E1 上下文扫描 15 轮（表 28a）与 E2 主结果 60 轮（4 类 \ensuremath{\times}5 条 \ensuremath{\times}3，表 28c）：
+
+\begin{itemize}
+
+  \item E1 各档 \code{decode\_tps} 由 4.4627（n=25）缓降至 4.2987（n=487），下降 3.67\%；E2 总体中位 \textbf{4.458 tok/s}（4.341–4.485），四类中位 4.369–4.472 tok/s；
+
+  \item 以本地 \code{W(n)} 流量口径反推的等效带宽为 15.35–15.67 GB/s（中位 15.58，\code{[估算]}），相当于 17.06 GB/s 端口口径的约 90–92\%、19.2 GB/s 口径的约 80–82\%；n=25 时按 17.06/19.2 GB/s 的端口上限理论吞吐约 4.88/5.50 tok/s，实测 4.46 tok/s 处于其 81–91\% 区间；
+
+  \item 长上下文 prefill 近似线性（约 212–217 ms/token）；E2 长文摘要类（218–329 token）TTFT 中位 58.78 s，这是 1024-token 上下文内可容纳长输入、但交互延迟显著增加的直接原因；
+
+  \item E1 的 3.67\% 衰减与 E2 long\_summary 相对 short\_qa 的 2.30\% 差异，均与 KV 读取随上下文增长（\code{n\ensuremath{\times}270,336\ B}）一致，说明系统级吞吐由外部带宽主导；UART 打印计入 \code{decode\_us}（<2\%），为已知误差项；
+
+  \item 探针版 \code{tps\ \ensuremath{\approx}\ 4.64} 与生产版串口 \code{tps}（4.49/4.39）均包含 prefill、prompt token 计数与调试/UART 打印开销，不作为正式纯 decode 结果。
+
+\end{itemize}
+
+\textbf{上下文扩展的带宽模型验证（\code{[估算]}）}：按第 5.5 节，n-token 上下文每 decode token 的外部读流量为 \code{W(\allowbreak{}n)\allowbreak{}=\allowbreak{}3,\allowbreak{}485,\allowbreak{}949,\allowbreak{}952+\allowbreak{}n\ensuremath{\times}270,\allowbreak{}336\ \allowbreak{}B}（权重+final norm+lm\_head+embedding 行+n 个上下文 token 的 KV 数据与 scale-zero）。以 n=25 的 4.4627 tok/s 为基准、假定有效带宽不变，预测吞吐为 \code{4.4627\ensuremath{\times}W(25)/W(n)}；由表 28a 观测值反推 \code{W(n)\ensuremath{\times}decode\_tps} 在 5 档均为 15.55–15.62 GB/s，基本不随上下文变化。n=487 时 W(n) 比 n=25 增加 3.58\%，预测 4.3086 tok/s、实测 4.2987 tok/s（其余档误差 \ensuremath{\leq}0.23\%），说明 E1 的 3.7\% 衰减主要由 KV 读取增长解释，而非软件/UART 计时漂移。
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 28b}\quad E1 上下文扩展的流量与有效带宽核对（\code{\mbox{[估算]}}，基准 n=25；W(n) 见上式）。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[c,m,wd=3.163cm] Q[c,m,wd=2.012cm] Q[l,m,wd=3.576cm] Q[c,m,wd=3.101cm] Q[c,m,wd=3.232cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{prompt\_tokens n} & \textbf{W(n) (GB)} & \textbf{\mbox{预测} decode (tok/\allowbreak{}s)} & \textbf{\mbox{实测} decode (tok/\allowbreak{}s)} & \textbf{\mbox{反推有效带宽} (GB/\allowbreak{}s)} \\
+25 & 3.4927 & 4.4627（基准） & 4.4627 & 15.59 \\
+55 & 3.5008 & 4.4524 & 4.4627 & 15.62 \\
+127 & 3.5203 & 4.4277 & 4.4357 & 15.61 \\
+235 & 3.5495 & 4.3913 & 4.3947 & 15.60 \\
+487 & 3.6176 & 4.3086 & 4.2987 & 15.55 \\
+\end{longtblr}
+\endgroup
+\par
+
+该验证依赖 \code{W(n)} 口径与 \code{decode\_us} 含 UART 打印（<2\%）的假设；将 B\ensuremath{\approx}15.6 GB/s 代入任意 n 可预测纯 decode 吞吐，也解释了增大上下文仅轻微降低 decode 吞吐、但按 \code{n\ensuremath{\times}270,336\ B} 显著增加 prefill 时间的原因（表 28a）。
+
+\begin{landscape}
+\thispagestyle{empty}
+\noindent{\small\color{black!55} 基于 FPGA 的 LLaMA2-7B 端侧推理系统 \hfill 技术报告 v1.1}\par
+\vspace{2pt}
+{\color{black!25}\hrule height 0.4pt}
+\vspace{8pt}
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{24.55cm}{\centering\textbf{表 28c}\quad E2 主结果按类别汇总（BOOT \code{8A64A523\ldots{}}，每类 5~条 \ensuremath{\times}3=15~轮，\code{experiments/\allowbreak{}results\_\allowbreak{}e2.csv}）。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\footnotesize
+\begin{longtblr}{colspec={Q[l,m,wd=2.397cm] Q[c,m,wd=1.581cm] Q[c,m,wd=2.397cm] Q[c,m,wd=2.907cm] Q[c,m,wd=3.876cm] Q[c,m,wd=1.989cm] Q[c,m,wd=2.346cm] Q[c,m,wd=2.601cm] Q[c,m,wd=2.499cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=3pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{类别}} & \textbf{\mbox{有效轮次}} & \textbf{decode\_tps \mbox{中位}} & \textbf{decode\_tps \mbox{范围}} & \textbf{prefill \mbox{中位}（\mbox{范围}）s} & \textbf{TTFT \mbox{中位} s} & \textbf{gen \mbox{范围}（\mbox{中位}）} & \textbf{total P50 / P95~s} & \textbf{\mbox{反推带宽} GB/\allowbreak{}s} \\
+short\_qa & 15/\allowbreak{}15 & 4.4720 & 4.4210–4.4850 & 3.609（3.171–6.167） & 3.611 & 9–327（57） & 16.13 / 78.62 & 15.44–15.67 \\
+code & 15/\allowbreak{}15 & 4.4440 & 4.3960–4.4700 & 4.246（4.029–6.596） & 4.250 & 107–455（238） & 57.57 / 108.32 & 15.35–15.61 \\
+reasoning & 15/\allowbreak{}15 & 4.4650 & 4.4530–4.4750 & 7.232（5.736–12.141） & 7.235 & 30–123（57） & 24.69 / 36.97 & 15.58–15.64 \\
+long\_summary & 15/\allowbreak{}15 & 4.3690 & 4.3410–4.3940 & 57.665（46.793–70.974） & 58.780 & 57–118（90） & 79.86 / 97.92 & 15.52–15.58 \\
+\end{longtblr}
+\endgroup
+\par
+\vspace{3pt}
+\noindent{\small （60/\allowbreak{}60 轮 \code{flag=ok}、\code{eos=1}、无 prefill 超时，\code{prompt+gen} 最大 479\ensuremath{\leq}1024；TTFT = \code{encode\_us} + \code{prefill\_us}；反推带宽 = \code{W(\allowbreak{}n)\allowbreak{}·decode\_\allowbreak{}tps}，n 取 \code{prompt\_\allowbreak{}tokens}。逐 prompt 20 条表见 \code{experiments/\allowbreak{}E-\allowbreak{}2026-\allowbreak{}12-\allowbreak{}15-\allowbreak{}timing-\allowbreak{}split.md} \S{}7。）}\par
+\vfill
+\begin{center}\small\thepage\end{center}
+\end{landscape}
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 28d}\quad E3 300~MHz 连续\mbox{稳定}性（E2 四类各连续 15~轮、4~次上电，\code{experiments/\allowbreak{}results\_\allowbreak{}e2.csv}）。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\footnotesize
+\begin{longtblr}{colspec={Q[l,m,wd=2.555cm] Q[c,m,wd=1.662cm] Q[c,m,wd=2.515cm] Q[c,m,wd=2.515cm] Q[c,m,wd=2.137cm] Q[c,m,wd=3.418cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{类别}} & \textbf{\mbox{连续轮次}} & \textbf{decode\_tps \mbox{最小}} & \textbf{decode\_tps \mbox{最大}} & \textbf{\mbox{变异系数} CV} & \textbf{\mbox{前} 3~\mbox{轮均值} \ensuremath{\rightarrow} \mbox{末} 3~\mbox{轮均值}（\mbox{漂移}）} \\
+short\_qa & 15 & 4.4210 & 4.4850 & 0.49\% & 4.4813 \ensuremath{\rightarrow} 4.4530（\ensuremath{-}0.63\%） \\
+code & 15 & 4.3960 & 4.4700 & 0.60\% & 4.4397 \ensuremath{\rightarrow} 4.4467（+0.16\%） \\
+reasoning & 15 & 4.4530 & 4.4750 & 0.18\% & 4.4653 \ensuremath{\rightarrow} 4.4680（+0.06\%） \\
+long\_summary & 15 & 4.3410 & 4.3940 & 0.45\% & 4.3600 \ensuremath{\rightarrow} 4.3837（+0.54\%） \\
+\end{longtblr}
+\endgroup
+\par
+
+\vspace{-1pt}
+\noindent{\small （4 次上电、共 60 轮、累计约 50 min；全部 \code{flag=ok}、\code{eos=1}、无挂起；4 次上电均核对 \code{LOAD0/1} 读满与 \code{BANK0/1\_SUM} 一致。判据：15 轮内 \code{decode\_tps} 波动 <5\%、无挂起、无 \code{LOAD} 错。）}\par
+
+\vspace{6pt}
+\noindent\textbf{同板 A53 CPU 小模型参考（B2，2025-05-29 历史日志 \code{[文档]}）}：用户提供的 2025-05-29 日志（\code{logs/\allowbreak{}cpu-\allowbreak{}qwen-\allowbreak{}sweep-\allowbreak{}20250529-\allowbreak{}191040.log}，整理表 \code{experiments/\allowbreak{}results\_\allowbreak{}cpu\_\allowbreak{}qwen.csv}）记录了在 ZCU102 A53 CPU 上以 llama.cpp \code{b1-f5027fb} 运行 8 个 Qwen2.5/Qwen3 模型（0.5B–4B）的单次终端实测：每次运行前 \code{MemAvailable\ \allowbreak{}\ensuremath{\approx}\ \allowbreak{}3.6\ \allowbreak{}GB}，负载为单轮中文 prompt \code{请用一句话介绍你自己}，\code{-\allowbreak{}n\ \allowbreak{}128\ \allowbreak{}-\allowbreak{}c\ \allowbreak{}2048\ \allowbreak{}-\allowbreak{}t\ \allowbreak{}4}（Qwen3-4B 另加 \code{-\allowbreak{}b\ \allowbreak{}256\ \allowbreak{}-\allowbreak{}ub\ \allowbreak{}128}），终端打印 \code{[\allowbreak{}Prompt:\ \allowbreak{}x\ \allowbreak{}t/s\ \allowbreak{}|\ \allowbreak{}Generation:\ \allowbreak{}y\ \allowbreak{}t/s]}。该组结果模型/量化与主结果不同、prompt 很短且为单次无重复（部分 thinking 模型输出被 \code{-\allowbreak{}n\ \allowbreak{}128} 截断），只作同板 CPU 参考，不计算加速比；它给出量级对照：A53 CPU 连 0.5B–0.6B 模型 decode 也仅 4.8–5.2 t/s，4B 模型降到 0.9 t/s，而 PL 上 7B LLaMA2-7B 达 4.3–4.5 tok/s。4~GiB DDR 上运行 7B GGUF 同模型基线不具可行性，故未重跑同模型 A53 对照。
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 28e}\quad 同板 A53 CPU 的 llama.cpp 小模型参考（2025-05-29 历史日志，\code{logs/\allowbreak{}cpu-\allowbreak{}qwen-\allowbreak{}sweep-\allowbreak{}20250529-\allowbreak{}191040.log}，模型/\allowbreak{}量化不同仅作参考）。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\footnotesize
+\begin{longtblr}{colspec={Q[l,m,wd=4.700cm] Q[c,m,wd=1.700cm] Q[c,m,wd=1.700cm] Q[c,m,wd=1.700cm] Q[l,m,wd=5.000cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{模型文件}} & \textbf{ftype} & \textbf{Prefill t/s} & \textbf{Decode t/s} & \textbf{\mbox{备注}} \\
+\code{Qwen3-\allowbreak{}0.6B-\allowbreak{}Q4\_\allowbreak{}K\_\allowbreak{}M.gguf} & Q4\_K\_M & 8.5 & 4.8 & \code{[\allowbreak{}Start thinking]} 过程，输出被 \code{-\allowbreak{}n\ \allowbreak{}128} 截断 \\
+\code{qwen2.5-\allowbreak{}0.5b-\allowbreak{}instruct-\allowbreak{}q4\_k\_m.gguf} & Q4\_K\_M & 7.8 & 5.2 & 短答中文 \\
+\code{qwen2.5-\allowbreak{}1.5b-\allowbreak{}instruct-\allowbreak{}q4\_k\_m.gguf} & Q4\_K\_M & 3.0 & 2.1 & 短答中文 \\
+\code{Qwen3-\allowbreak{}1.7B-\allowbreak{}Q4\_\allowbreak{}K\_\allowbreak{}M.gguf} & Q4\_K\_M & 2.8 & 1.9 & \code{[\allowbreak{}Start thinking]}，截断 \\
+\code{Qwen3-\allowbreak{}0.6B-\allowbreak{}Q5\_\allowbreak{}K\_\allowbreak{}M.gguf} & Q5\_K\_M & 6.8 & 4.2 & \code{[\allowbreak{}Start thinking]}，截断 \\
+\code{Qwen3-\allowbreak{}0.6B-\allowbreak{}Q8\_0.gguf} & Q8\_0 & 7.7 & 4.9 & \code{[\allowbreak{}Start thinking]}，截断 \\
+\code{qwen2.5-\allowbreak{}3b-\allowbreak{}instruct-\allowbreak{}q4\_k\_m.gguf} & Q4\_K\_M & 1.4 & 1.1 & 短答中文 \\
+\code{Qwen3-\allowbreak{}4B-\allowbreak{}Instruct-\allowbreak{}2507-\allowbreak{}Q4\_\allowbreak{}K\_\allowbreak{}M.gguf} & Q4\_K\_M & 1.1 & 0.9 & 另加 \code{-\allowbreak{}b\ \allowbreak{}256\ \allowbreak{}-\allowbreak{}ub\ \allowbreak{}128}；短答中文 \\
+\end{longtblr}
+\endgroup
+\par
+
+\vspace{-1pt}
+\noindent{\small （全部为 llama.cpp \code{b1-f5027fb}、\code{-\allowbreak{}n\ \allowbreak{}128\ \allowbreak{}-\allowbreak{}c\ \allowbreak{}2048\ \allowbreak{}-\allowbreak{}t\ \allowbreak{}4}、单轮 \code{请用一句话介绍你自己}，每模型单次运行；\code{MemAvailable\ \ensuremath{\approx}\ 3.6\ GB}。\code{Prompt t/s} 来自很短的 chat prompt，噪声大，不等同 E1/E2 的 \code{prefill\_us} 口径；逐模型元数据见 \code{experiments/\allowbreak{}results\_\allowbreak{}cpu\_\allowbreak{}qwen.csv}。）}\par
+
+
+\subsection{结果有效性与证据边界}
+
+综合上述实验，已由实测验证的主要结果包括：
+
+\begin{itemize}
+
+  \item 模型文件布局、字节数、校验和与打包公式一致；
+
+  \item 复位极性/AND 合并修复后系统可启动、加载、校验并完成 32 层执行；
+
+  \item DataMover 40 位地址修复后，修复版探针输出有限 logits、正确 argmax 与通顺英文；
+
+  \item 40 位生产版已完成综合实现与时序收敛（WNS +0.015 / WHS +0.010，DRC 0 Error），生产版 BOOT 已组装、写入 SD 卡并完成两轮板级对话验证（通顺英文、正常 \code{</s>}、整轮粗粒度生成速率约 4.10/4.23 tok/s）；
+
+  \item \code{[timing]} 分项计时可用且自洽：首轮实测 \code{encode\_us=363}、\code{prefill\_us=4,867,148}、\code{decode\_us=54,786,275}、\code{gen\_tokens=245}、\code{decode\_steps=244}、\code{decode\_tps=4.454}（n=1，\code{[实测]}）；\code{prefill\_\allowbreak{}us\ \allowbreak{}+\ \allowbreak{}decode\_\allowbreak{}us\ \allowbreak{}=\ \allowbreak{}Elapsed\ \allowbreak{}PS}；
+
+  \item 上下文上限 \code{maxToken=1024}：prompt n=31 的 Turn 1 在第 994 个生成 token 处回卷并退化为重复 \code{\textbackslash{}t}；\code{tools/\allowbreak{}tkz\_\allowbreak{}tokenize.py\ \allowbreak{}-\allowbreak{}-\allowbreak{}check} 与 4 条板级 prompt token 数完全一致；
+
+  \item prefill 流控修复 \code{[实测]}：\code{tokenIndex} 为无背压 Flow，RTL \code{queue(64)} 在连写 127 个 prefill token 时溢出挂起（BOOT \code{302C6699\ldots{}}）；PS 应用层每写入一个 token 后等待 \code{reg04[15:0]} tokenCnt 递增，BOOT \code{8A64A523\ldots{}} 上 E1 的 T128/T256/T512 全部通过，15/15 轮 \code{flag=ok}、\code{eos=1}、无超时；
+
+  \item E1 上下文扫描（表 28a）：decode 4.4627\ensuremath{\rightarrow}4.2987 tok/s（n=25\ensuremath{\rightarrow}487，中位 4.436），prefill 线性 \code{217,401.5·n\ \ensuremath{-}\ 337,035} \textmu{}s（R\textsuperscript{2}=0.99997）；
+
+  \item E2 主结果（表 28c）：60/60 轮 \code{flag=ok}、\code{eos=1}、无 prefill 超时；纯 decode 总体中位 4.458 tok/s（4.341–4.485），四类中位 short\_qa 4.472 / code 4.444 / reasoning 4.465 / long\_summary 4.369；长文摘要类 TTFT 中位 58.78 s；全部 \code{prompt+gen\ \ensuremath{\leq}479\ensuremath{\leq}1024}；
+
+  \item E3 300 MHz 稳定性：E2 四类各连续 15 轮（共 4 次上电、60 轮）decode 变异系数 0.18–0.60\%，首 3 轮 vs 末 3 轮漂移 \ensuremath{-}0.63\%\textasciitilde{}+0.54\%，无挂起、无 \code{LOAD} 错误；
+
+  \item 实验设计、prompt 集（\code{prompts\_e1.csv} 5 档 25–487 token、\code{prompts\_e2.csv} 20 条 15–329 token）、解析器（\code{tools/\allowbreak{}parse\_\allowbreak{}timing\_\allowbreak{}log.py\ \allowbreak{}-\allowbreak{}-\allowbreak{}selftest} 通过）与自动串口测试脚本（\code{tools/zcu102\_bench.ps1}）均已构建；\code{results\_e1.csv}（15 行）与 \code{results\_e2.csv}（60 行）已生成，E1/E2/E3 均已完成。
+
+\end{itemize}
+
+另有用户历史日志（\code{[文档]}，2025-05-29）记录同板 A53 CPU 上 llama.cpp 运行 Qwen2.5/Qwen3 0.5B–4B 的 prefill 1.1–8.5 t/s、decode 0.9–5.2 t/s（\S{}10.4 表 28e）；模型不同、单次无重复，仅作 B2 参考，未纳入主结果加速比。
+
+尚未完成或需要补充实验的内容包括：
+
+\begin{itemize}
+
+  \item 功耗（无功率计，\code{\ensuremath{\square}}）；
+
+  \item 290/280 MHz 降频版本输出（\code{\ensuremath{\square}}）。
+
+\end{itemize}
+
+\section{讨论}
+
+\subsection{设计权衡}
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 29}\quad 主要设计决策及其收益与代价。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[l,m,wd=2.039cm] Q[l,m,wd=4.153cm] Q[l,m,wd=4.699cm] Q[l,m,wd=4.474cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{决策}} & \textbf{\mbox{选择}} & \textbf{\mbox{收益}} & \textbf{\mbox{代价}/\allowbreak{}\mbox{限制}} \\
+存储架构 & PS-\allowbreak{}DDR-\allowbreak{}only & 容量满足 4.02~GB 模型布局，带宽 17.06–19.2~GB/\allowbreak{}s & 无法利用 PL DDR 分担；单通道访问 \\
+端口配置 & 4\ensuremath{\times}128-bit HP & 端口上限约 21.3~GB/\allowbreak{}s & 布线与时序压力较大；300~MHz 时序余量有限 \\
+器件资源 & 无 URAM & 降低资源假设 & KV/激活仅能使用 BRAM/分布式 RAM，容量受限 \\
+上下文长度 & 1024~token & 容量可控，KV 预留 264~MiB & 长 prompt 与长上下文多轮对话受限 \\
+推理模式 & 单轮（每轮~softReset） & 控制逻辑简单 & 多轮对话需重新 prefill \\
+Prefill & 复用 decode 数据通路 & 无需独立矩阵阵列 & 实测约 212–217~ms/\allowbreak{}token，长 prompt 的 TTFT 较长 \\
+设计策略 & 采用 EdgeLLM 单核整网数据流 RTL 与 AWQ/\allowbreak{}KV8 权重包 & 复用成熟数据流与量化格式，集中\mbox{验证} ZCU102 适配、\mbox{缺陷}与计时 & 受量化与结构硬编码限制，仅支持 LLaMA2-7B \\
+\end{longtblr}
+\endgroup
+\par
+
+\subsection{有效性与工程风险}
+
+\begin{itemize}
+
+  \item \textbf{性能结论的证据边界}：E1 在 25–487 token 上下文下的纯 decode 吞吐为 4.299–4.468 tok/s（中位 4.436 tok/s），E2 60 轮主结果中位为 4.458 tok/s（4.341–4.485 tok/s），E3 300 MHz 连续 15 轮的变异系数不超过 0.60\%；但 290/280 MHz 降频运行与功耗仍为 \code{\ensuremath{\square}}。生产版整轮粗粒度吞吐（4.10/4.23 tok/s）与串口 \code{tps} 包含 prompt 与 prefill 计数，不作为正式纯 decode 结论；E1/E2 的 \code{decode\_us} 仍包含低于 2\% 的 UART 打印开销。
+
+  \item \textbf{构建版本与可复现性}：生产版 40 位 bit/XSA 为 \code{1DCCEFA6\ldots{}}/\code{4B3E2BF4\ldots{}}；当前实验 BOOT 为 \code{8A64A523\ldots{}}（27,006,920 B，包含分项计时、长 prompt 支持与 prefill 写节流，已通过 E1/E2/E3），历史生产 BOOT \code{F370EEAC\ldots{}} 已完成板级验证；调试探针为 \code{5FDAEA4A\ldots{}}/\code{004F762A\ldots{}}/\code{4F825F4E\ldots{}}；本地 \code{sd/BOOT.bin} 仍为 225 MHz clock-test \code{A56390D5\ldots{}}；12-11 的 32 位旧比特流已弃用并归档。
+
+  \item \textbf{时序余量约束}：WNS 为 +0.015 ns、WHS 为 +0.010 ns；若板级运行不稳定，应优先重出 290/280 MHz 版本，不采用超频或放宽约束的做法。
+
+  \item \textbf{模型硬编码}：网络固定为 32 层、32 头与 32000 词表，且不支持 GQA；更换模型需重新生成权重包，并同步更新 \code{tensor/param\ tag} 与长度映射。
+
+  \item \textbf{URAM 隐式依赖}：\code{UGMul} 的 \code{URAM16x16384Fifo} 标注 \code{ram\_style="ultra"}，而 ZU9EG 不含 URAM，当前综合将其映射为 BRAM/分布式 RAM（URAM 利用率为 0）；更换器件或工具版本时需重新检查资源映射。
+
+  \item \textbf{功耗与能效未测}：本文未配置板级功率计，不给出能效结论，记为 \code{\ensuremath{\square}}。
+
+  \item \textbf{单板结果与构建环境的外推限制}：结论不自动外推至其他开发板或模型；\code{LLAMA300} 开发板曾出现存储介质可靠性问题，若 \code{LOAD1} 短读或 \code{BANK1\_SUM} 不一致需更换介质或重新写入模型文件；主机内存约 13.7 GB，并行 Vivado 任务可能导致内存不足，Vitis 工作区锁会阻断构建。
+
+\end{itemize}
+
+\subsection{局限性与后续工作}
+
+\begin{enumerate}
+
+  \item 重建并测试 290/280 MHz 比特流版本（需重新生成 bit/BOOT），补全 E3 降频稳定性对照，并保存原始串口日志与主机时间戳；
+
+  \item 使用 PMBus 或墙插功率计测量板级功耗，明确 DDR 实际工作频率（2133 或 2400 MT/s）与开发板版本；必要时提供关闭调试打印的正式版 BOOT 并复核 E2 结果是否受影响；
+
+  \item 若后续扩展模型或优化 prefill，需要重新评估 \code{DataPath\_xN} 参数化配置、权重打包格式、KV 容量预算与 64 深队列流控，并同步更新证据记录与产物哈希。
+
+\end{enumerate}
+
+\section{结论}
+
+本文在 ZCU102 平台上实现并评测了基于 EdgeLLM 整网数据流的 LLaMA2-7B 端侧推理系统。系统采用 PS 裸机控制与 PL 单核 \code{DataPath\_xN} 架构，使用 AWQ W4A16 g128 + KV8 模型包，将 4,024,909,824 B 的权重与 KV 预留空间映射到高/低两个 2 GiB DDR 区域，并在 4\ensuremath{\times}128-bit HP、40 位寻址与 300 MHz 时钟下运行。通过代码级分析，本文明确了 dense 2,128 B/行、sparse 2,176 B/行、8 KiB 页去交织、\code{AddressRemap}、KV8 量化（\code{scale=(max\ensuremath{-}min)/255}、32-bit \code{\{0,\ zero8,\ fp16\_scale\ensuremath{\times}4\}} 与 16-token pack）以及 128-lane FP16 乘加配合 FP32 scale/累加等关键机制，并核对了论文描述与当前 RTL 实现之间的对应关系。
+
+在工程实现方面，本文定位并修复了复位极性/AND 合并错误与 DataMover 32 位地址截断缺陷；修复版探针与 40 位生产版均通过板级正确性验证（\code{argmax=74af}、\code{decodeTk=29871}、通顺英文输出与正常 \code{</s>} 结束）。在分项计时与 64 深 \code{tokenIndex} 队列溢出修复的基础上，单轮纯 decode 吞吐为 4.454 tok/s；E1 上下文扫描 15/15 有效，纯 decode 吞吐为 4.299–4.468 tok/s（中位 4.436 tok/s），prefill 时间随上下文近似线性增长（约 217 ms/token），由权重与 KV 流量模型反推的有效带宽约 15.6 GB/s，与观测到的 3.67\% 上下文吞吐衰减一致 \code{[估算]}。E2 主结果（20 条 prompt \ensuremath{\times}3，60/60 有效）给出纯 decode 吞吐中位 4.458 tok/s（范围 4.341–4.485 tok/s）、四类负载中位 4.369–4.472 tok/s，长文摘要类 TTFT 中位 58.78 s；E3 300 MHz 稳定性测试中四类各连续 15 轮的 decode 变异系数为 0.18–0.60\%，无挂起或 LOAD 错误。
+
+本文研究的局限在于：290/280 MHz 降频运行与板级功耗尚未测试（\code{\ensuremath{\square}}）；1024-token 上下文限制与逐 token prefill（约 212–217 ms/token）是长上下文应用的主要性能瓶颈。
+
+\newpage
+
+\phantomsection
+
+\section*{参考文献}
+\addcontentsline{toc}{section}{参考文献}
+
+\noindent\hangindent=2.2em\hangafter=1 [1] A. Gallas, et al. \code{llama-fpga}: FPGA LLM inference implementation (EdgeLLM). GitHub repository, \code{https:/\allowbreak{}/\allowbreak{}github.com/\allowbreak{}adamgallas/\allowbreak{}llama-\allowbreak{}fpga}, commit \code{bdd9020}, 2026-07-30.\par\vspace{2pt}
+
+\noindent\hangindent=2.2em\hangafter=1 [2] J. Li, et al. Pushing up to the Limit of Memory Bandwidth and Capacity Utilization for Efficient LLM Decoding on Embedded FPGA. DATE 2025. arXiv:2502.10659v1.\par\vspace{2pt}
+
+\noindent\hangindent=2.2em\hangafter=1 [3] J. Li, et al. Hummingbird: A Smaller and Faster Large Language Model Accelerator on Embedded FPGA. ICCAD 2025. arXiv:2507.03308v2.\par\vspace{2pt}
+
+\noindent\hangindent=2.2em\hangafter=1 [4] LlamaF: FPGA acceleration for LLaMA-family models. arXiv:2409.11424v1.\par\vspace{2pt}
+
+\noindent\hangindent=2.2em\hangafter=1 [5] J. Lin, et al. AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration. arXiv:2306.00978.\par\vspace{2pt}
+
+\noindent\hangindent=2.2em\hangafter=1 [6] H. Touvron, et al. Llama 2: Open Foundation and Fine-Tuned Chat Models. arXiv:2307.09288.\par\vspace{2pt}
+
+\noindent\hangindent=2.2em\hangafter=1 [7] AMD/Xilinx. UG1182 ZCU102 Evaluation Board User Guide v1.6; UG1085 Zynq UltraScale+ MPSoC TRM v2.2; DS891 v1.9; DS925 v1.20; PG150.\par\vspace{2pt}
+
+\newpage
+
+\phantomsection
+
+\section*{附录 A：Tensor Tag 与 Param Tag 映射}
+\addcontentsline{toc}{section}{附录 A：Tensor Tag 与 Param Tag 映射}
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 A-1}\quad Tensor tag 定义（\code{LLaMA2\_\allowbreak{}7B.scala:62-\allowbreak{}105}）。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[c,m,wd=5.097cm] Q[l,m,wd=10.831cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{tensor tag} & \textbf{\mbox{含义}} \\
+0 / 1 / 2 & prefill token / last prefill token / decode token \\
+3 / 4 & attention LN 平方和 / LN 输出 \\
+5 / 6 / 7 & Q / K / V 投影 \\
+8 / 9 & Q RoPE / K RoPE \\
+10 / 11 & K 量化 / V 量化 \\
+12 / 13 & QK local / QK cache \\
+14 / 15 & softmax 输出 / QKV 合并 \\
+16 & attention 输出投影（attnO） \\
+17 / 18 / 19 & K no-\allowbreak{}attn / K no-\allowbreak{}attn RoPE / V no-\allowbreak{}attn \\
+20 / 21 & MLP LN 平方和 / LN 输出 \\
+22 / 23 & gate 投影 / gate filter \\
+24 / 25 / 26 & up 投影 / SiLU(gate)\ensuremath{\times}up / UG filter \\
+27 / 28 / 29 / 30 & predictor U/\allowbreak{}D 投影与 filter（当前配置关闭） \\
+31 & MLP 输出（down + 残差） \\
+32 / 34 / 35 & logits LN 平方和 / LN 输出 / logits 输出 \\
+\end{longtblr}
+\endgroup
+\par
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 A-2}\quad Param tag 定义（\code{LLaMA2\_\allowbreak{}7B.scala:30-\allowbreak{}60}）。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[c,m,wd=5.725cm] Q[l,m,wd=10.203cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{param tag} & \textbf{\mbox{含义}} \\
+3 & attention LN scale \\
+4 / 5 & Q / K 权重 \\
+6 & K cache \\
+7 & V 权重 \\
+8 & V cache \\
+9 / 10 & KV scale / KV zero \\
+11 & attnO 权重 \\
+12 & MLP LN scale \\
+13 / 14 & predictor U / D 权重 \\
+15 / 16 / 17 & gate / up / down 权重 \\
+18 / 19 & final LN / lm\_head 权重 \\
+\end{longtblr}
+\endgroup
+\par
+
+Tensor tag 与 Param tag 使用两套独立编号，不可混用；修改模型结构时必须同步维护两套映射。
+
+\phantomsection
+
+\section*{附录 B：缩略语与术语}
+\addcontentsline{toc}{section}{附录 B：缩略语与术语}
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 B-1}\quad 缩略语与术语。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[l,m,wd=2.927cm] Q[l,m,wd=13.000cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{术语}} & \textbf{\mbox{含义}} \\
+prefill & 将 prompt 的各 token 依次送入网络，建立 KV cache \\
+decode & 自回归生成阶段，每步读取权重与 KV cache 并输出一个~token \\
+TTFT & Time To First Token，首 token 延迟 \\
+W4A16 & 权重 4-bit、激活 16-bit 的量化格式 \\
+g128 & 每 128~个权重共享一组 scale/\allowbreak{}zero \\
+KV8 & K/\allowbreak{}V cache 量化到 8-bit \\
+HP & ZynqMP PS 高性能 AXI 从口（S\_AXI\_HP） \\
+OOC & Out-\allowbreak{}of-\allowbreak{}Context 综合 \\
+WNS/\allowbreak{}WHS & 最差建立/\allowbreak{}保持时间裕量 \\
+\end{longtblr}
+\endgroup
+\par
+
+\phantomsection
+
+\section*{附录 C：实验产物与复现证据}
+\addcontentsline{toc}{section}{附录 C：实验产物与复现证据}
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 C-1}\quad 构建产物、板级实验与设计记录。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\footnotesize
+\begin{longtblr}{colspec={Q[l,m,wd=3.599cm] Q[l,m,wd=4.099cm] Q[l,m,wd=7.948cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{证据}} & \textbf{\mbox{路径}/\allowbreak{}\mbox{命令}} & \textbf{\mbox{结果}} \\
+生产版 40 位比特流 & \code{build/\allowbreak{}export/\allowbreak{}edgellm\_\allowbreak{}300mhz.bit} & 26,510,998~B，MD5 \code{1DCCEFA65092BE4E8746F5E0302423EE}；WNS +0.015 / WHS +0.010；xci 40/\allowbreak{}40；DRC 0 Error \\
+生产版 40 位 XSA & \code{build/\allowbreak{}export/\allowbreak{}edgellm\_\allowbreak{}300mhz.xsa} & 4,641,969~B，MD5 \code{4B3E2BF49B4FF7AF45ECF5AB67AECAE5} \\
+生产版 40 位 BOOT & \code{edgellm/\allowbreak{}zcu102\_\allowbreak{}app/\allowbreak{}out/\allowbreak{}BOOT.bin} & \code{8A64A523\ldots{}} 27,006,920~B（计时拆分+长 prompt+prefill \mbox{流控}，当前，已写入 \code{LLAMA300} \mbox{开发板}并完成 E1 15~轮与 E2 60~轮）；\code{F370EEAC\ldots{}} 27,002,824~B（已写入 \code{LLAMA300} 并两轮板级\mbox{验证}）；\code{31B7E2B8\ldots{}} 27,006,920~B（计时拆分首版，已板级\mbox{验证}）；\code{302C6699\ldots{}} 27,006,920~B（计时拆分 + \code{MAX\_\allowbreak{}PROMPT\_\allowbreak{}LEN=\allowbreak{}2048}，历史：>64~token 挂起） \\
+\mbox{修复版}\mbox{探针}比特流 & \code{build/\allowbreak{}llama2-\allowbreak{}7b/\allowbreak{}vivado/\allowbreak{}edgellm\_\allowbreak{}dbg\_\allowbreak{}bd/\allowbreak{}edgellm\_\allowbreak{}dbg\_\allowbreak{}300mhz.bit} & 26,510,998~B，MD5 \code{5FDAEA4AEBB7A26DEA6408CECF8B2F17}；WNS +0.013 / WHS +0.010 \\
+\mbox{修复版}\mbox{探针} XSA & \code{build/\allowbreak{}llama2-\allowbreak{}7b/\allowbreak{}vivado/\allowbreak{}edgellm\_\allowbreak{}dbg\_\allowbreak{}bd} & 4,611,810~B，MD5 \code{004F762A593EB241A7E842D98F994D92} \\
+\mbox{修复版}\mbox{探针} BOOT & \code{build/\allowbreak{}llama2-\allowbreak{}7b/\allowbreak{}baremetal/\allowbreak{}out\_\allowbreak{}dbg/\allowbreak{}BOOT.bin} & 27,002,824~B，MD5 \code{4F825F4E2E4531035315A5520EADBC5F}；2026-12-15 板级\mbox{验证}通过 \\
+应用 ELF & \code{edgellm/\allowbreak{}zcu102\_\allowbreak{}app/\allowbreak{}ws/\allowbreak{}zcu102\_\allowbreak{}edgellm\_\allowbreak{}app/\allowbreak{}build/\allowbreak{}zcu102\_\allowbreak{}edgellm\_\allowbreak{}app.elf} & \code{39F52C36\ldots{}} 674,280~B（\mbox{探针}读取版）；\code{840E9D4B\ldots{}} 678,776~B（\code{[timing]}）；\code{CBCA4822\ldots{}} 678,776~B（+\code{MAX\_\allowbreak{}PROMPT\_\allowbreak{}LEN=\allowbreak{}2048}）；\code{D1B12617\ldots{}} 678,880~B（+prefill \mbox{流控}，当前） \\
+实验设计/\allowbreak{}记录/\allowbreak{}工具 & \code{docs/\allowbreak{}report/\allowbreak{}experiments/}、\code{tools/} & \code{DESIGN.md}、\code{E-\allowbreak{}2026-\allowbreak{}12-\allowbreak{}15-\allowbreak{}timing-\allowbreak{}split.md}、\code{prompts\_\allowbreak{}e1.csv}、\code{prompts\_\allowbreak{}e2.csv}、\code{results\_\allowbreak{}e1.csv}、\code{results\_\allowbreak{}e2.csv}；\code{tkz\_\allowbreak{}tokenize.py\ \allowbreak{}-\allowbreak{}-\allowbreak{}check} PASSED、\code{parse\_\allowbreak{}timing\_\allowbreak{}log.py\ \allowbreak{}-\allowbreak{}-\allowbreak{}selftest} PASSED、\code{zcu102\_\allowbreak{}bench.ps1}；E1 15~轮、E2 60~轮、E3 300~MHz 完成 \\
+本地 clock-\allowbreak{}test BOOT & \code{edgellm/\allowbreak{}zcu102\_\allowbreak{}app/\allowbreak{}sd/\allowbreak{}BOOT.bin} & 27,002,824~B，MD5 \code{A56390D57282B342F07AF7D6F7B4A8A7}；225~MHz 调试\mbox{镜像} \\
+历史 12-11 生产版 bit/\allowbreak{}XSA & \code{build/\allowbreak{}export/} 旧产物（\mbox{归档}） & bit 26,510,998~B，MD5 \code{36F244B5E6D07EE92FD407B133AC5473}；XSA 4,625,037~B，MD5 \code{6E5A1B23CFC9DA5157F5B634FE24A97B}；32 位地址已弃用 \\
+\mbox{修复}前\mbox{探针}（历史） & \code{PROGRESS.md} / 调试网表 & bit \code{7298DFCA\ldots{}}，WNS +0.020 / WHS +0.004；板级 logits 全 \code{7e00}（FP16 qNaN） \\
+板级启动（2026-12-14） & \code{PROGRESS.md}；串口 & \code{Turn:\ 0}；\code{LOAD0/1} 读满；\code{BANK\_SUM} 一致；\code{maxLayer=31} \\
+板级输出（\mbox{修复版}\mbox{探针}，2026-12-15） & \code{PROGRESS.md}；\code{LLAMA300} \mbox{开发板}串口 & \code{[\allowbreak{}dbg\ \allowbreak{}logits\ \allowbreak{}c407\ \allowbreak{}c38f\ \allowbreak{}444d\ \allowbreak{}c107\ \allowbreak{}argmax=\allowbreak{}74af]}、\code{decodeTk=\allowbreak{}29871}、通顺英文；\code{tps\ensuremath{\approx}4.64}（整轮粗粒度） \\
+板级输出（生产版，2026-12-15） & \code{PROGRESS.md}；\code{LLAMA300} \mbox{开发板}串口 & Turn 0/\allowbreak{}1 通顺英文、\mbox{正常} \code{</s>}；\code{Elapsed\ PS} 59,741,533 / 146,211,818 \textmu{}s；\code{total\ token} 268 / 642；生成约 4.10 / 4.23 tok/\allowbreak{}s（整轮粗粒度，含 prompt/\allowbreak{}prefill）；生产网表 \code{0x28–0x38} 读 0 属\mbox{正常} \\
+分项计时（计时拆分版，2026-12-15 晚） & \code{experiments/\allowbreak{}E-\allowbreak{}2026-\allowbreak{}12-\allowbreak{}15-\allowbreak{}timing-\allowbreak{}split.md}；\code{LLAMA300} \mbox{开发板}串口 & BOOT \code{31B7E2B8\ldots{}}；Turn 0 \code{[\allowbreak{}timing]\ \allowbreak{}encode\_\allowbreak{}us=\allowbreak{}363\ \allowbreak{}prefill\_\allowbreak{}us=\allowbreak{}4867148\ \allowbreak{}decode\_\allowbreak{}us=\allowbreak{}54786275\ \allowbreak{}prompt\_\allowbreak{}tokens=\allowbreak{}23\ \allowbreak{}gen\_\allowbreak{}tokens=\allowbreak{}245\ \allowbreak{}decode\_\allowbreak{}steps=\allowbreak{}244\ \allowbreak{}prefill\_\allowbreak{}tps=\allowbreak{}4.726\ \allowbreak{}decode\_\allowbreak{}tps=\allowbreak{}4.454}；Turn 1（n=31）在约 993~token 后触 1024 上下文上限输出 \code{\textbackslash{}t} \\
+E1 首轮与 64 深队列挂起（2026-12-15 17:52–18:05，BOOT \code{302C6699\ldots{}}） & \code{experiments/\allowbreak{}E-\allowbreak{}2026-\allowbreak{}12-\allowbreak{}15-\allowbreak{}timing-\allowbreak{}split.md} \S{}5；\code{logs/\allowbreak{}serial-\allowbreak{}bench-\allowbreak{}20261215-\allowbreak{}175200.log} & T24/\allowbreak{}T55 \mbox{正常}（decode 4.474/\allowbreak{}4.470 tok/\allowbreak{}s）；T128（n=127）在 \code{[\allowbreak{}dbg\ \allowbreak{}prompt\ \allowbreak{}n=\allowbreak{}127]} 后挂起；\mbox{修复}前 ELF/\allowbreak{}BOOT 为 \code{CBCA4822\ldots{}}/\code{302C6699\ldots{}}，根因与 PS 侧 prefill \mbox{流控}\mbox{修复}见 \S{}7.5、\S{}10.1 \\
+E1 上下文扫描（2026-12-15 18:22–18:36，\mbox{流控}版 BOOT \code{8A64A523\ldots{}}） & \code{experiments/\allowbreak{}E-\allowbreak{}2026-\allowbreak{}12-\allowbreak{}15-\allowbreak{}timing-\allowbreak{}split.md} \S{}6；\code{experiments/\allowbreak{}results\_\allowbreak{}e1.csv}；\code{logs/\allowbreak{}serial-\allowbreak{}bench-\allowbreak{}20261215-\allowbreak{}182202.log} & 5~档 \ensuremath{\times}3=15~轮全部 \code{flag=ok}、\code{eos=1}、无 prefill 超时；decode 4.299–4.468 tok/\allowbreak{}s（中位 4.436）；prefill 5.309–105.709~s；T128/\allowbreak{}T256/\allowbreak{}T512 挂起已\mbox{修复} \\
+E2 主结果 / E3 \mbox{稳定}性（2026-12-15 19:29–20:36，BOOT \code{8A64A523\ldots{}}） & \code{experiments/\allowbreak{}E-\allowbreak{}2026-\allowbreak{}12-\allowbreak{}15-\allowbreak{}timing-\allowbreak{}split.md} \S{}7–\S{}8；\code{experiments/\allowbreak{}results\_\allowbreak{}e2.csv}；\code{logs/\allowbreak{}serial-\allowbreak{}bench-\allowbreak{}20261215-\allowbreak{}\{\allowbreak{}192920,\allowbreak{}194358,\allowbreak{}200454,\allowbreak{}201618\}.log} & 4 类 \ensuremath{\times}5~条 \ensuremath{\times}3=60~轮全部 \code{flag=ok}、\code{eos=1}、无 prefill 超时；decode 中位 4.458 tok/\allowbreak{}s（4.341–4.485），四类中位 4.369–4.472；long\_summary TTFT 中位 58.780~s；E3 300~MHz 四类各连续 15~轮~CV \ensuremath{\leq}0.60\%、无挂起 \\
+A53 CPU 小模型参考（B2，2025-05-29 用户历史日志） & \code{experiments/\allowbreak{}results\_\allowbreak{}cpu\_\allowbreak{}qwen.csv}；\code{logs/\allowbreak{}cpu-\allowbreak{}qwen-\allowbreak{}sweep-\allowbreak{}20250529-\allowbreak{}191040.log} & llama.cpp \code{b1-f5027fb}，Qwen2.5/Qwen3 0.5B–4B 共 8 模型，prefill 1.1–8.5 t/s、decode 0.9–5.2 t/s；单次、无重复、模型不同仅参考（\S{}10.4 表 28e） \\
+\end{longtblr}
+\endgroup
+\par
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 C-2}\quad 模型文件校验和。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\scriptsize
+\begin{longtblr}{colspec={Q[l,m,wd=2.111cm] Q[c,m,wd=2.258cm] Q[c,m,wd=5.498cm] Q[l,m,wd=5.498cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{文件}} & \textbf{\mbox{字节}} & \textbf{MD5} & \textbf{SHA256} \\
+\code{llama0.bin} & 2,109,472,768 & \code{D79DA1E385CD161E\allowbreak{}BE546D4C2483175A} & \code{45BB125D50787BADCC6DF8\allowbreak{}5FD99CE499EA3A43E160DC\allowbreak{}EE4D736F6FA1B5C2C093} \\
+\code{llama1.bin} & 1,915,437,056 & \code{7FC8F0AC489B80B1\allowbreak{}31268889A531D677} & \code{7E947C152EF71DE1128248\allowbreak{}C25A5BDA18C652E9356A3E\allowbreak{}D00C0953EA17AD294AFE} \\
+\code{tkz.bin} & 433,869 & \code{C5A4F2F24B728689\allowbreak{}A3C4F9E4F79D5112} & \code{50A52EF822EE9E83DE5CE9\allowbreak{}D0BE0A025A773D019437F5\allowbreak{}8B5FF9DCAFB063ECE361} \\
+\end{longtblr}
+\endgroup
+\par
+
+\phantomsection
+
+\section*{附录 D：实验平台部署与运行检查}
+\addcontentsline{toc}{section}{附录 D：实验平台部署与运行检查}
+
+\textbf{实验平台配置与部署要点}：使用容量不小于 16 GB 的 SD 卡，MBR 单分区 FAT32；根目录存放 \code{BOOT.bin}、\code{llama0.bin}、\code{llama1.bin}、\code{tkz.bin}；卡插入 J100 卡槽；SW6[4:1] 置为 \code{1110}（仅 1 号 ON）；串口接 J83 CP2108 port0（115200 8N1）；电源接 J52（12 V）。上电后等待 FSBL 清零 \code{.bss}（约数十秒），直至出现 \code{Hello\ World} 与 \code{Turn:\ 0}；实验前核对 \code{BOOT.bin}/比特流 MD5、SW6 位置与开发板版本。
+
+\par\needspace{5\baselineskip}
+{\small\noindent\parbox{16.55cm}{\centering\textbf{表 D-1}\quad 常见现象与检查顺序。\par}\par}
+\vspace{3pt}
+\noindent
+\begingroup
+\small
+\begin{longtblr}{colspec={Q[l,m,wd=6.272cm] Q[l,m,wd=9.655cm]},
+  hlines={0.35pt,rulegray},
+  vlines={0.35pt,rulegray},
+  hline{1,Z}={0.8pt,accent},
+  hline{2}={0.55pt,accent},
+  vline{1,Z}={0.8pt,accent},
+  row{1}={bg=headerfill},
+  rowhead=1,
+  colsep=4pt,
+  rowsep=2.2pt
+}
+\textbf{\mbox{现象}} & \textbf{\mbox{检查项}} \\
+串口无输出 & J83 port0、115200 8N1、SW6 拨码、J100 卡槽 \\
+有 FSBL 输出但未出现 \code{Hello\ World} & ELF 是否在 BOOT 中、BSS 清零是否仍在运行 \\
+输出 \code{High\ \allowbreak{}DDR\ \allowbreak{}probe\ \allowbreak{}OK} 后停止运行 & 复位极性与 AND/\allowbreak{}OR 配置、\code{S00\_ACLK}、比特流是否为 300~MHz \mbox{修复版} \\
+\code{77} 读回值不正确 & AXI-\allowbreak{}Lite 基址、地址译码、BD range 设置 \\
+写入 \code{77} 后挂起 & FATFS 挂载、模型文件名与大小写、SD 分区 \\
+停留在 \code{Loading...} & 模型四件是否在根目录、是否为 FAT32 单分区 \\
+\code{Turn:\ 0} 后输出大量 \code{<unk>} 或 argmax 恒为 0 & 确认未使用 32 位地址旧比特流或 225~MHz clock-\allowbreak{}test \mbox{镜像}；应使用 40 位\mbox{修复版}（实验 \code{8A64A523\ldots{}}、生产 \code{F370EEAC\ldots{}} 或\mbox{探针} \code{4F825F4E\ldots{}}） \\
+运行一段时间后挂起 & 300~MHz 时序余量、散热与供电；先测试降频版本，不超频 \\
+\code{LOAD1} 短读或 \code{BANK1\_SUM} 不一致 & SD 卡介质可靠性；更换卡或重新写入四件后复核 MD5 \\
+\end{longtblr}
+\endgroup
+\par
+
+\end{document}
