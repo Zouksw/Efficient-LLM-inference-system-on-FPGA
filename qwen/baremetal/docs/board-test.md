@@ -3,7 +3,8 @@
 > 状态：2026-12-14 20:1x 已把五件套写入 `ZCU102` 16 GB 卡（FAT32，读卡器 `I:`），
 > 卡上 MD5 与 `bootgen -read` 分区均已复核；20:5x 首次上板，FSBL/应用启动到
 > `axi_base=0x1000000000` 后挂死（`softReset` 极性，见 §4.1）。修复版
-> `qwen_270mhz_resetfix.bit` 尚未产出；重建脚本已修正，按用户要求暂不重跑。
+> `qwen_270mhz_resetfix.bit/.xsa` 已于 2026-12-15 产出（WNS +0.186 / WHS +0.010），
+> 并已生成 resetfix `BOOT.bin`（MD5 `79E907BB…`）写入 `I:`（`ZCU102`）卡，待上板。
 > **尚无有效 token 输出。**
 
 ## 1. 卡上内容
@@ -64,7 +65,7 @@ QWEN_RT_DONE tokens=<n> ms=<t> reason=<eos|limit>
 |---|---|
 | 无任何输出 | J83 port0/COM9、115200、SW6、J100、12 V |
 | 停在 FSBL/`High DDR probe OK` 前 | 比特流 270 MHz 是否装进 BOOT、FSBL 是否 qwen270 平台 |
-| 打印 `axi_base=0x1000000000` 后卡死 | **2026-12-14 实测**：Qwen 网表 `softReset` 高有效，BD 却按低有效 AND；`proc_sys_reset_0` 一直复位 AXI-Lite。修复版 `qwen_270mhz_resetfix.bit` 尚未产出；`rebuild_reset_fix_qwen.tcl` 已修正 `disconnect_bd_net` 参数，待重跑（见 `qwen/edgellm/docs/bringup-plan.md` §7） |
+| 打印 `axi_base=0x1000000000` 后卡死 | **2026-12-14 实测**：Qwen 网表 `softReset` 高有效，BD 却按低有效 AND；`proc_sys_reset_0` 一直复位 AXI-Lite。修复版 `qwen_270mhz_resetfix.bit` 已于 2026-12-15 产出；用 `finalize_card.ps1` 显式 `-Bit/-Xsa/-Platform/-BitLog` 出卡（见 `qwen/edgellm/docs/bringup-plan.md` §7）。若仍挂，先确认 BOOT 里的 bit 确是 resetfix（`bootgen -read`） |
 | `QWEN_RT_FAIL reason=axi_probe` | PL 未配置/时钟未起/AXI-Lite 基址 `0x1000000000` |
 | `reason=fatfs_mount` | 卡是否 FAT32 单分区、根目录五件 |
 | `reason=load_core0/1` | 文件名/LFN、`qwen_core0/1.bin` 大小、FAT 读错误 |
@@ -95,11 +96,16 @@ axi_base=0x1000000000          <- 停在这里，magic 不出现
   `datapath_0/S00_ARESETN=0`，AXI-Lite 不响应。
 - 修复：BD 加 `util_vector_logic_1`（NOT）再 AND；RTL 不动。
   重建脚本 `qwen/edgellm/scripts/rebuild_reset_fix_qwen.tcl`。首跑
-  （21:00–21:23）在 `disconnect_bd_net -net ...` 上报 `ERROR: [Common 17-158]
-  'net' can only be specified once`，未进综合；脚本已改为
-  `disconnect_bd_net <net> <pin>`，**尚未重跑**。
+  （2026-12-14 21:00–21:23）在 `disconnect_bd_net -net ...` 上报
+  `ERROR: [Common 17-158] 'net' can only be specified once`；第二次启动的
+  shell 30 s 超时被杀，Vivado 残留卡在 `wait_on_run synth_1`（NOT 的 OOC
+  run 停在 `Queued...`）。脚本改为幂等并 reset 该 OOC run 后，2026-12-15
+  11:54–14:05 跑完：`QWEN_RESULT=OK`、`QWEN_TIMING_MET=1 wns=0.186
+  whs=0.010`，输出 `qwen_270mhz_resetfix.bit`（MD5 `AE9EAECA…`）与
+  `.xsa`（MD5 `2084B4BE…`）；日志
+  `build/qwen3-8b/baremetal/qwen_bit270_resetfix.log`。
 
-### 修复版重建与验收（待跑）
+### 修复版重建与验收（bit/XSA 已出并写卡，待上板）
 
 重建脚本约需 8 GB 内存，不要和其他 Vivado 构建并行：
 
@@ -107,9 +113,17 @@ axi_base=0x1000000000          <- 停在这里，magic 不出现
 vivado -mode batch -source qwen\edgellm\scripts\rebuild_reset_fix_qwen.tcl
 ```
 
-期望日志：`QWEN_PATCH bd_validated`、`QWEN_TIMING_MET=1`、`QWEN_RESULT=OK`；
-输出 `qwen_270mhz_resetfix.bit/.xsa`。重出 `BOOT.bin` 时必须显式传
-`-Bit ...qwen_270mhz_resetfix.bit`，不能回退到 LLaMA 比特流。
+已见日志：`QWEN_PATCH_ALREADY_APPLIED`、`QWEN_PATCH_RSTPOL ... =0`、
+`QWEN_SYNTH/IMPL ... 100%`、`QWEN_TIMING_MET=1`、`QWEN_RESULT=OK`；
+已输出 `qwen_270mhz_resetfix.bit/.xsa`。
+
+2026-12-15 已出卡并写卡：`finalize_card.ps1` → 平台 `zcu102_qwen270_resetfix`、
+ELF 680,880 B、`BOOT.bin` 26,961,864 B MD5 `79E907BB34FBF8061503CD790BEA9F8A`
+（`bootgen -read` 分区 `fsbl.elf.0`、`qwen_270mhz_resetfix.bit.0`、
+`qwen_dp.elf.0`）、暂存 `build/sd_candidate/qwen_dp_resetfix`；`I:` 卡上
+`BOOT.bin` 已替换并复核 MD5，其余四件卡上 MD5 与新暂存一致。
+重出 `BOOT.bin` 时必须显式传 `-Bit/-Xsa/-Platform/-BitLog`（见
+`qwen/edgellm/docs/bringup-plan.md` §7），不能回退到旧 bit 或 LLaMA 比特流。
 
 板上先看 `magic`：
 

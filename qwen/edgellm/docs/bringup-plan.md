@@ -1,9 +1,10 @@
 # Qwen3-8B EdgeLLM 上板方案（ZCU102，270 MHz）
 
-> 状态：2026-12-14。范围只有 `qwen/edgellm` 这条 Qwen3-8B fork，不改 LLaMA2-7B
-> 主线。270 MHz 比特流（复位 bug 版）、五件套卡和首次上板已完成；板上停在
-> `axi_base=0x1000000000`，根因是 `softReset` 极性。BD 修复已写好，增量重建
-> 脚本已修正但**尚未重跑**。当前没有有效 token、吞吐或精度数据。
+> 状态：2026-12-15。范围只有 `qwen/edgellm` 这条 Qwen3-8B fork，不改 LLaMA2-7B
+> 主线。270 MHz 旧比特流（复位 bug 版）、五件套卡和首次上板已完成；板上停在
+> `axi_base=0x1000000000`，根因是 `softReset` 极性。BD 修复已写好，复位修复版
+> `qwen_270mhz_resetfix.bit/.xsa` 已于 2026-12-15 产出（WNS +0.186 / WHS +0.010），
+> **尚未出卡/上板**。当前没有有效 token、吞吐或精度数据。
 
 ## 1. 目标与边界
 
@@ -73,12 +74,19 @@ cap 不变。AXI-Lite 控制窗仍在 `0x1000_0000_0000`。
 | 网表 | `DataPath_xN.v` 4,253,230 B，sha256 `698D5BA4…B90A7` |
 | 270 MHz 比特流 | 26,510,995 B，MD5 `A9EB73BFE50FC57292B625ED1DDAE2E9`；WNS +0.186 / WHS +0.010 |
 | 270 MHz XSA | 7,468,798 B，MD5 `E83C4A662D16CB6BE4E58ACCC3EC4D58` |
-| 平台 | `zcu102_qwen270`（`qwen/baremetal/ws/zcu102_qwen270`） |
-| 应用 ELF | 680,040 B（`qwen/baremetal/ws/zcu102_qwen270/qwen_dp/build/qwen_dp.elf`） |
-| `BOOT.bin` | 26,961,864 B，MD5 `BC517F78DFA67DB4100505AAE1D87E25`；分区 `fsbl.elf.0`、`qwen_270mhz.bit.0`、`qwen_dp.elf.0` |
-| 卡五件 | `BOOT.bin` 26,961,864 B + `qwen_core0.bin` 2,032,594,944 B / `qwen_core1.bin` 2,032,594,944 B / `qwen_embed_fp16.bin` 1,244,659,712 B / `tokenizer.bin` 4,263,377 B；2026-12-14 20:1x 写入 `ZCU102` 16 GB FAT32 卡，五件 MD5 复核通过 |
+| **复位修复 bit**（2026-12-15） | `qwen_270mhz_resetfix.bit` 26,510,995 B，MD5 `AE9EAECAA445EF8638C149EB708E5210`，SHA256 `204CE9C9…ECC1`；WNS +0.186 / WHS +0.010（`QWEN_TIMING_MET=1`） |
+| **复位修复 XSA**（2026-12-15） | `qwen_270mhz_resetfix.xsa` 7,468,940 B，MD5 `2084B4BE395ECCF1AA3FB0F487371376`；hwh 含 `util_vector_logic_1`（NOT），`C_EXT_RESET_HIGH=0` |
+| **复位修复平台** | `zcu102_qwen270_resetfix`（`qwen/baremetal/ws/zcu102_qwen270_resetfix`） |
+| **复位修复应用 ELF** | 680,880 B（`qwen/baremetal/ws/zcu102_qwen270_resetfix/qwen_dp/build/qwen_dp.elf`） |
+| **复位修复 `BOOT.bin`** | 26,961,864 B，MD5 `79E907BB34FBF8061503CD790BEA9F8A`；`bootgen -read` 分区 `fsbl.elf.0`、`qwen_270mhz_resetfix.bit.0`、`qwen_dp.elf.0` |
+| **复位修复暂存/写卡** | `build/sd_candidate/qwen_dp_resetfix`（5 件 + `MD5SUMS.txt`）；2026-12-15 已把新 `BOOT.bin` 写入 `I:`（`ZCU102`）卡并复核卡上 MD5；其余四件卡上 MD5 与新暂存一致（未重写） |
+| 平台（旧卡） | `zcu102_qwen270`（`qwen/baremetal/ws/zcu102_qwen270`） |
+| 应用 ELF（旧卡） | 680,040 B（`qwen/baremetal/ws/zcu102_qwen270/qwen_dp/build/qwen_dp.elf`） |
+| `BOOT.bin`（旧卡） | 26,961,864 B，MD5 `BC517F78DFA67DB4100505AAE1D87E25`；分区 `fsbl.elf.0`、`qwen_270mhz.bit.0`、`qwen_dp.elf.0`；已被 resetfix BOOT 覆盖 |
+| 卡五件 | `BOOT.bin` 26,961,864 B + `qwen_core0.bin` 2,032,594,944 B / `qwen_core1.bin` 2,032,594,944 B / `qwen_embed_fp16.bin` 1,244,659,712 B / `tokenizer.bin` 4,263,377 B；2026-12-14 20:1x 写入 `ZCU102` 16 GB FAT32 卡，2026-12-15 替换 `BOOT.bin` 后卡上 MD5 复核通过 |
 
-规范副本在 `build/sd_candidate/qwen_dp/`。**不要**使用
+规范副本在 `build/sd_candidate/qwen_dp_resetfix/`（resetfix 卡）；`build/sd_candidate/qwen_dp/`
+是 2026-12-14 的旧卡。**不要**使用
 `qwen_300mhz.bit`（WNS −0.167）、`qwen_300mhz.xsa`、平台 `zcu102_qwen40` 或
 pre-synthesis 的 `qwen_bd.xsa`。
 
@@ -108,8 +116,37 @@ axi_base=0x1000000000          <- 停在这里，magic=77 不出现
 `qwen_bd_datapath_0_0_synth_1` 的 DCP，只重跑 BD 顶层 synth/impl，输出
 `qwen_270mhz_resetfix.bit/.xsa`。2026-12-14 21:00–21:23 首跑在
 `disconnect_bd_net -net <net> <pin>` 上报 `ERROR: [Common 17-158] 'net' can
-only be specified once`，未进综合；脚本已改为 `disconnect_bd_net <net> <pin>`，
-**尚未重跑**。
+only be specified once`；2026-12-14 23:52 第二次启动的 shell 30 s 超时被杀，
+Vivado 残留卡在 `wait_on_run synth_1`（新 NOT IP 的 OOC run 停在 `Queued...`，
+没有 `runme.log`）。2026-12-15 11:54 再次启动（脚本已幂等：检测到
+`QWEN_PATCH_ALREADY_APPLIED`、reset 了 `Queued` 的 NOT OOC run），13:51
+impl 完成、14:02 写出 bit，`QWEN_RESULT=OK`；日志
+`build/qwen3-8b/baremetal/qwen_bit270_resetfix.log` 含
+`QWEN_PATCH_RSTPOL ...=0`、`QWEN_SYNTH/IMPL ... 100%`、
+`QWEN_TIMING_MET=1 wns=0.186 whs=0.010`。XSA 内嵌 bit 与独立 bit 仅差
+5 字节头部时间戳（payload 相同；XSA 内 MD5 `B9D39769…`）；出卡用独立
+`qwen_270mhz_resetfix.bit`。**尚未出卡/上板。**
+
+### 5.1 2026-12-14 审计：其他会让重跑/出卡出错的缺陷（已修）
+
+复位极性不是唯一问题。下面这些都不改 RTL，但会让“再跑一次”得到错误产物、
+选不中修复版，或让文档与 40 位地址图冲突：
+
+| # | 位置 | 缺陷 | 证据 | 修复 |
+|---|---|---|---|---|
+| A1 | `qwen/edgellm/scripts/rebuild_reset_fix_qwen.tcl` 旧网表断开段 | 旧网表 `datapath_0_softReset` 同时连接 `datapath_0/softReset` 与 `util_vector_logic_0/Op1`；旧脚本只断开 `Op1`，随后 `connect_bd_net` 仍看到 `softReset` 已连接，重跑会再次失败 | `qwen_bd.bd` 的 `datapath_0_softReset.ports` 有两项 | `disconnect_bd_net $n {*}$old_pins` 断开全部 pin |
+| A2 | 同上 impl 段 | `reset_run impl_1` 会删掉 `impl_1/qwen_bd_wrapper_routed.dcp`；脚本在 reset 之后才 `file exists`，增量 checkpoint 永远不存在，退化为全量 place+route | Vivado run 目录语义 | reset 前 `file copy` 到 `archive_pre_resetfix/`，再设 `incremental_checkpoint` |
+| A3 | 同上 BD 补丁段 | 只假设 `util_vector_logic_0` 是 AND、`C_EXT_RESET_HIGH=0`，没有读回校验；`C_EXT_RESET_HIGH` 在 2026.1 是只读（BD 41-737），`set_property` 被忽略 | `qwen_bd_build.log` 的 `CRITICAL WARNING: [BD 41-737]`；hwh `C_EXT_RESET_HIGH=0` | 读回 `C_OPERATION=and`、`C_SIZE=1`、`C_EXT_RESET_HIGH=0`，不符即 `error` |
+| A4 | `qwen/baremetal/scripts/finalize_card.ps1` 参数段 | 只按 `-Mhz` 拼 `qwen_270mhz.bit/.xsa`，没有 `-Bit/-Xsa` 覆盖；复位修复版 `qwen_270mhz_resetfix.bit` 永远选不中，脚本会围绕旧坏 bit 重出卡 | 旧实现第 42-43 行 | 加 `-Bit/-Xsa/-Platform`；复位修复卡显式传 resetfix 路径 |
+| A5 | 同上 timing gate | 只看日志里有没有 `QWEN_TIMING_MET=1`，旧 `qwen_bit270.log` 可给新 bit 放行 | 旧实现 | 日志 mtime 必须 ≥ bit mtime，否则 fail（`-Force` 仅用于已知坏实验） |
+| A6 | `qwen/baremetal/scripts/create_platform_dp.py` 默认值 | 默认 XSA 是 `build/export/edgellm_bd.xsa`（LLaMA 网表），平台名/工作区是旧的 `zcu102_qwen_dp`；不带 `ZCU102_XSA` 会建出 LLaMA 平台 | 脚本第 9-10、32-34 行旧默认 | 默认改为 `qwen_270mhz.xsa` + `zcu102_qwen270` |
+| A7 | `qwen/baremetal/scripts/create_app_dp.py` 默认值 | 文档/默认平台仍是 `zcu102_qwen_dp` 与 `edgellm_bd.xsa` | 脚本第 5-6、35-36 行旧默认 | 同步为 `zcu102_qwen270` / `qwen_270mhz.xsa` |
+| A8 | `lscript_dp.ld`、`qwen_dp_main.c`、`make_boot_bin_dp.ps1` 注释 | 仍写“PL 32 位窗口 / BD offset 0x7_8000_0000”，与 40 位恒等映射冲突 | 当前 XSA hwh：`M01 -> HP2_DDR_HIGH 0x8_0000_0000` | 全部改成 40 位恒等 |
+| A9 | `qwen/edgellm/scala/.../AttnSubMod.scala` | 注释仍写 `TODO: consume io.qkNorm`，但 `if (useQkNorm)` 块已经实现并逐头回放权重；读注释会误判 QK-Norm 未接 | `AttnSubMod.scala` 的 `if (useQkNorm)` 块（`qkPair`/`replay`） | 改注释，并注明 `wCnt` 依赖 LnScale 4096 % 256 == 0 |
+| A10 | `qwen/baremetal/src/qwen_dp_main.c` | 没有 LLaMA 那样的高 bank 探测，也没有 soft reset 后的 AXI-Lite 复读；若 `0x8_0000_0000` 未被 DDR 初始化，加载 2 GB 会直接挂死且没有明确失败标记 | LLaMA app 有 `region1_probe()`，Qwen app 无 | **未改**（需重编 ELF/BOOT）；建议在 `load_image(core1)` 前加 64-bit 读写探测，并在 `usleep` 后复读 `magic` |
+
+> A6/A7 是最危险的两个：文档命令不带环境变量时会静默用 LLaMA XSA 建 Qwen 平台。
+> A4/A5 则会让“复位修复版”卡实际装回旧 bit，或让旧日志替新 bit 通过时序门。
 
 ## 6. 当前状态
 
@@ -117,29 +154,44 @@ only be specified once`，未进综合；脚本已改为 `disconnect_bd_net <net
 |---|---|
 | 主机打包数值 | ✅ `QWEN_PACK_NUMERIC_OK`，layer-0 与 GGUF 最大 logit 误差 6.7e-6 |
 | 单层 RTL smoke | ✅ phases 6/13，KV 写回 32/32，stray=0 |
-| 270 MHz 比特流 | ✅ 已产出（但不含复位修复） |
-| 卡五件 | ✅ 已写入并复核 MD5 / `bootgen -read` 分区 |
-| 板上启动 | 🟡 到 `QWEN_RT_BOOT`；`axi_base` 后 AXI-Lite 挂死 |
-| 复位修复版 | ⬜ 脚本已修正，未重跑；`qwen_270mhz_resetfix.bit/.xsa` 未产出 |
+| 270 MHz 比特流 | ✅ 已产出（旧版，不含复位修复；**不要用它出卡**） |
+| 卡五件 | ✅ 2026-12-15 已用 resetfix `BOOT.bin` `79E907BB…` 覆盖 `I:` 卡；卡上 MD5 复核通过 |
+| 板上启动 | 🟡 旧 bit 到 `QWEN_RT_BOOT`；`axi_base` 后 AXI-Lite 挂死；resetfix 已写卡、未上板 |
+| 复位修复版 | ✅ 2026-12-15 已产出 `qwen_270mhz_resetfix.bit/.xsa` 并写卡；WNS +0.186 / WHS +0.010；待上板 |
 | 36 层端到端 | ⬜ 未跑 |
 | token / 吞吐 / 精度 | ⬜ 无有效数据 |
 
 ## 7. 恢复步骤（需用户授权后执行）
 
 1. 确认没有其他 Vivado 构建占用内存（本脚本约需 8 GB）。
-2. 运行：
-
-   ```powershell
-   vivado -mode batch -source qwen\edgellm\scripts\rebuild_reset_fix_qwen.tcl
-   ```
-
-   期望日志：`QWEN_PATCH bd_validated`、`QWEN_TIMING_MET=1`、
+2. **已完成（2026-12-15 11:54–14:05）**：运行
+   `vivado -mode batch -source qwen\edgellm\scripts\rebuild_reset_fix_qwen.tcl`；
+   日志 `build/qwen3-8b/baremetal/qwen_bit270_resetfix.log` 已见
+   `QWEN_PATCH_ALREADY_APPLIED`、`QWEN_PATCH_RSTPOL ... =0`、
+   `QWEN_SYNTH/IMPL ... 100%`、`QWEN_TIMING_MET=1 wns=0.186 whs=0.010`、
    `QWEN_RESULT=OK`；输出 `qwen_270mhz_resetfix.bit/.xsa`。
 3. 若时序不收敛，先降 260/250 MHz 重跑，不要超频；300 MHz 已确认 WNS 为负。
-4. 用 `make_boot_bin_dp.ps1` 重出 `BOOT.bin`，必须显式
-   `-Bit ...qwen_270mhz_resetfix.bit`，禁止回退到 LLaMA 比特流。
-5. 写 `ZCU102` 卡并逐件复核 MD5；`bootgen -read` 确认 bit 分区。
-6. 上板按 `qwen/baremetal/docs/board-test.md` 采集完整串口日志，先确认
+4. **已完成（2026-12-15）**：出卡走显式路径（禁止按 `-Mhz` 默认值回退到旧 bit）：
+
+   ```powershell
+   pwsh -File qwen\baremetal\scripts\finalize_card.ps1 `
+     -Bit   build\qwen3-8b\vivado\qwen_bd\qwen_270mhz_resetfix.bit `
+     -Xsa   build\qwen3-8b\vivado\qwen_bd\qwen_270mhz_resetfix.xsa `
+     -Platform zcu102_qwen270_resetfix `
+     -BitLog build\qwen3-8b\baremetal\qwen_bit270_resetfix.log `
+     -Stage build\sd_candidate\qwen_dp_resetfix
+   ```
+
+   输出 `FINALIZE_PLATFORM_OK zcu102_qwen270_resetfix`、`FINALIZE_APP_OK`
+   （ELF 680,880 B）、`FINALIZE_BOOT`（`BOOT.bin` 26,961,864 B，MD5
+   `79E907BB34FBF8061503CD790BEA9F8A`）、`QWEN_SD_STAGE_OK`（5 件
+   5,341,074,841 B，暂存 `build/sd_candidate/qwen_dp_resetfix`）。
+5. **已完成（2026-12-15）**：`I:`（`ZCU102`）卡上 `BOOT.bin` 已替换为
+   `79E907BB…` 并复核卡上 MD5；其余四件卡上 MD5 与新暂存一致（未重写）；
+   `bootgen -read` 分区为 `fsbl.elf.0`、`qwen_270mhz_resetfix.bit.0`、
+   `qwen_dp.elf.0`。卡根目录仍保留 LLaMA 的 `llama0/1.bin`、`tkz.bin`，
+   Qwen app 不打开。
+6. **待上板**：按 `qwen/baremetal/docs/board-test.md` 采集完整串口日志，先确认
    `magic=77(0x4d) test=0x5a5a1234`，再往下看加载、prompt、step、text。
 7. 只有出现有效 token 后，才记录 `QWEN_RT_DONE` 的 `tokens` / `ms` 并计算
    prefill/decode；UART 打印时间不能当纯 decode 时间。
@@ -159,7 +211,14 @@ only be specified once`，未进综合；脚本已改为 `disconnect_bd_net <net
 
 ## 9. 风险与禁止项
 
-- **不要**把 12-12 的 `qwen_270mhz.bit` 当最终版：它没有复位修复，板上必挂。
+- **不要**把 12-12 的 `qwen_270mhz.bit` 当最终版：它没有复位修复，板上必挂；
+  最终版是 2026-12-15 的 `qwen_270mhz_resetfix.bit`（MD5 `AE9EAECA…`，
+  WNS +0.186 / WHS +0.010）。
+- **不要**用 `finalize_card.ps1 -Mhz 270` 的默认 bit 出卡；必须显式
+  `-Bit/-Xsa/-Platform` 指向 resetfix，否则会装回旧 bit（A4/A5）。
+- **不要**用 `create_platform_dp.py` 的旧默认 XSA（LLaMA
+  `edgellm_bd.xsa`）；当前默认已改为 `qwen_270mhz.xsa`，仍建议显式
+  `ZCU102_XSA`（A6/A7）。
 - **不要**用 300 MHz 版（WNS −0.167）或 `zcu102_qwen40` 平台。
 - 4 GiB PS DDR 被两个 1.89 GiB 镜像占满；PS 代码/栈只剩约 113.8 MiB，
   不能再加第二个模型或大 KV。

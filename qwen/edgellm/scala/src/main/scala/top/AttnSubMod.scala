@@ -78,7 +78,10 @@ class AttnSubMod(
     val afterQuant = master(Flow(Fragment(Bits(quantWidth bits))))
   }
 
-  // TODO: consume io.qkNorm in the Q/K norm heads when useQkNorm is enabled.
+  // Default-ready.  The `if (useQkNorm)` block below consumes this stream as
+  // one 128-beat Q burst followed by one 128-beat K burst per layer, then
+  // replays the 128 weights for every head.  (This was a TODO comment long
+  // after the implementation landed; do not read it as "QK-Norm is missing".)
   io.qkNorm.ready := True
 
   val status = new Bundle {
@@ -194,6 +197,10 @@ class AttnSubMod(
     // One 256-value burst per layer: first 128 Q weights, next 128 K weights.
     val qW = Mem(Bits(width bits), 128)
     val kW = Mem(Bits(width bits), 128)
+    // wCnt counts every qkNorm beat, including the 4096-beat LnScale burst that
+    // precedes the Q/K weight bursts.  4096 % 256 == 0, so the Q burst starts
+    // at wCnt(7)=0 and the K burst at wCnt(7)=1; keep the LnScale length a
+    // multiple of 256 if it ever changes.
     val wCnt = UInt(8 bits).setAsReg().init(0)
     when(io.qkNorm.fire) {
       when(wCnt(7)) {

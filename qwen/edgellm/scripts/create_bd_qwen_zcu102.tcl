@@ -150,7 +150,10 @@ puts "QWEN_CLK primary=[get_property CONFIG.PRIM_IN_FREQ [get_bd_cells clk_wiz_0
 set rst_axi [create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:5.0 rst_axi_0]
 set rst [create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:5.0 proc_sys_reset_0]
 foreach r {rst_axi_0 proc_sys_reset_0} {
-    set_property -dict [list CONFIG.C_EXT_RESET_HIGH {0} CONFIG.C_AUX_RESET_HIGH {0}] [get_bd_cells $r]
+    # C_EXT_RESET_HIGH is read-only in Vivado 2026.1 (BD 41-737); this IP
+    # resolves it to 0 (active-low) for this design.  Set only the writable AUX
+    # polarity here and verify the resolved EXT value below.
+    set_property -dict [list CONFIG.C_AUX_RESET_HIGH {0}] [get_bd_cells $r]
     connect_bd_net [get_bd_pins clk_wiz_0/clk_out1] [get_bd_pins $r/slowest_sync_clk]
     connect_bd_net [get_bd_pins clk_wiz_0/locked] [get_bd_pins $r/dcm_locked]
 }
@@ -162,7 +165,7 @@ if {[llength [get_bd_pins -quiet ps_e_0/pl_ps_irq0]]} {
     connect_bd_net [get_bd_pins xlconstant_1/dout] [get_bd_pins ps_e_0/pl_ps_irq0]
 }
 
-# All PS PL-side AXI clocks use the 300 MHz output.
+# All PS PL-side AXI clocks use the 270 MHz clk_out1.
 foreach p {saxihp0_fpd_aclk saxihp1_fpd_aclk saxihp2_fpd_aclk saxihp3_fpd_aclk maxihpm0_fpd_aclk} {
     if {[llength [get_bd_pins -quiet ps_e_0/$p]]} {
         connect_bd_net [get_bd_pins clk_wiz_0/clk_out1] [get_bd_pins ps_e_0/$p]
@@ -235,7 +238,11 @@ foreach p {S00_AXIL M00_AXI M01_AXI} {
     set_property CONFIG.FREQ_HZ $dp_freq [get_bd_intf_pins datapath_0/$p]
 }
 foreach r {rst_axi_0 proc_sys_reset_0} {
-    puts "QWEN_RSTPOL $r C_EXT_RESET_HIGH=[get_property -quiet CONFIG.C_EXT_RESET_HIGH [get_bd_cells $r]]"
+    set v [get_property -quiet CONFIG.C_EXT_RESET_HIGH [get_bd_cells $r]]
+    puts "QWEN_RSTPOL $r C_EXT_RESET_HIGH=$v"
+    if {$v ne "0"} {
+        error "QWEN_RSTPOL_FAILED $r C_EXT_RESET_HIGH=$v (need 0: active-low ext_reset_in)"
+    }
 }
 
 # ---------------------------------------------------------------- control

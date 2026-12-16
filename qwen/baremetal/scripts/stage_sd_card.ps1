@@ -19,7 +19,7 @@
 #
 # BOOT.bin is only valid for Qwen if it was built with the Qwen bitstream:
 #   pwsh -File qwen\baremetal\scripts\make_boot_bin_dp.ps1 `
-#        -Elf qwen\baremetal\ws\zcu102_qwen40\qwen_dp\build\qwen_dp.elf `
+#        -Elf qwen\baremetal\ws\zcu102_qwen270\qwen_dp\build\qwen_dp.elf `
 #        -Bit build\qwen3-8b\vivado\qwen_bd\qwen_270mhz.bit
 # and the platform it embeds must come from the Qwen XSA (ZCU102_XSA).
 

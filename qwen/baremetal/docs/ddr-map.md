@@ -239,7 +239,7 @@ The earlier revision of this document described a 32-bit PL window with a
 match the built `qwen_270mhz.bit`; it has been replaced by the 40-bit identity
 map above.
 
-## 7. Bitstream and board status (updated 2026-12-14)
+## 7. Bitstream and board status (updated 2026-12-15)
 
 The Qwen bitstream was synthesized at 270 MHz: `build/qwen3-8b/vivado/qwen_bd/`
 `qwen_270mhz.bit` 26,510,995 B, MD5 `A9EB73BFE50FC57292B625ED1DDAE2E9`,
@@ -271,12 +271,33 @@ inserts `util_vector_logic_1` (NOT) before the AND; the incremental rebuild is
 until the rebuilt bitstream is tested. See `PROGRESS.md` and
 `qwen/baremetal/docs/board-test.md`.
 
-**Rebuild status (2026-12-14 21:23):** the first incremental attempt did not
-reach synthesis. `disconnect_bd_net -net <net> <pin>` was rejected with
-`ERROR: [Common 17-158] 'net' can only be specified once`; the script now uses
-`disconnect_bd_net <net> <pin>`. It has **not** been rerun, so
-`qwen_270mhz_resetfix.bit` / `.xsa` do not exist yet. Resume steps, timing gate
-and board acceptance are in `qwen/edgellm/docs/bringup-plan.md` §7-§8.
+**Rebuild status (2026-12-15):** the first incremental attempt (2026-12-14 21:23)
+did not reach synthesis. `disconnect_bd_net -net <net> <pin>` was rejected with
+`ERROR: [Common 17-158] 'net' can only be specified once`; the script now
+disconnects the old net pin by pin and is idempotent. A second launch was killed
+by a 30 s shell timeout after `save_bd_design`; the leftover Vivado hung in
+`wait_on_run synth_1` with the new NOT OOC run stuck at `Queued...` (no
+`runme.log`). The script now resets that OOC run and reuses the already-patched
+BD (`QWEN_PATCH_ALREADY_APPLIED`). The 2026-12-15 11:54–14:05 run completed:
+
+- `qwen_270mhz_resetfix.bit` 26,510,995 B, MD5 `AE9EAECAA445EF8638C149EB708E5210`,
+  SHA256 `204CE9C9…ECC1`; WNS +0.186 / WHS +0.010 (`QWEN_TIMING_MET=1`).
+- `qwen_270mhz_resetfix.xsa` 7,468,940 B, MD5 `2084B4BE395ECCF1AA3FB0F487371376`;
+  the XSA hwh confirms `datapath_0/softReset -> util_vector_logic_1/Op1`,
+  `util_vector_logic_1/Res -> util_vector_logic_0/Op1`,
+  `proc_sys_reset_0/ext_reset_in` ACTIVE_LOW with `C_EXT_RESET_HIGH=0`, and the
+  40-bit HP0/HP2 identity map unchanged.
+- Build log `build/qwen3-8b/baremetal/qwen_bit270_resetfix.log` ends with
+  `QWEN_RESULT=OK`; the XSA-embedded bit differs from the standalone bit only in
+  5 header timestamp bytes (same payload).
+- **Carded on 2026-12-15, not yet board-tested**: `finalize_card.ps1` built the
+  `zcu102_qwen270_resetfix` platform (ELF 680,880 B) and the new `BOOT.bin`
+  26,961,864 B, MD5 `79E907BB34FBF8061503CD790BEA9F8A` (partitions
+  `fsbl.elf.0`, `qwen_270mhz_resetfix.bit.0`, `qwen_dp.elf.0`); the new
+  `BOOT.bin` replaced the 12-12 one on the `ZCU102` (`I:`) card and its
+  card-side MD5 was re-checked. The other four files matched the new staging
+  copy and were not rewritten. Card/recovery steps are in
+  `qwen/edgellm/docs/bringup-plan.md` §7-§8.
 
 ## 8. Build and run
 
@@ -292,7 +313,7 @@ uv run --no-project --with gguf --with numpy python qwen/edgellm/scripts/pack_em
 Platform and app (Vitis Unified 2026.1.1, `scripts/vitis_app_env.bat`):
 
 ```bat
-set ZCU102_WS=F:\FPGA\qwen\baremetal\ws\zcu102_qwen_dp
+set ZCU102_WS=F:\FPGA\qwen\baremetal\ws\zcu102_qwen270
 vitis -s F:\FPGA\qwen\baremetal\scripts\create_platform_dp.py
 vitis -s F:\FPGA\qwen\baremetal\scripts\create_app_dp.py
 ```
@@ -301,23 +322,36 @@ vitis -s F:\FPGA\qwen\baremetal\scripts\create_app_dp.py
 component's `src/lscript.ld` and rewrites `UserConfig.cmake` to compile exactly
 `platform.c`, `qwen_dp_main.c`, `qwen_tokenizer.c`.
 
-The whole post-bitstream chain is now one command
-(`qwen/baremetal/scripts/finalize_card.ps1 -Mhz 270`), which gates on the bit
-log's `QWEN_TIMING_MET=1`, builds the platform from `qwen_270mhz.xsa` under a
-fresh platform name, builds the app, assembles BOOT.bin, and stages/verifies the
-five-file card. Doing it by hand requires the explicit `-Bit` below, because the
-script must never fall back to the LLaMA2 bitstream:
+The whole post-bitstream chain is one command.  For the 2026-12-15 reset-fix
+bitstream pass the explicit resetfix paths (the default `-Mhz 270` would pick
+the old 12-12 bit):
+
+```powershell
+pwsh -File qwen\baremetal\scripts\finalize_card.ps1 `
+  -Bit    build\qwen3-8b\vivado\qwen_bd\qwen_270mhz_resetfix.bit `
+  -Xsa    build\qwen3-8b\vivado\qwen_bd\qwen_270mhz_resetfix.xsa `
+  -Platform zcu102_qwen270_resetfix `
+  -BitLog build\qwen3-8b\baremetal\qwen_bit270_resetfix.log `
+  -Stage  build\sd_candidate\qwen_dp_resetfix
+```
+
+It gates on the bit log's `QWEN_TIMING_MET=1` (and log mtime >= bit mtime),
+builds the platform from the XSA under a fresh name, builds the app, assembles
+BOOT.bin, and stages/verifies the five-file card. Doing it by hand requires the
+explicit `-Bit` below, because the script must never fall back to the LLaMA2
+bitstream:
 
 ```powershell
 pwsh -File qwen\baremetal\scripts\make_boot_bin_dp.ps1 `
   -Elf F:\FPGA\qwen\baremetal\ws\zcu102_qwen270\qwen_dp\build\qwen_dp.elf `
-  -Bit F:\FPGA\build\qwen3-8b\vivado\qwen_bd\qwen_270mhz.bit `
+  -Bit F:\FPGA\build\qwen3-8b\vivado\qwen_bd\qwen_270mhz_resetfix.bit `
   -PlatformDir F:\FPGA\qwen\baremetal\ws\zcu102_qwen270\zcu102_qwen270 `
   -Platform zcu102_qwen270
 # -> F:\FPGA\build\qwen3-8b\baremetal\out_dp\BOOT.bin
 ```
 
-Current card (2026-12-12, 270 MHz build, WNS +0.186 / WHS +0.010):
+The 2026-12-12 card build (old bit; historical — its `BOOT.bin` was replaced on
+2026-12-15 by the reset-fix one below):
 
 | item | identity |
 |---|---|
@@ -326,6 +360,18 @@ Current card (2026-12-12, 270 MHz build, WNS +0.186 / WHS +0.010):
 | bitstream XSA | `qwen_270mhz.xsa` 7,468,798 B, MD5 `E83C4A662D16CB6BE4E58ACCC3EC4D58` |
 | platform | `zcu102_qwen270` (workspace `qwen/baremetal/ws/zcu102_qwen270`) |
 | `BOOT.bin` | 26,961,864 B, MD5 `BC517F78DFA67DB4100505AAE1D87E25` |
+
+Reset-fix build (2026-12-15; **now on the `ZCU102` card**):
+
+| item | identity |
+|---|---|
+| bitstream | `qwen_270mhz_resetfix.bit` 26,510,995 B, MD5 `AE9EAECAA445EF8638C149EB708E5210` |
+| bitstream XSA | `qwen_270mhz_resetfix.xsa` 7,468,940 B, MD5 `2084B4BE395ECCF1AA3FB0F487371376` |
+| timing | WNS +0.186 / WHS +0.010 (`QWEN_TIMING_MET=1`) |
+| platform | `zcu102_qwen270_resetfix` (workspace `qwen/baremetal/ws/zcu102_qwen270_resetfix`) |
+| app ELF | 680,880 B |
+| `BOOT.bin` | 26,961,864 B, MD5 `79E907BB34FBF8061503CD790BEA9F8A` |
+| card | `I:` (`ZCU102`) `BOOT.bin` replaced 2026-12-15, card-side MD5 verified; other four files unchanged |
 
 Provenance of that `BOOT.bin` was verified on 2026-12-12 rather than assumed:
 

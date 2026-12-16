@@ -13,10 +13,11 @@
 #
 # NOTE (docs/ddr-map.md section 6): the app is linked at 0x7927_0000, the first
 # 64 KiB-aligned address above core 0's image, inside the low DDR bank.  Core 1's
-# image is staged at physical 0x8_0000_0000 (high bank) and reached by the PL at
-# 0x8000_0000 through the BD offset 0x7_8000_0000, so the FSBL must be built from
-# a BD that contains that segment.  This script only assembles the container; it
-# does not validate the bitstream against the model layout.
+# image is staged at physical 0x8_0000_0000 (high bank) and the PL reaches it at
+# the same 40-bit address (BD identity mapping M01 -> HP2_DDR_HIGH), so the FSBL
+# must be built from a BD that contains that segment.  This script only
+# assembles the container; it does not validate the bitstream against the model
+# layout.
 
 param(
     [Parameter(Mandatory = $true)] [string] $Elf,

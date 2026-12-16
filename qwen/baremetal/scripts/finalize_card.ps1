@@ -28,6 +28,9 @@
 
 param(
     [int]    $Mhz     = 270,
+    [string] $Bit     = '',
+    [string] $Xsa     = '',
+    [string] $Platform = '',
     [string] $BitDir  = 'F:\FPGA\build\qwen3-8b\vivado\qwen_bd',
     [string] $BitLog  = '',
     [string] $PackDir = 'F:\FPGA\build\qwen3-8b\pack',
@@ -39,10 +42,19 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $repo     = 'F:\FPGA'
-$bit      = Join-Path $BitDir "qwen_${Mhz}mhz.bit"
-$xsa      = Join-Path $BitDir "qwen_${Mhz}mhz.xsa"
-$ws       = Join-Path $repo "qwen\baremetal\ws\zcu102_qwen$Mhz"
-$platform = "zcu102_qwen$Mhz"
+# The reset-fix bitstream is qwen_270mhz_resetfix.bit, not qwen_270mhz.bit.
+# Without these overrides this script would silently rebuild the card around
+# the known-bad 270 MHz bitstream.  Pass -Bit/-Xsa/-Platform explicitly for a
+# reset-fix card, e.g.:
+#   -Bit ...\qwen_270mhz_resetfix.bit -Xsa ...\qwen_270mhz_resetfix.xsa `
+#   -Platform zcu102_qwen270_resetfix -BitLog ...\qwen_bit270_resetfix.log
+if (-not $Bit)      { $Bit      = Join-Path $BitDir "qwen_${Mhz}mhz.bit" }
+if (-not $Xsa)      { $Xsa      = Join-Path $BitDir "qwen_${Mhz}mhz.xsa" }
+if (-not $Platform) { $Platform = "zcu102_qwen$Mhz" }
+$bit      = $Bit
+$xsa      = $Xsa
+$platform = $Platform
+$ws       = Join-Path $repo "qwen\baremetal\ws\$platform"
 $platDir  = Join-Path $ws $platform
 $elf      = Join-Path $ws 'qwen_dp\build\qwen_dp.elf'
 if (-not $BitLog) { $BitLog = Join-Path $repo "build\qwen3-8b\baremetal\qwen_bit$Mhz.log" }
@@ -81,8 +93,16 @@ Step 1 "gate bitstream"
 if (-not (Test-Path $bit)) { Fail "missing bitstream $bit" }
 if (-not (Test-Path $xsa)) { Fail "missing bitstream-carrying XSA $xsa (never use qwen_bd.xsa, it is pre-synthesis)" }
 
+$bitItem = Get-Item $bit
 $timing = $null
 if (Test-Path $BitLog) {
+    # A stale log from an earlier build must not satisfy the timing gate for a
+    # newer bitstream: check the log was written after the bit, not just that it
+    # contains QWEN_TIMING_MET=1 somewhere.
+    $logItem = Get-Item $BitLog
+    if ($logItem.LastWriteTime -lt $bitItem.LastWriteTime -and -not $Force) {
+        Fail "timing log $BitLog ($($logItem.LastWriteTime)) is older than $bit ($($bitItem.LastWriteTime)); pass the log from this build or -Force"
+    }
     $hit = Select-String -Path $BitLog -Pattern 'QWEN_TIMING_MET=(\d)' | Select-Object -Last 1
     if ($hit) { $timing = $hit.Matches[0].Groups[1].Value }
 }
@@ -93,7 +113,6 @@ if ($timing -ne '1') {
     Write-Output "FINALIZE_WARN timing gate bypassed by -Force (QWEN_TIMING_MET=$timing)"
 }
 
-$bitItem = Get-Item $bit
 $bitMd5  = (Get-FileHash $bit -Algorithm MD5).Hash
 Write-Output ("FINALIZE_BIT {0} bytes={1} mtime={2:yyyy-MM-dd HH:mm:ss} md5={3} timing_met={4}" -f `
     $bitItem.Name, $bitItem.Length, $bitItem.LastWriteTime, $bitMd5, $timing)

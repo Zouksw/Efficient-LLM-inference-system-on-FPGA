@@ -4,11 +4,13 @@
  * Target : psu_cortexa53_0 (AArch64, standalone BSP, XCZU9EG)
  *
  * The two packed model images live in two different ZynqMP DDR banks; the PS
- * sees them through their physical addresses, the PL through a 32-bit window:
+ * and the PL both use the same 40-bit physical addresses (identity mapping):
  *
- *   core 0 : PS 0x0_0000_0000  .. 0x0_7926_EFFF   (2,032,594,944 B, DDR_LOW)
- *   core 1 : PS 0x8_0000_0000  .. 0x8_7926_EFFF   (2,032,594,944 B, DDR_HIGH)
- *            PL 0x8000_0000    .. 0xF926_EFFF     (BD offset 0x7_8000_0000)
+ *   core 0 : PS/PL 0x0_0000_0000 .. 0x0_7926_EFFF (2,032,594,944 B, DDR_LOW)
+ *   core 1 : PS/PL 0x8_0000_0000 .. 0x8_7926_EFFF (2,032,594,944 B, DDR_HIGH)
+ *
+ * The PL masters are 40 bits wide and the BD maps M00/M01 identity to
+ * HP0_DDR_LOW / HP2_DDR_HIGH; there is no 32-bit PL window or BD offset.
  *   free   : PS 0x0_7927_0000  .. 0x0_7FEF_FFFF   (113,836,032 B, DDR_LOW)
  *
  * All sections of this application go into that free low-DDR window, directly

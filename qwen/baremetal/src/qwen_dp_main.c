@@ -49,9 +49,11 @@
 /* --------------------------------------------------------- packed images */
 /* Per-core image size from pack_manifest.json: 2,032,594,944 B = 0x7926F000. */
 #define QWEN_IMAGE_BYTES        2032594944ULL
-/* Core 0 sits at the bottom of DDR_LOW; core 1 lives in DDR_HIGH, which the PS
- * addresses at 0x8_0000_0000 but the PL sees as 0x8000_0000 through the BD
- * offset 0x7_8000_0000.  Both macro values below are the PS (physical) view. */
+/* Core 0 sits at the bottom of DDR_LOW; core 1 lives in DDR_HIGH.  The PS and
+ * the PL both use these same 40-bit physical addresses: the PL masters are 40
+ * bits wide and the BD maps M00/M01 identity to HP0_DDR_LOW / HP2_DDR_HIGH
+ * (there is no 32-bit window or BD offset).  Both macro values are the PS
+ * (physical) view, which is also the PL view. */
 #define QWEN_CORE0_DDR          0x00000000ULL
 #define QWEN_CORE1_DDR          0x800000000ULL
 

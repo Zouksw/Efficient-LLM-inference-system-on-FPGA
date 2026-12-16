@@ -2,22 +2,25 @@ r"""
 Create and build the ZCU102 Qwen3-8B datapath platform (Vitis 2026.1 embedded).
 
 This is a *private* platform for the Qwen datapath PS app.  It uses its own
-workspace (default qwen/baremetal/ws/zcu102_qwen_dp) so it cannot collide with
+workspace (default qwen/baremetal/ws/zcu102_qwen270) so it cannot collide with
 edgellm/zcu102_app/ws, and it enables xilffs long file names so the SD card can
 keep the names qwen_core0.bin / qwen_embed_fp16.bin / tokenizer.bin.
 
-Hardware: F:/FPGA/build/export/edgellm_bd.xsa (see docs/ddr-map.md section 7:
-this XSA is the LLaMA2-7B EdgeLLM netlist, not the Qwen one).
+Hardware: the Qwen 270 MHz post-implementation XSA
+(F:/FPGA/build/qwen3-8b/vivado/qwen_bd/qwen_270mhz.xsa).  The old default
+build/export/edgellm_bd.xsa is the LLaMA2-7B EdgeLLM netlist and must never be
+used for this platform (different BD / address map / FSBL).  Override with
+ZCU102_XSA only when you intentionally build from another Qwen XSA.
 
 Run:
   call F:\FPGA\scripts\vitis_app_env.bat
-  set ZCU102_WS=F:/FPGA/qwen/baremetal/ws/zcu102_qwen_dp
+  set ZCU102_WS=F:/FPGA/qwen/baremetal/ws/zcu102_qwen270
   vitis -s F:\FPGA\qwen\baremetal\scripts\create_platform_dp.py
 
 Environment:
   ZCU102_WS        workspace directory
-  ZCU102_XSA       hardware handoff (default build/export/edgellm_bd.xsa)
-  ZCU102_PLATFORM  platform component name (default zcu102_qwen_dp)
+  ZCU102_XSA       hardware handoff (default .../qwen_bd/qwen_270mhz.xsa)
+  ZCU102_PLATFORM  platform component name (default zcu102_qwen270)
   ZCU102_NO_BOOT   1 = skip FSBL/PMUFW (default 0)
 
 Prints PLATFORM_DP_SETUP_OK / PLATFORM_DP_SETUP_FAILED.
@@ -29,9 +32,12 @@ import sys
 import vitis
 
 APP_DIR = r"F:/FPGA/qwen/baremetal"
-WS = os.environ.get("ZCU102_WS", APP_DIR + "/ws/zcu102_qwen_dp").strip()
-XSA = os.environ.get("ZCU102_XSA", r"F:/FPGA/build/export/edgellm_bd.xsa").strip()
-PLATFORM = os.environ.get("ZCU102_PLATFORM", "zcu102_qwen_dp").strip()
+WS = os.environ.get("ZCU102_WS", APP_DIR + "/ws/zcu102_qwen270").strip()
+XSA = os.environ.get(
+    "ZCU102_XSA",
+    r"F:/FPGA/build/qwen3-8b/vivado/qwen_bd/qwen_270mhz.xsa",
+).strip()
+PLATFORM = os.environ.get("ZCU102_PLATFORM", "zcu102_qwen270").strip()
 NO_BOOT = os.environ.get("ZCU102_NO_BOOT", "0") == "1"
 DOMAIN = "standalone_psu_cortexa53_0"
 
