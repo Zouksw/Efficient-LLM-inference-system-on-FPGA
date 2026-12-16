@@ -47,7 +47,7 @@ F:\FPGA\
 │   ├── bif/BOOT.bif              # BOOT.bin 的 BIF 模板
 │   ├── checks/stubs/             # 主机编译检查用的头文件桩
 │   ├── README.md                 # 应用构建与寄存器说明
-│   └── REPORT.md                 # KV260→ZCU102 移植报告
+│   └── REPORT.md                 # ZCU102 移植报告
 ├── scripts/                      # Vivado 构建与环境脚本
 │   ├── create_bd_edgellm_zcu102.tcl
 │   ├── create_bd_edgellm_debug.tcl
@@ -76,7 +76,9 @@ F:\FPGA\
 │       ├── make_feishu.py        # 飞书稿生成与格式校验
 │       ├── experiments/          # 实验设计、记录、prompt 与结果 CSV
 │       └── latex/                # LaTeX 源码（REPORT.tex）与编译说明
-├── build/                        # 本地构建产物（gitignored，不入库）
+├── build/                        # 本地构建产物与模型包（gitignored，不入库）
+│   ├── models/                   # 本地量化/打包的 llama0.bin、llama1.bin、tkz.bin
+│   └── export/                   # edgellm_300mhz.bit/.xsa 等构建产物
 ├── logs/                         # 本地串口/工具日志（gitignored，不入库）
 └── archive/                      # 本机历史侧线归档（gitignored，不入库）
 ```
@@ -92,8 +94,9 @@ F:\FPGA\
 | Python 工具 | [uv](https://docs.astral.sh/uv/) | 使用 `uv run --no-project python ...`，不依赖系统 `python`/`python3` |
 | Vivado | Vivado + Vitis-for-HLS 2026.1 | 本机默认 `E:\Vivado\2026.1`；由 `scripts\vivado_env.bat` 加载（CORE 许可） |
 | Vitis | Vitis Unified 2026.1.1（含 Embedded/`aarch64-none-elf-gcc`） | 本机默认 `G:\BaiduNetdiskDownload\2026.1.1`；由 `scripts\vitis_app_env.bat` 加载；**不要与 Vivado 树在同一 cmd 混用** |
-| 上游 RTL | `adamgallas/llama-fpga`，commit `bdd9020` | 需放在 `build\tmp\repos\llama-fpga`（BD 脚本读取 `DataPath_xN.v`） |
-| 模型包 | `llama0.bin`（2,109,472,768 B）、`llama1.bin`（1,915,437,056 B）、`tkz.bin`（433,869 B） | 约 3.8 GB，不入库；本机默认在 `build\tmp\edgellm\kv260_sd\llama_sd_k260\`，哈希见 `docs/report/sources.md`；可由 LLaMA2-7B AWQ 权重经上游 `model2bin.py` 生成 |
+| 上游 RTL | `adamgallas/llama-fpga`，commit `bdd9020` | 需放在 `build\tmp\repos\llama-fpga`（BD 脚本读取 `DataPath_xN.v`，打包时使用 `python/model2bin.py`；仓库本身不含模型权重） |
+| 模型包 | `llama0.bin`（2,109,472,768 B）、`llama1.bin`（1,915,437,056 B）、`tkz.bin`（433,869 B） | 约 3.8 GB，不入库；推荐放在 `build\models\`，由完整精度 LLaMA2-7B-chat 经 AWQ 量化与打包生成（见部署步骤 2），哈希见 `docs/report/sources.md` |
+| 模型量化（可选） | 支持 CUDA 的 NVIDIA GPU + Python 3.10 环境 | 仅从完整精度模型自行生成模型包时需要；预先安装 CUDA 版 PyTorch，再安装 `autoawq[eval]==0.2.9`、`transformers==4.51.3`、`datasets==2.21.0`、`sentencepiece` |
 | 硬件 | ZCU102（XCZU9EG rev1.0/1.1，4 GiB PS DDR4） | 电源 12V 接 J52；SD 卡插 J100；SW6[4:1]=`1110`（仅 1 号 ON） |
 | SD 卡 | ≥16 GB，MBR，单分区 FAT32 | 根目录只放四件：`BOOT.bin`、`llama0.bin`、`llama1.bin`、`tkz.bin` |
 | 串口 | J83 CP2108 **port0**（通常 COM9），115200 8N1 | 板卡无 Linux、无网络；控制台仅此串口 |
@@ -105,45 +108,10 @@ F:\FPGA\
 
 ## 基本使用示例
 
-### 1. 主机侧离线使用（不需要板卡与 Vivado）
+### 板端交互示例
 
-```powershell
-# 解析器自检
-uv run --no-project python tools\parse_timing_log.py --selftest
-# -> PARSE_TIMING_LOG_SELFTEST PASSED
-
-# tokenizer 渲染与板级日志校准（需要本地 tkz.bin）
-uv run --no-project python tools\tkz_tokenize.py --render --text "你好"
-# -> n_tokens=11
-uv run --no-project python tools\tkz_tokenize.py --check
-# -> TKZ_TOKENIZE_CHECK PASSED
-
-# 重新生成并校验飞书展示稿
-uv run --no-project python docs\report\make_feishu.py
-# -> FEISHU_TABLES bad=0
-# -> FEISHU_PROBLEMS none
-```
-
-### 2. 解析串口日志 / 自动串口实验
-
-```powershell
-# 把已有串口日志转换为 CSV（不指定 --out 时输出到 stdout）
-uv run --no-project python tools\parse_timing_log.py logs\serial-bench-20261215-182202.log
-
-# 打开串口自动按 CSV 发送 prompt（先关闭 PuTTY 等其他串口程序）
-pwsh -File tools\zcu102_bench.ps1 -Port COM9 `
-  -PromptCsv docs\report\experiments\prompts_e1.csv -Repeats 3
-
-# 运行后解析生成的日志到结果 CSV
-uv run --no-project python tools\parse_timing_log.py logs\<run>.log `
-  --out docs\report\experiments\results_e1.csv
-```
-
-### 3. 板端交互示例
-
-把 `BOOT.bin`、`llama0.bin`、`llama1.bin`、`tkz.bin` 写入 FAT32 SD 卡根目录后上电，
-等待串口出现 `Turn: 0, User Prompt:`，输入一条 prompt（如 `你好，介绍一下你自己`），
-预期看到类似输出（具体数字随 BOOT/卡状态有差异）：
+按部署说明制卡并上电，等待串口出现 `Turn: 0, User Prompt:` 后，输入一条 prompt
+（如 `你好，介绍一下你自己`），预期看到类似输出（具体数字随 BOOT/卡状态有差异）：
 
 ```text
 Turn: 0, User Prompt: 你好，介绍一下你自己
@@ -157,19 +125,119 @@ Finish Decoding!
 
 ## 部署说明
 
-### 步骤 1：准备源码与外部依赖
+### 步骤 1：准备源码与上游 RTL
 
 ```powershell
 git clone https://github.com/Zouksw/Efficient-LLM-inference-system-on-FPGA.git F:\FPGA
-# 上游 RTL（不入库）
+# 上游仓库仅提供 RTL 与打包脚本（DataPath_xN.v、model2bin.py），不包含模型权重
 git clone https://github.com/adamgallas/llama-fpga build\tmp\repos\llama-fpga
 git -C build\tmp\repos\llama-fpga checkout bdd9020
 ```
 
-将 LLaMA2-7B AWQ 模型包放到 `build\tmp\edgellm\kv260_sd\llama_sd_k260\`
-（`llama0.bin`、`llama1.bin`、`tkz.bin`），并按 `docs/report/sources.md` 核对 MD5/SHA256。
+### 步骤 2：从完整精度模型生成量化模型包
 
-### 步骤 2：重建 BD 与比特流（如无现成产物）
+模型请从完整精度权重自行量化，不要从上游仓库寻找或克隆模型文件。本流程与上游
+`python/gen_bin.ipynb` 一致，并使用 `python/model2bin.py` 打包为 ZCU102 所需的
+`llama0.bin` 与 `llama1.bin`。
+
+1. **获取完整精度模型**：从 Meta / Hugging Face 获取
+   `meta-llama/Llama-2-7b-chat-hf`（FP16/BF16，需接受 Llama 2 许可），放到
+   `models\Llama-2-7b-chat-hf\`。
+2. **准备量化环境**：使用带 CUDA 的 Python 环境（建议 Python 3.10，并预先按 PyTorch
+   官方说明安装与本机 CUDA 匹配的 CUDA 版 PyTorch），再安装上游 notebook 固定的依赖版本：
+
+   ```powershell
+   pip install "autoawq[eval]==0.2.9" "transformers==4.51.3" "datasets==2.21.0" sentencepiece
+   ```
+
+3. **AWQ 量化并打包为 `llama0.bin` / `llama1.bin`**：将以下脚本保存为
+   `quantize_and_pack.py` 并运行 `python quantize_and_pack.py`。参数对应 ZCU102
+   单核 4 路 DMA 配置：`num_core=1`、`dma_split=[4,1]`、`SCALE_UP=4`、
+   `QUANT_GROUP=128`、最大上下文 1024。
+
+   ```python
+   from pathlib import Path
+   import sys
+
+   from awq.quantize.quantizer import AwqQuantizer
+
+   # AutoAWQ 0.2.9 会在校准输入收集前过滤 excluded linear；把 mlp.down_proj
+   # 补回校准集合，保持后续量化/导出行为不变（与上游 gen_bin.ipynb 一致）。
+   if not hasattr(AwqQuantizer, "_get_input_feat_unfiltered"):
+       AwqQuantizer._get_input_feat_unfiltered = AwqQuantizer._get_input_feat
+
+   def _get_input_feat_with_excluded(self, layer, named_linears):
+       calibration_linears = dict(named_linears)
+       calibration_linears.setdefault("mlp.down_proj", layer.mlp.down_proj)
+       return self._get_input_feat_unfiltered(layer, calibration_linears)
+
+   AwqQuantizer._get_input_feat = _get_input_feat_with_excluded
+
+   from awq import AutoAWQForCausalLM
+   from transformers import AutoTokenizer
+
+   ROOT = Path(r"F:\FPGA")
+   model_path = str(ROOT / "models" / "Llama-2-7b-chat-hf")
+   quant_path = str(ROOT / "models" / "Llama-2-7b-chat-hf-awq")
+   out_dir = ROOT / "build" / "models"
+   out_dir.mkdir(parents=True, exist_ok=True)
+
+   quant_config = {
+       "zero_point": True,
+       "q_group_size": 128,
+       "w_bit": 4,
+       "version": "GEMV",
+       "modules_to_not_convert": ["mlp.down_proj"],
+   }
+
+   model = AutoAWQForCausalLM.from_pretrained(model_path, device_map="cuda:0")
+   tokenizer = AutoTokenizer.from_pretrained(model_path, trust_remote_code=True)
+   model.quantize(tokenizer, quant_config=quant_config)
+   model.save_quantized(quant_path)
+   tokenizer.save_pretrained(quant_path)
+
+   # 重新加载 AWQ 模型，并调用上游打包器生成 ZCU102 权重包
+   sys.path.insert(0, str(ROOT / "build" / "tmp" / "repos" / "llama-fpga" / "python"))
+   from model2bin import LlamaModelFromAWQ
+
+   model = AutoAWQForCausalLM.from_quantized(
+       quant_path,
+       fuse_layers=False,
+       device_map={"": 0},
+       max_memory={0: "18GiB"},
+   )
+   tokenizer = AutoTokenizer.from_pretrained(model_path, trust_remote_code=True)
+
+   quant_model = LlamaModelFromAWQ(model.model, 128, 1, [4, 1], 4)
+   with open(out_dir / "llama0.bin", "wb") as f:
+       f.write(quant_model.gen_model_bin_first_half(1024, 0))
+   with open(out_dir / "llama1.bin", "wb") as f:
+       f.write(quant_model.gen_model_bin_second_half(1024, 0))
+   ```
+
+   > 首次量化会加载校准集（AutoAWQ 默认 `pileval`），需联网或预先缓存。`mlp.down_proj`
+   > 不参与 AWQ 转换，而由 `model2bin.py` 做 min-max 伪量化并打包为稀疏行；`lm_head`
+   > 与 embedding 也在打包阶段处理。输出大小必须为 `llama0.bin` 2,109,472,768 B、
+   > `llama1.bin` 1,915,437,056 B，否则不要上板。
+
+4. **生成 tokenizer 文件 `tkz.bin`**：`tkz.bin` 是 llama2.c 格式的词表文件，不是
+   模型权重。可从同一个完整精度模型的 `tokenizer.model` 用
+   [llama2.c `tokenizer.py`](https://github.com/karpathy/llama2.c/blob/master/tokenizer.py)
+   导出（需 `sentencepiece`），再把生成的 `tokenizer.bin` 复制为
+   `build\models\tkz.bin`：
+
+   ```powershell
+   python tokenizer.py --tokenizer-model=models\Llama-2-7b-chat-hf\tokenizer.model
+   Copy-Item models\Llama-2-7b-chat-hf\tokenizer.bin build\models\tkz.bin
+   ```
+
+   也可直接使用已有的兼容 `tkz.bin`，但需核对大小 433,869 B 与
+   `docs/report/sources.md` 中的 SHA256。
+
+生成后 `build\models\` 应包含 `llama0.bin`、`llama1.bin`、`tkz.bin` 三件模型文件；
+后续组装 SD 卡包时通过 `-Model build\models` 指定该目录。
+
+### 步骤 3：重建 BD 与比特流（如无现成产物）
 
 ```powershell
 call E:\Vivado\2026.1\Vivado\settings64.bat
@@ -181,7 +249,7 @@ vivado -mode batch -source scripts\create_bd_edgellm_zcu102.tcl `
 `C_M_AXI_MM2S/S2MM_ADDR_WIDTH = 40`（避免高 2 GiB 模型地址被截断）。将生成的
 `edgellm_300mhz.bit`/`.xsa` 放到 `build\export\`（或通过 `ZCU102_XSA` 指定路径）。
 
-### 步骤 3：构建平台/BSP 与应用 ELF
+### 步骤 4：构建平台/BSP 与应用 ELF
 
 ```bat
 call F:\FPGA\scripts\vitis_app_env.bat
@@ -193,7 +261,7 @@ vitis -s zcu102_app\scripts\create_app.py
 残留 Vitis `java` 进程并删除 `zcu102_app\ws\_ide\.wsdata.lock`；也可通过 `ZCU102_WS`
 给应用指定独立工作区并用 `ZCU102_XPFM` 指向平台 `.xpfm`。
 
-### 步骤 4：组装 BOOT.bin 与 SD 卡文件
+### 步骤 5：组装 BOOT.bin 与 SD 卡文件
 
 ```powershell
 # 仅生成 BOOT.bin（默认 FSBL/PMUFW 取平台导出件，必须与 EdgeLLM XSA 同源）
@@ -202,16 +270,18 @@ pwsh -File zcu102_app\scripts\make_boot_bin.ps1 `
   -Bit build\export\edgellm_300mhz.bit
 
 # 或一键组装 SD 卡包（BOOT.bin + 三件模型）
-pwsh -File zcu102_app\scripts\make_sd_pkg.ps1 -Bit build\export\edgellm_300mhz.bit
+pwsh -File zcu102_app\scripts\make_sd_pkg.ps1 `
+  -Bit build\export\edgellm_300mhz.bit `
+  -Model build\models
 ```
 
-### 步骤 5：制卡、启动与上板验证
+### 步骤 6：制卡、启动与上板验证
 
 1. 将 FAT32 单分区 SD 卡根目录写入四件：`BOOT.bin`、`llama0.bin`、`llama1.bin`、`tkz.bin`；
 2. SD 卡插 **J100**，SW6[4:1]=`1110`（仅 1 号 ON），电源接 **J52**，串口接 **J83 CP2108 port0**；
 3. 打开 115200 8N1 串口监视器后上电；FSBL 清零约 1.79 GiB `.bss` 期间停顿数十秒属正常，不要断电；
 4. 串口出现 `Hello World` → `High DDR probe OK` → `77 / 77 / 77` → `Loading LLama2-7B...` → `Load Finish!` → `Init Finish!` → `Sort Finish!` → `Turn: 0, User Prompt:` 即为启动成功；
-5. 运行 E1/E2 实验时按 `docs/report/experiments/DESIGN.md` 与上节 bench 命令采集，日志保存在 `logs/`。
+5. 运行 E1/E2 实验时按 `docs/report/experiments/DESIGN.md`，使用 `tools/zcu102_bench.ps1` 采集，日志保存在 `logs/`。
 
 详细排障（无输出、`High DDR probe` 失败、`77` 读回错误、挂死等）见
 [`docs/board-guide.md`](docs/board-guide.md)。
@@ -224,8 +294,12 @@ pwsh -File zcu102_app\scripts\make_sd_pkg.ps1 -Bit build\export\edgellm_300mhz.b
 | `build\export\edgellm_300mhz.xsa` | 4,641,969 | `4B3E2BF49B4FF7AF45ECF5AB67AECAE5` |
 | `zcu102_app\out\BOOT.bin`（当前实验 BOOT） | 27,006,920 | `8A64A523B75E9BDC0F209BCE2DCF95AD` |
 | `zcu102_app\out\BOOT.bin`（历史生产 BOOT） | 27,002,824 | `F370EEAC49A95C679B40F077692F96EC` |
+| `build\models\llama0.bin` | 2,109,472,768 | `D79DA1E385CD161EBE546D4C2483175A` |
+| `build\models\llama1.bin` | 1,915,437,056 | `7FC8F0AC489B80B131268889A531D677` |
+| `build\models\tkz.bin` | 433,869 | `C5A4F2F24B728689A3C4F9E4F79D5112` |
 
-模型文件哈希与更多历史产物见 [`docs/report/sources.md`](docs/report/sources.md)。
+模型包哈希为相同模型与固定依赖版本下的参考值；更多历史产物与 SHA256 见
+[`docs/report/sources.md`](docs/report/sources.md)。
 
 ## 文档与复现说明
 
@@ -237,7 +311,8 @@ pwsh -File zcu102_app\scripts\make_sd_pkg.ps1 -Bit build\export\edgellm_300mhz.b
 - 当前进度与产物清单：[PROGRESS.md](PROGRESS.md)
 
 **复现边界**：克隆仓库即可获得全部源码、脚本、报告与实验数据；但约 3.8 GB 模型包、
-比特流/XSA/`BOOT.bin`/ELF 和上游 RTL clone 不入库，需要按上述步骤自备或重新生成。
+比特流/XSA/`BOOT.bin`/ELF 和上游 RTL clone 不入库。模型包需按步骤 2 从完整精度
+LLaMA2-7B-chat 量化打包，或使用已有兼容文件并按哈希核对；其余产物需按步骤 3–5 重新生成。
 板级 300 MHz 时序余量较薄（生产版 WNS +0.015 ns / WHS +0.010 ns），不稳定时优先考虑
 重建 290/280 MHz 版本，不超频。
 
