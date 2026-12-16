@@ -79,7 +79,7 @@ CV 2.96、2024sjjg 2.31、Personal Memory Copy 1.70、BoostTrack-master 1.57 等
 删除前的引用复核（全仓 32,099 个源文件，排除 `build/`、`.git/`、`.slim/`）：
 
 ```
-[llama300]                  4 处，全部在 docs\disk-audit.md（本文）
+[llama300]                  4 处，全部在 docs\archive\audits\disk-audit.md（本文）
 [Qwen3-4B-Instruct-2507]   46 处，全部指向 chipdoctor\models\（规范副本）与归档文档
 [Qwen3-0.6B-Q4_K_M]        59 处，同上
 [bin-fpga]                 49 处，全部在 docs\archive\llama-backend\ 历史文档
@@ -174,7 +174,7 @@ ws_20261127_211850      0.000 GB   11-27
 [hls4ml\.venv]               8 处，全部在 docs/archive 的 toolchain-probe.md
 [ws_p2tiled_run1]            1 处（本文）
 [ws_20261203]                2 处（本文）
-[edgellm_plclk_20261210]     7 处（docs/dir-audit-qwen.md 历史说明）
+[edgellm_plclk_20261210]     7 处（docs/archive/audits/dir-audit-qwen.md 历史说明）
 ```
 
 逐项删除结果：

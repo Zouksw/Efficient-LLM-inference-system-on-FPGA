@@ -6,7 +6,7 @@
 > **2026-12-14 注：本文是 12-10 的审计快照，路径状态已变。**
 > `build/qwen3-8b/vivado/edgellm_rstfix_bd`（当时「在跑」）因配置错误已作废并删除；
 > `build/llama2-7b/vivado/edgellm_plclk_20261210`（当时「已迁出」）已按
-> [docs/disk-audit.md](disk-audit.md) 第 2 级删除，其继任者
+> [docs/archive/audits/disk-audit.md](disk-audit.md) 第 2 级删除，其继任者
 > `build/llama2-7b/vivado/edgellm_rst_bd` 于 12-11 01:18 出比特流。
 > 现行 LLaMA 上板包见 `edgellm/zcu102_app/sd/`，Qwen 卡暂存见
 > `build/sd_candidate/qwen_dp/`。

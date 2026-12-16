@@ -8,6 +8,7 @@ LLaMA2-7B AWQ 4-bit。进度以 [PROGRESS.md](PROGRESS.md) 为准，架构与内
 
 ## 先读
 
+- `docs/README.md`：文档总地图、按角色阅读路径与历史审计归档说明。
 - `PROGRESS.md`：里程碑、下一步、已知阻塞。
 - `docs/edgellm-zcu102.md`：EdgeLLM 架构、寄存器、内存/SD 布局、构建与风险。
 - `docs/board-guide.md`：制卡、SW6、J83 串口、正常输出与排障。
@@ -73,10 +74,6 @@ LLaMA2-7B AWQ 4-bit。进度以 [PROGRESS.md](PROGRESS.md) 为准，架构与内
 - `hls/gemv_k/`：v5 K-quant GEMV（decode）与 `gemm_tiled_q2k*`（prefill 原型，
   v1–v3f，最佳 v3e@200 MHz）。`gemv_k_regs.h` 由工具生成，不要手改；改 ABI 改
   `gemv_k_abi.h`。这些算子与 EdgeLLM 数据流不兼容，不要擅自接线。
-- `qwen/edgellm/`：Qwen3-8B EdgeLLM fork（36 层/GQA/QK-Norm/θ=1e6），
-  270 MHz 比特流与卡暂存已具备；已上板到 `QWEN_RT_BOOT`，AXI-Lite 因
-  `softReset` 极性挂死，修复脚本已修正、待重跑（方案见
-  `qwen/edgellm/docs/bringup-plan.md`）；`qwen/baremetal/` 是旧 Q0 探针支线（历史）。
 - `chipdoctor/`：`models/` 14 件 GGUF（约 14.6 GB，不入库）+ `agent/` 工具框架；
   原 `ggml-fpga/`、`deploy/` 已删除。
 - `hls/gemv/` 是 M1 v4 历史；`hls4ml/`、`vitisai/` 已移出测试范围；`react/` 独立并行线。
@@ -85,7 +82,7 @@ LLaMA2-7B AWQ 4-bit。进度以 [PROGRESS.md](PROGRESS.md) 为准，架构与内
 ## 数据与忽略规则
 
 - `chipdoctor/models/*.gguf` 约 14.6 GB，是唯一副本（清单/md5 见 `models/MANIFEST.md`），
-  **不要删除或提交**。8B 的 Q2_K 在整理时删过，需要时跑 `bash tools/qwen3_8b_fetch.sh`。
+  **不要删除或提交**；缺失模型按 MANIFEST 重新获取。
 - EdgeLLM 模型包 `llama0.bin` / `llama1.bin` / `tkz.bin` 约 3.8 GB，在
   `build/tmp/edgellm/kv260_sd/`；上板必需，不要当缓存清理。
 - `.zcode/` 是 ZCode 的项目工作目录，不是缓存；清理时移走，不要直接删。
@@ -100,21 +97,30 @@ LLaMA2-7B AWQ 4-bit。进度以 [PROGRESS.md](PROGRESS.md) 为准，架构与内
 - SD 根目录四件：`BOOT.bin`、`llama0.bin`、`llama1.bin`、`tkz.bin`；FAT32 单分区。
 - FSBL 清零 1.79 GiB `.bss`，`Hello World` 前停顿数十秒是正常现象。
 - `llama0.bin` 必须落进高 2 GiB：FSBL 保留 `PSU_DYNAMIC_DDR_CONFIG_EN=1`。
-- 300 MHz 时序余量薄（WNS +0.014 ns、WHS +0.009 ns）；不稳先降 280/270 MHz，
-  不要超频。225 MHz 降频试验仍输出 0，但可作为低风险运行点。
-- 写结论标注来源：**实测 / 文档记录 / 估算**。板上已到 `Turn: 0`，但 token 输出
-  恒为 `<unk>`；串口打印的 `tps` 是坏输出下的循环速度，**不要当性能结论**。每次
-  换卡记录 `BOOT.bin`/比特流 MD5、SW6 位置、板卡 rev。
+- 300 MHz 时序余量薄（修复版探针 WNS +0.013 ns、WHS +0.010 ns）；不稳先降
+  280/270 MHz，不要超频。225 MHz 降频曾经试验，不作为修复手段。
+- 写结论标注来源：**实测 / 文档记录 / 估算**。2026-12-15 修复版探针已板级验证
+  输出通顺英文（`argmax=74af`、`decodeTk=29871`、串口 `tps ≈ 4.64` 为探针粗口径）；
+  40 位生产版比特流完成后再做正式 decode/TTFT/带宽/功耗测量，**不要把探针串口
+  `tps` 当正式性能结论**。每次换卡记录 `BOOT.bin`/比特流 MD5、SW6 位置、板卡 rev。
 - 不要把旧 llama.cpp 卡（`image.ub` + `bin-fpga/`）与 EdgeLLM 卡混用。
 
 ## 工作区状态
 
-2026-12-14：LLaMA EdgeLLM 已上板到 `Turn: 0`，数据/32 层执行已验证，但 argmax
-恒 0（`<unk>`）；探针确认最终 logits 是 fp16 qNaN，根因是 BD 的 datamover IP 用了
-32 位地址、截断 `0x8_0000_0000` 起的模型高段；脚本已改 `c_addr_width=40` 并加
-xci 校验，修复版比特流重建中。Qwen3-8B fork 已上板到 `QWEN_RT_BOOT`，AXI-Lite
-因 `softReset` 极性挂死；修复脚本已修正、待重跑。2026-12-14 已将此前约 123 项
-改动（含 `AGENTS.md`、`qwen/` 等）分组提交到本地 `main`（未 push）；大体积
+2026-12-15：LLaMA EdgeLLM **已修复并板级验证通过**。根因：BD 的 datamover IP
+默认 32 位地址、截断 `0x8_0000_0000` 起的模型高段，logits 成 fp16 qNaN；
+脚本已改 `c_addr_width=40` 并加 xci 校验。修复版探针上板后
+`[dbg logits c407 c38f 444d c107 argmax=74af]`、`decodeTk=29871`、输出通顺英文、
+串口 `tps ≈ 4.64`（探针版粗口径）；40 位生产版比特流已在
+`build/llama2-7b/vivado/edgellm_rst_bd` 重建完成（`1DCCEFA6…`，WNS +0.015 /
+WHS +0.010），生产 BOOT `F370EEAC…` 已写 `LLAMA300` 卡并完成板级验证（两轮
+通顺英文对话，生成约 4.1–4.2 tok/s 粗口径，串口 tps 含 prompt 计数）；`[timing]`
+分项计时首轮实测纯 decode **4.454 tok/s**（prefill 4.867 s，BOOT `31B7E2B8…` 已写
+`LLAMA300` 卡）；确认 `maxToken=1024` 上下文上限；正式实验设计/记录/工具已就绪
+（`docs/report/experiments/DESIGN.md`、`prompts_e1/e2.csv`、`E-2026-12-15-timing-split.md`、
+`tools/tkz_tokenize.py`、`tools/parse_timing_log.py`、`tools/zcu102_bench.ps1`）；发现并修复 RTL 64 深 `tokenIndex` 队列连写 >64 prefill token 卡死（app 每 token 等 `reg04[15:0]` tokenCnt 递增），BOOT `8A64A523…` 已写 `LLAMA300` 卡并完成 E1 15 轮与 E2 60 轮主结果（E1 中位 4.436 tok/s；E2 中位 4.458 tok/s、范围 4.341–4.485、四类中位 4.369–4.472、long_summary TTFT 中位 58.78 s；全部 `flag=ok`/`eos=1`）；E3 300 MHz 稳定性由 E2 四类各连续 15 轮验证（CV ≤0.60%）；仅 290/280 MHz 降频、功耗与 ReAct 正式实验待做。
+2026-12-14 已将此前约 123 项
+改动分组提交到本地 `main`（未 push）；大体积
 工作区/模型包由 `.gitignore` 忽略并保留在本地。开始前先 `git status` 看清；
 不要用 `git checkout`/`reset`/`clean` 清掉未跟踪的本地产物；
 只 stage 自己改的文件，提交需用户明确要求。

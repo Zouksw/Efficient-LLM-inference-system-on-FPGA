@@ -5,7 +5,7 @@
   实测 tok/s 与测法。
 - 旧 llama.cpp 路线唯一的板端试跑已随该线归档：
   `docs/archive/llama-backend/bench/board/bench-sweep-2026-10-27.txt`
-  （Qwen3-0.6B-Q4_K_M 8.5/4.8 t/s；Qwen3-4B 1.1/0.9 t/s；调试路径，非正式基线）。
+  （旧小模型调试数据，非正式基线）。
 - 旧的 WP0 基线表是空模板，已归档到 `docs/archive/RESULTS-WP0-template.md`。
-- 当前主线 EdgeLLM **板上数据为零**；串口没到 `Turn: 0` 之前不要把任何数字写成实测。
+- 当前主线 EdgeLLM 已于 2026-12-15 完成板级验证与正式实验：E1 15 轮（decode 4.299–4.468 tok/s，中位 4.436）、E2 60 轮（decode 中位 4.458 tok/s，4.341–4.485）、E3 300 MHz 四类各连续 15 轮稳定（CV ≤0.60%）；详见 `docs/report/REPORT.md` §10.4 与 `docs/report/experiments/`。探针串口 `tps` 等粗口径不作为正式结果；290/280 MHz 与功耗仍为 `⬜`。
 - 测量纪律与启动流程见 `docs/board-guide.md`。

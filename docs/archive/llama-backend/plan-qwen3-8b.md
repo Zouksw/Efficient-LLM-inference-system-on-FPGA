@@ -17,7 +17,7 @@
 
 - **板子**：ZCU102 是 FPGA 开发板。
 
-  PS 是板上 ARM 四核（跑 Linux），PL 是可编程逻辑（烧定制电路），PL 经 HP 口直读 PS 的 4 GB DDR。板上另有一块 512 MB PL DDR4（16-bit，要 MIG 才能用），装不下 8B 权重，本方案不用；官方规格见 [board-reference.md](board-reference.md)。
+  PS 是板上 ARM 四核（跑 Linux），PL 是可编程逻辑（烧定制电路），PL 经 HP 口直读 PS 的 4 GB DDR。板上另有一块 512 MB PL DDR4（16-bit，要 MIG 才能用），装不下 8B 权重，本方案不用；官方规格见 [board-reference.md](../../board-reference.md)。
 
 - **术语（格式）**：GGUF 是 llama.cpp 的模型文件格式。
 
@@ -121,7 +121,7 @@
 
 3. **数据通路的未知数。**
 
-   4 个 HP 口能跑多快（55%–94%）、控制面吞吐 v_CP、HP1–3 在现役启动固件（FSBL）下能否用（现役 PS 没使能 HP 口）。官方口径：PS-PL AXI 上限 333 MHz（DS925 Table 33），128-bit 单口约 5.33 GB/s、4 口合计约 21.3 GB/s（计算值）；PS DDR4 官方上限 19.2 GB/s（DS925 Table 74，1 rank SODIMM=2400），所以瓶颈仍在 DDR。详见 [board-reference.md](board-reference.md) §5。
+   4 个 HP 口能跑多快（55%–94%）、控制面吞吐 v_CP、HP1–3 在现役启动固件（FSBL）下能否用（现役 PS 没使能 HP 口）。官方口径：PS-PL AXI 上限 333 MHz（DS925 Table 33），128-bit 单口约 5.33 GB/s、4 口合计约 21.3 GB/s（计算值）；PS DDR4 官方上限 19.2 GB/s（DS925 Table 74，1 rank SODIMM=2400），所以瓶颈仍在 DDR。详见 [board-reference.md](../../board-reference.md) §5。
 
    另外权重内存页可能不连续，超 4,096 段得换大页或固定窗口。
 

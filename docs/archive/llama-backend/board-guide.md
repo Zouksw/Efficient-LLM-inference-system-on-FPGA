@@ -1,12 +1,12 @@
 # ZCU102 上板手册（简版）
 
-> 更新：2026-11-27 · 原始详细手册归档在 docs/archive/zcu102-board-bringup-guide.md；官方规格与来源索引见 [board-reference.md](board-reference.md)
+> 更新：2026-11-27 · 原始详细手册归档在 docs/archive/zcu102-board-bringup-guide.md；官方规格与来源索引见 [board-reference.md](../../board-reference.md)
 
 上手顺序：做卡→开机→ssh→拷模型→跑推理。**已验证**：启动、串口、ssh；**未验证**：正常启动路径推理与 WP0 基线（一直未回填，实测仅 10-27 一次）。
 
 ## 一、板卡与系统一句话
 
-ZCU102（XCZU9EG，PS 侧 4×Cortex-A53＋**4 GB PS DDR4**；板上另有 512 MB PL DDR4，本工程未用）跑自制 PetaLinux 2026.1 的 aarch64 Linux；推理栈＝llama.cpp 静态四件（自带库、免装）＋Qwen 家族 GGUF 模型（llama.cpp 模型格式，一件一模型），启动件/二进制/模型都在卡上。**initramfs**：根文件系统在内存、掉电即丢；持久层只有 SD 卡 FAT32 分区（`/mnt/sd`）。PS DDR4 是 J1 上的 260-pin SODIMM（官方现行条 Micron MTA4ATF51264HZ-2G6E1，4 GB，最高 DDR4-2666，无 ECC；旧板可能还是 PC4-2133 条）。版本差异与出处见 [board-reference.md](board-reference.md)。
+ZCU102（XCZU9EG，PS 侧 4×Cortex-A53＋**4 GB PS DDR4**；板上另有 512 MB PL DDR4，本工程未用）跑自制 PetaLinux 2026.1 的 aarch64 Linux；推理栈＝llama.cpp 静态四件（自带库、免装）＋Qwen 家族 GGUF 模型（llama.cpp 模型格式，一件一模型），启动件/二进制/模型都在卡上。**initramfs**：根文件系统在内存、掉电即丢；持久层只有 SD 卡 FAT32 分区（`/mnt/sd`）。PS DDR4 是 J1 上的 260-pin SODIMM（官方现行条 Micron MTA4ATF51264HZ-2G6E1，4 GB，最高 DDR4-2666，无 ECC；旧板可能还是 PC4-2133 条）。版本差异与出处见 [board-reference.md](../../board-reference.md)。
 
 ## 二、开机与连接
 

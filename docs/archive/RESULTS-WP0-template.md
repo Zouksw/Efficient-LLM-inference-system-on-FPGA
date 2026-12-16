@@ -2,7 +2,7 @@
 
 > 环境：ZCU102（XCZU9EG），PetaLinux 2026.1（build/sdcard 镜像），
 > Qwen3-0.6B-Q4_K_M（GGUF，378MB），llama.cpp aarch64 交叉编译版。
-> 操作步骤见 [上板手册](../docs/archive/zcu102-board-bringup-guide.md) §6。
+> 操作步骤见 [上板手册](zcu102-board-bringup-guide.md) §6。
 
 ## 1. llama-cli CPU 基线（WP0-1）
 

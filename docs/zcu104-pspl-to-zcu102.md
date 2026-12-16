@@ -70,7 +70,7 @@ RTL 取 `build/tmp/repos/llama-fpga/kv260/.../EdgeLLM/DataPath_xN.v`（kv260 变
 时钟：PS `pl_clk0`（100 MHz）→ `clk_wiz_0` → 300 MHz。
 复位：`proc_sys_reset_0` 产 `peripheral_aresetn` 驱动 datapath 与 5 个 smartconnect。
 控制口：`M_AXI_HPM0_FPD → smartconnect_ctrl → datapath/S00_AXIL`，
-地址 `0x1000000000`，range 64 KiB。数据面：4×`m_axi_hp_0_k` ↔ `S_AXI_HP{k}_FPD`。
+地址 `0x1000000000`，BD range 64 KiB（上游 kv260 为 1 KiB；RTL 仅解码 `addr[9:0]`，有效寄存器窗口 1 KiB）。数据面：4×`m_axi_hp_0_k` ↔ `S_AXI_HP{k}_FPD`（上游 kv260 为 HP0/HP2/HP3/HPC0）。
 
 ## 6. 地址与寄存器映射（已验证，非猜测）
 
@@ -186,7 +186,7 @@ CRITICAL WARNING: [BD 41-737] Cannot set the parameter C_EXT_RESET_HIGH on /proc
 
 但生成后的 xci 里该参数为 `value_permission = "bd"`、`value_src = "propagated"`、
 `value = "0"`（user 与 generated 两段都是 0），即由 BD 从 `pl_resetn0` 的
-低有效极性传播得到，与 kv260bd 的 "user 0" 等效。**验证时必须看 xci 落盘值，
+低有效极性传播得到，与 kv260bd 的 "user 0" 等效。注意：该极性只适用于 kv260 变体（`resetOut=!resetDly`）；上游 `zcu104_pl`/`zcu104_ps_pl` 变体是 `resetOut=resetDly`，其 BD 使用 OR + `C_EXT_RESET_HIGH=1`，不能直接互换。**验证时必须看 xci 落盘值，
 不能只看有没有 CRITICAL WARNING。**
 
 **（2）`util_vector_logic_0` 写成了 `or`，参考设计是 `and`。**
@@ -221,8 +221,7 @@ proc_sys_reset_0    : "C_EXT_RESET_HIGH": "0" , "C_AUX_RESET_HIGH": "0"
 rst_axi_0           : "C_EXT_RESET_HIGH": "0" , "C_AUX_RESET_HIGH": "0"
 ```
 
-第三次构建起于 `build/llama2-7b/vivado/edgellm_rst_bd`（同时满足"LLaMA 工作
-不放在 qwen 目录"的要求）。
+第三次构建起于 `build/llama2-7b/vivado/edgellm_rst_bd`（LLaMA 工作独立构建目录）。
 
 ## 9. 复现步骤
 
@@ -247,14 +246,13 @@ SD 卡根目录四件：`BOOT.bin`、`llama0.bin`、`llama1.bin`、`tkz.bin`（F
 
 ## 10. 当前状态
 
-- 修正版构建（plclk + softReset 复位拓扑）已启动：
-  `build/qwen3-8b/vivado/edgellm_rstfix_bd/`，日志 `build.log`。
-  此前只含 plclk 修正的 `edgellm_plclk_20261210` 已停止（其 bitstream 会缺
-  `0xC0` 软复位功能，而被 `edgellm_rstfix_bd` 严格覆盖）。
-- 应用 ELF 已就位：`edgellm/zcu102_app/ws/zcu102_edgellm_app/build/zcu102_edgellm_app.elf`
-  （673,672 B，12-10 14:54）；FSBL / PMUFW / xpfm 均已导出。
-- 打包链路已实测：`bootgen v2026.1.1` 生成 `BOOT.bin` 27,002,824 B
-  （`edgellm/zcu102_app/out/BOOT.bin`，用 12-07 旧比特流演练）。
-- 上一版比特流 `build/export/edgellm_300mhz.bit` 26,510,998 B，WNS +0.053 ns /
-  WHS +0.010 ns（时序余量很薄，300 MHz 不稳时依次降 290/280 MHz）。
-- 板上尚未跑到 `Turn: 0`，**没有任何 tok/s 实测数据**。
+- 本文记录的是 2026-12-10/11 的适配与复位排障过程。当前主线状态以
+  [PROGRESS.md](../PROGRESS.md) 与 [docs/edgellm-zcu102.md](edgellm-zcu102.md) 为准。
+- 2026-12-15：LLaMA EdgeLLM 已用 40 位 datamover 修复版探针在 `LLAMA300` 卡
+  完成板级验证（`argmax=74af`、`decodeTk=29871`、输出通顺英文）；40 位生产版
+  比特流已在 `build/llama2-7b/vivado/edgellm_rst_bd` 重建完成（`1DCCEFA6…`，
+  WNS +0.015 / WHS +0.010），生产 BOOT `F370EEAC…` 已写卡并完成两轮板级对话验证。
+- 应用 ELF / FSBL / PMUFW / xpfm 已导出；打包链路已实测（`bootgen v2026.1.1`）。
+- 板上已跑通加载、bank 校验、tokenizer 与 32 层执行；随后完成 `[timing]` 分项计时、
+  E1 上下文扫描（15 轮）、E2 主结果（60 轮）与 E3 300 MHz 稳定性（四类各连续
+  15 轮，CV ≤0.60%）；当前状态以 PROGRESS/REPORT 为准，290/280 MHz 与功耗仍待测。

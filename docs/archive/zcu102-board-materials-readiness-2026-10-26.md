@@ -119,7 +119,7 @@
 | 项 | 本会话实跑（命令 → 关键输出） |
 |---|---|
 | boot-files | `ls -l`/`stat -c '%n %s bytes'`（BOOT.BIN 28,475,568B、旧 image.ub 44,589,055B）；`md5sum` 补算 → `99e90c77…`/`bfdca579…` 对彼时 guide:13-14；重出后 md5 复算见 board-python3 项 |
-| llama-binaries | `ls -la`（四件字节数对 MANIFEST §二）；`od -An -tx1 -N20`（ELF 头 64 位/小端/ET_EXEC/e_machine=b7）；`strings` 查 interpreter（四件无 `/lib/ld-linux-aarch64.so.1`，旧目录动态版对照有）＋旗标（--spec-type×1、draft-simple×3、--load-mode×2、'[on|off|auto]'×1、-md、-b/-ub、Q4_K_M/Q5_K_M/Q8_0、qwen2×105/qwen3×347）；`git -C chipdoctor/deploy/src/llama.cpp log -1/rev-parse HEAD` → f5027fb |
+| llama-binaries | `ls -la`（四件字节数对 MANIFEST §二）；`od -An -tx1 -N20`（ELF 头 64 位/小端/ET_EXEC/e_machine=b7）；`strings` 查 interpreter（四件无 `/lib/ld-linux-aarch64.so.1`，旧目录动态版对照有）＋旗标（--spec-type×1、draft-simple×3、--load-mode×2、'[on\|off\|auto]'×1、-md、-b/-ub、Q4_K_M/Q5_K_M/Q8_0、qwen2×105/qwen3×347）；`git -C chipdoctor/deploy/src/llama.cpp log -1/rev-parse HEAD` → f5027fb |
 | qwen-gguf-models | `ls -la chipdoctor/models/`（8 件字节数逐项对 MANIFEST §一）；`head -c 4`×8 → 全部 `GGUF` |
 | react-datasets | `wc -l fever_dev_500.jsonl`＝500；`grep -o '"question"'/'"answer"'` 各 500（json.load 亦 500）；`sha256sum` 两源 → `4115…`/`05001dcd…` 对 react/data/MANIFEST.md:6/:13；`uv.exe run --project hls4ml python` 重现洗牌前 3 idx＋500 行逐行相等（all 500: True）；采样件 md5 实测留档 `28ffb60e…`/`d13fa905…` |
 | react-wiki-cache | `ls -la react/data/wiki_cache/`（1 条 ea356e1b… 47,994B@10-25）＋`ls fixtures/wiki_cache_smoke/`（1 条 72491ee3…）；`head` 实读 key；`find react -type d -name "*wiki*"`；`tar -tzf` 现代码包 data/ 成员（不含 wiki_cache） |
