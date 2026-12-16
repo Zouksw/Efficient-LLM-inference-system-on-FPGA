@@ -8,65 +8,60 @@ build/
 xsim.dir/
 *.wdb
 
-# 本地草稿 / 临时
+# 本地草稿 / 临时 / 工具缓存
 tmp/
 .zcode/
-
-# Deepwork 恢复索引（本机状态，不入库）
 .slim/deepwork/
-
-# Vitis
 .metadata/
 *.xsa.user
 Debug/
 Release/
-
-# ChipDoctor：模型、构建产物、外部源码都不入库
-chipdoctor/models/*.gguf
-chipdoctor/deploy/out/
-chipdoctor/deploy/src/
-chipdoctor/**/__pycache__/
+__pycache__/
 *.pyc
+.ruff_cache/
+.venv/
+target/
+.bsp/
 
-# 部署打包产物（可再生成）
-react/zcu102/deploy/out/
-
-# Python 环境（hls4ml 线已归档，要复跑用 uv sync）
-hls4ml/.venv/
-hls4ml/hls4ml-tutorial/
-
-# 大体积二进制 / 参考手册 / 归档模型（本地保留，不入库）
+# 模型与大体积二进制（本地保留，不入库）
+*.gguf
+llama0.bin
+llama1.bin
+tkz.bin
 *.img.gz
 *.zip
 *.exe
 *.pdf
 *.jar
+*.bit
+*.elf
+*.xsa
+chipdoctor/models/
 vitisai/xmodels/
 hls4ml/**/*.so
 
-# 课程材料（含成员个人信息，勿推送到公开仓库）
+# 裸机/Vitis 工作区与本地输出
+ws/
+ws_app/
+/logs/
+zcu102_app/out/
+zcu102_app/sd/
+zcu102_app/ws/
+zcu102_app/ws_*/
+
+# 旧侧线本地产物（已从仓库移出，本地副本保留）
+react/zcu102/deploy/out/
+repro/*/hls/ws_*/
+hls4ml/.venv/
+hls4ml/hls4ml-tutorial/
+
+# 上游参考 clone（本地保留；重建 BD 时使用）
+LLAMA_SD_ZCU104_PS_PL/
+
+# 课程材料（含个人信息，勿上传）
 专业实践文件/
 docs/*.docx
 
 # 系统
 Thumbs.db
 desktop.ini
-
-# Python / 工具缓存
-__pycache__/
-.ruff_cache/
-
-# Scala / sbt 构建产物
-target/
-.bsp/
-
-# Vitis / HLS / 裸机工作区与构建产物
-ws/
-ws_app/
-/logs/
-edgellm/zcu102_app/out/
-edgellm/zcu102_app/sd/
-repro/*/hls/ws_*/
-
-# 上游参考 clone（本地保留，不入库；重建 BD 时使用）
-LLAMA_SD_ZCU104_PS_PL/

@@ -15,7 +15,7 @@ J83 串口。架构、内存图和构建步骤见 [edgellm-zcu102.md](edgellm-zc
 
 模型包在 `build/tmp/edgellm/kv260_sd/llama_sd_k260/`（约 3.8 GB）：
 `llama0.bin`、`llama1.bin`、`tkz.bin`。`BOOT.bin` 由
-`edgellm/zcu102_app/scripts/make_boot_bin.ps1` 生成。
+`zcu102_app/scripts/make_boot_bin.ps1` 生成。
 
 ## 2. 制卡
 

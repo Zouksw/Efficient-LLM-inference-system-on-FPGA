@@ -1,7 +1,7 @@
 @echo off
 REM ------------------------------------------------------------
 REM vitis_env.bat - load Vitis-for-HLS 2026.1 (E: tree)
-REM Use for hls/gemv_k/run_hls.py and other HLS flows.
+REM Load Vitis-for-HLS 2026.1 for HLS synthesis/simulation flows.
 REM
 REM Note: ZCU102 standalone app uses Vitis Embedded 2026.1.1
 REM in the G: tree via scripts\vitis_app_env.bat. Do not mix

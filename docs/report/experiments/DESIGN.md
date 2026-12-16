@@ -10,7 +10,7 @@
 | 板卡 | ZCU102 rev以实板为准，SW6[4:1]=`1110`，卡在 J100，串口 J83 CP2108 port0 115200 8N1 |
 | 比特流（生产 40 位） | `build/export/edgellm_300mhz.bit` 26,510,998 B，MD5 `1DCCEFA65092BE4E8746F5E0302423EE`（WNS +0.015 / WHS +0.010） |
 | 应用 ELF（计时拆分 + 长 prompt + prefill 流控） | `zcu102_edgellm_app.elf` 678,880 B，MD5 `D1B126177FC6ADB8A5FF78FF370BD7F4`（`[timing]` + `MAX_PROMPT_LEN=2048` + prefill 流控） |
-| BOOT | `edgellm/zcu102_app/out/BOOT.bin` 27,006,920 B，MD5 `8A64A523B75E9BDC0F209BCE2DCF95AD`（写卡后校验） |
+| BOOT | `zcu102_app/out/BOOT.bin` 27,006,920 B，MD5 `8A64A523B75E9BDC0F209BCE2DCF95AD`（写卡后校验） |
 | 卡上模型 | `llama0.bin` `D79DA1E3…`、`llama1.bin` `7FC8F0AC…`、`tkz.bin` `C5A4F2F2…` |
 | 改变量 | 仅 app（`[timing]` + prompt 缓冲），比特流与模型不变 |
 
@@ -69,7 +69,7 @@
 
 ## 5. 执行流程（逐步）
 
-1. 写卡：把 `edgellm/zcu102_app/out/BOOT.bin`（`8A64A523…`，含 prefill 流控）写到 `LLAMA300` 卡根目录 `BOOT.bin`，
+1. 写卡：把 `zcu102_app/out/BOOT.bin`（`8A64A523…`，含 prefill 流控）写到 `LLAMA300` 卡根目录 `BOOT.bin`，
    校验四件 MD5（`llama0` `D79DA1E3…`、`llama1` `7FC8F0AC…`、`tkz` `C5A4F2F2…`）。
 2. 插卡、SW6=`1110`、接 J83 port0、12 V 上电；等待 `Hello World` / `Turn: 0`（FSBL 清 `.bss` 约数十秒）。
 3. **自动串口 bench（推荐）**：`pwsh -File tools\zcu102_bench.ps1 -Port COM9 -PromptCsv F:\FPGA\docs\report\experiments\prompts_e1.csv -Repeats 3 -LogDir F:\FPGA\logs`（自动检测 AT_PROMPT/BOOTING/SILENT、回显校验、逐条发送并落盘 `logs/serial-bench-*.log`；需先关 PuTTY）。也可用带日志的串口终端手动交互输入（采集脚本只读、不能输入，别独占端口）：

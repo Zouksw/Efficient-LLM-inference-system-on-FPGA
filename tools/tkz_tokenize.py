@@ -12,7 +12,7 @@ Usage (Windows host, no project env needed):
   uv run --no-project python tools/tkz_tokenize.py --csv docs/report/experiments/prompts_e2.csv
   uv run --no-project python tools/tkz_tokenize.py --check   # self-test vs board logs
 
-Default tkz.bin: edgellm/zcu102_app/sd/tkz.bin (fallbacks: build/tmp/edgellm/...).
+Default tkz.bin: zcu102_app/sd/tkz.bin (fallbacks: build/tmp/edgellm/...).
 """
 
 from __future__ import annotations

@@ -1,107 +1,66 @@
 # 基于 FPGA 的高效大模型推理系统（ZCU102）
 
-在 Xilinx ZCU102（Zynq UltraScale+ XCZU9EG：4×A53 + 4 GB PS DDR4 + 512 MB PL DDR4）
-上跑大语言模型。当前路线是 **EdgeLLM 裸机**：PS 只做控制和数据搬运，PL 跑整网
-数据流，不再经过 Linux / llama.cpp。
+在 Xilinx ZCU102（Zynq UltraScale+ XCZU9EG：4×A53 + 4 GiB PS DDR4 + 512 MiB PL DDR4）
+上部署 LLaMA2-7B AWQ 4-bit 的 EdgeLLM 裸机推理系统。PS 侧负责模型加载、分词、
+AXI-Lite 控制与串口输出，PL 侧单核 `DataPath_xN` 整网数据流完成矩阵乘、注意力、
+KV cache 管理与贪心采样。
 
-> 更新：2026-12-16 · 仓库：https://github.com/Zouksw/Efficient-LLM-inference-system-on-FPGA
-> 当前：**LLaMA EdgeLLM 已修复并板级验证通过**——根因是 BD 里 datamover IP 地址
-> 位宽 32 截断 40 位模型地址（logits 成 fp16 qNaN）；修复版探针（40 位 datamover，
-> WNS +0.013 / WHS +0.010）上板输出通顺英文、`argmax=74af`、`decodeTk=29871`，
-> 串口 `tps ≈ 4.64`（探针版粗口径）。40 位生产版比特流已重建（WNS +0.015 /
-> WHS +0.010，`1DCCEFA6…`），生产 BOOT `F370EEAC…` 已写 `LLAMA300` 卡并上板验证
-> （两轮通顺英文对话、生成约 4.1–4.2 tok/s 粗口径）。app 已加 `[timing]` 分项计时
-> （encode/prefill/decode），首轮实测纯 decode **4.454 tok/s**（prefill 4.867 s）；
-> 上下文上限 1024 token；修复了 RTL 64 深 `tokenIndex` 队列导致的 >64 prefill token 卡死（app 流控，BOOT `8A64A523…` 已写 `LLAMA300` 卡）；E1 15 轮完成（纯 decode 4.299–4.468 tok/s 中位 4.436，prefill 5.309–105.709 s）；E2 主结果 60 轮完成（60/60 有效，decode 中位 4.458 tok/s、范围 4.341–4.485，四类中位 4.369–4.472，long_summary TTFT 中位 58.78 s）；E3 300 MHz 稳定性通过（四类各 15 轮 CV ≤0.60%）。实验设计/记录/工具见 `docs/report/experiments/`。
-> 本轮聚焦 LLaMA2-7B 部署；仓库已整理并推送至 GitHub `main`（2026-12-16，含 E1/E2/E3 结果与报告 LaTeX 版源码）。
+> 本仓库已精简为当前主线核心：**应用源码、构建脚本、主机工具与最终技术报告**。
+> 历史侧线（Qwen3-8B、ReAct、HLS 算子原型、Hummingbird/LlamaF 复现、hls4ml、DPU
+> 等）已从当前工作树移除，如需查阅可在 Git 历史提交 `c91710a` 中找到。
 
-## 现在在做什么
+## 核心结果（2026-12-15，`LLAMA300` 开发板，300 MHz）
 
-**主线：EdgeLLM LLaMA2-7B AWQ 4-bit 在 ZCU102 上的裸机部署**
-（架构与构建见 [docs/edgellm-zcu102.md](docs/edgellm-zcu102.md)）
+| 项目 | 结果 | 证据 |
+|---|---|---|
+| 实现与修复 | 完成 EdgeLLM LLaMA2-7B AWQ 4-bit 裸机部署；定位并修复复位极性/AND 合并、`AxiDatamover128b40` 32 位地址截断（改 40 位）及 PS prefill 写流控（64 深 `tokenIndex` 队列溢出） | `docs/report/REPORT.md` §8、§10.2；`zcu102_app/src/zcu102_sdk.c` |
+| E1 上下文扫描 | 15/15 有效；纯 decode **4.299–4.468 tok/s**（中位 4.436）；prefill 近似线性约 217 ms/token（R²=0.99997） | `docs/report/experiments/results_e1.csv` |
+| E2 主结果 | 60/60 有效；纯 decode 中位 **4.458 tok/s**（范围 4.341–4.485），四类中位 4.369–4.472；长文摘要类 TTFT 中位 **58.78 s** | `docs/report/experiments/results_e2.csv` |
+| E3 300 MHz 稳定性 | 四类各连续 15 轮，decode CV 0.18–0.60%，无挂死/LOAD 错误 | `docs/report/experiments/results_e2.csv` |
+| 有效带宽（反推） | 15.35–15.67 GB/s（中位 15.58，按 `W(n)` 口径） | `docs/report/REPORT.md` §10.4 `[估算]` |
+| 未测项 | 290/280 MHz 降频、板级功耗、ReAct 正式实验 `⬜` | `docs/report/REPORT.md` §10.5、`PROGRESS.md` |
 
-- **做法**：PS 侧的 `zcu102_sdk.c` 从 SD 卡读两份权重和 tokenizer，写 AXI-Lite
-  控制寄存器启动 prefill/decode，轮询输出 token；PL 的 `DataPath_xN` 完成整网
-  矩阵乘与注意力数据流。
-- **为什么**：llama.cpp 路线里 PL 只能分到 decode GEMV，CPU 仍要搬约 3 GB
-  权重/token，控制面和带宽双重受限；EdgeLLM 让 PL 接管整网，才可能把算力用满。
-- **现在到哪**：LLaMA EdgeLLM 已在 ZCU102 上跑通——修复前 argmax 恒 0（`<unk>`），
-  探针实测最终 tag-35 logits 是 fp16 qNaN（`7e00`），根因是 `AxiDatamover128b40`
-  重建时漏设 `c_addr_width`、32 位地址截断了 `0x8_0000_0000` 起的模型高段。
-  脚本已改为 40 位并加 xci 校验；修复版探针上板输出通顺英文
-  （`[dbg logits c407 c38f 444d c107 argmax=74af]`、`decodeTk=29871`、`tps ≈ 4.64`）。
-  40 位生产版比特流已重建完成（`1DCCEFA6…`，WNS +0.015 / WHS +0.010），生产
-  BOOT `F370EEAC…` 已写 `LLAMA300` 卡并上板验证：两轮中文 prompt 均得到通顺
-  英文回答并正常以 `</s>` 结束，生成速率约 4.10 / 4.23 tok/s（含 prompt 计数
-  的串口 tps 为 4.49 / 4.39）。随后 app 加了 `[timing]` 分项计时
-  （`encode_us` / `prefill_us` / `decode_us` / `decode_tps`）：首轮实测
-  `encode 363 µs / prefill 4.867 s / decode 54.786 s / decode_steps 244 /
-  decode_tps 4.454`；同时确认 `maxToken=1024` 上下文上限（超限后输出退化）。
-  正式实验设计见 [docs/report/experiments/DESIGN.md](docs/report/experiments/DESIGN.md)；
-  修复 >64 prefill token 队列溢出（app 流控）后 BOOT `8A64A523…` 已写 `LLAMA300` 卡，
-  E1 15 轮完成（decode 4.299–4.468 tok/s、prefill 5.309–105.709 s）；E2 主结果 60 轮完成（decode 中位 4.458 tok/s，四类 4.369–4.472）；E3 300 MHz 稳定（四类各 15 轮 CV ≤0.60%）。
-  详见 [PROGRESS.md](PROGRESS.md)。
-- **部署优化要点**：
-  - PS 裸机 + 4 GiB PS DDR 全留给权重/KV，不做 Linux/llama.cpp 的层间搬运；
-  - 4×128-bit HP AXI @300 MHz，对齐 19.2 GB/s PS DDR4 峰值（ZCU102 实测带宽另测）；
-  - AWQ W4A16 g128 权重按 512-bit 总线交错打包（dense 2,128 B/行，sparse 2,176 B/行），
-    8 KiB page 对齐 + 4 路 DMA 去交织，保证连续大突发；
-  - KV8 片上量化/反量化，scale-zero 每 16 token 打包写回，1024 ctx 仅 264 MiB；
-  - 128-lane FP16 DOT + head-wise 融合 attention，把 RoPE/softmax/KV 量化/残差藏进
-    稠密计算；隐状态全程留在片上；prefill 逐 token 复用 decode 流水（牺牲 prefill 速度换面积）。
-- **最大限制**：LLaMA RTL/应用仍按 LLaMA2-7B（32 层、32 头、32000 vocab、无 GQA）
-  硬编码；本轮只部署 LLaMA2-7B，不直接换权重。
+## 目录结构
 
-## 目录地图
-
-| 目录 | 里面是什么 |
+| 路径 | 内容 |
 |---|---|
-| `edgellm/zcu102_app/` | 主线裸机应用：PS 程序、链接脚本、Vitis 构建脚本、BIF |
-| `docs/` | 主线文档：EdgeLLM 架构、上板手册、官方规格、历史；`docs/archive/` 是旧线存档 |
-| `scripts/` | Vivado/Tcl（EdgeLLM BD、FP IP）与三套 AMD 环境脚本 |
-| `hls/` | 自研 HLS 算子：`gemv_k/`（v5 K-quant GEMV + tiled GEMM 原型）、`gemv/`（M1 v4 历史） |
-| `chipdoctor/` | 本地 GGUF 模型（`models/`，不入库）与工具框架（`agent/`） |
-| `react/` | ReAct 智能体端侧复现（独立并行线） |
-| `tools/` | 主机小工具（串口、内存账、工具链检查、模型分析） |
-| `bench/` | 测量结果（新结果统一 `RESULTS-<代号>.md`） |
-| `build/` | 生成产物（不入库）：`export/` 比特流/XSA、`tmp/edgellm/` 构建工作区与模型包 |
-| `hls4ml/`、`vitisai/` | 已归档实验，移出测试范围 |
+| `zcu102_app/` | 主线裸机应用：`src/zcu102_sdk.c`、链接脚本、平台/应用/BOOT 构建脚本、`bif/` 与移植记录 |
+| `scripts/` | Vivado 2026.1 的 EdgeLLM BD / FP IP 重建脚本与三套 AMD 环境 bat |
+| `tools/` | 主机侧工具：tokenizer 校准、计时日志解析、自动串口 bench、串口采集与 CP210x/FTDI 驱动脚本 |
+| `docs/` | 核心文档：架构与构建、上板手册、板卡规格、技术报告、实验记录/结果与 LaTeX 源码 |
+| `build/` | 本地构建产物（`*.bit`/XSA/`BOOT.bin`、模型包、外部 RTL clone 等，**不入库**） |
 
 ## 快速开始
 
 ```powershell
-# 先读当前状态和架构
-Get-Content PROGRESS.md
+# 1. 阅读入口
+Get-Content docs\README.md
+Get-Content docs\report\REPORT.md
 Get-Content docs\edgellm-zcu102.md
 
-# 上板：制卡、SW6、J83 串口、正常输出
-Get-Content docs\board-guide.md
-
-# 离线自测（不需要板卡）
-uv run --frozen --no-sync --project hls4ml python chipdoctor/tests/test_offline.py
+# 2. 主机侧自检（不需要 Vivado/板卡）
+uv run --no-project python tools\parse_timing_log.py --selftest
+uv run --no-project python docs\report\make_feishu.py
 ```
 
-环境：Vivado + Vitis-for-HLS 2026.1 在 `E:\Vivado\2026.1`（`scripts\vivado_env.bat`）；
-裸机应用用 Vitis Unified 2026.1.1 在 `G:\BaiduNetdiskDownload\2026.1.1`
-（`scripts\vitis_app_env.bat`）。两套树不要在同一 cmd 会话混用。
+**重建与上板的环境前提**（详见 `docs/edgellm-zcu102.md` 与 `docs/board-guide.md`）：
 
-板卡：SD 卡插 J100，SW6 仅 1 号 ON，串口 J83（CP2108 port0，115200 8N1）。
-没有 Linux、没有网络登录。
+- Windows + PowerShell；Vivado + Vitis-for-HLS 2026.1 在 `E:\Vivado\2026.1`
+  （`scripts\vivado_env.bat`），Vitis Unified 2026.1.1 在
+  `G:\BaiduNetdiskDownload\2026.1.1`（`scripts\vitis_app_env.bat`）；默认工作区为
+  `F:\FPGA`，可通过脚本参数/环境变量调整。
+- 上游 RTL：克隆 `https://github.com/adamgallas/llama-fpga`（commit `bdd9020`）到
+  `build\tmp\repos\llama-fpga`。BD 脚本从此处读取 `DataPath_xN.v`。
+- 模型包：`llama0.bin`（2,109,472,768 B）、`llama1.bin`（1,915,437,056 B）、
+  `tkz.bin`（433,869 B），约 3.8 GB，不入库；SHA256/MD5 见
+  `docs/report/sources.md`，或由 LLaMA2-7B AWQ 权重经上游 `model2bin.py` 生成。
+- 板卡：ZCU102、不小于 16 GB 的 FAT32 SD 卡（根目录四件：`BOOT.bin`、`llama0.bin`、
+  `llama1.bin`、`tkz.bin`）、J83 串口（CP2108 port0，115200 8N1）、SW6[4:1]=`1110`、
+  12V 电源 J52。**无 Linux、无板上网络**。
 
-## 文档
+## 复现边界
 
-完整文档地图、按角色阅读路径、文档重要度分级与归档说明见 [docs/README.md](docs/README.md)。**评级：★★★ 核心精读｜★★ 支撑/复现｜★ 背景参考**。
-
-| 重要度 | 分类 | 文档 | 内容 |
-|---|---|---|---|
-| ★★★ | 入口 | [PROGRESS.md](PROGRESS.md) | 进度看板：里程碑、下一步、阻塞 |
-| ★★★ | 入口 | [docs/README.md](docs/README.md) | 文档总地图与重要度分级：当前主线、报告、历史与归档 |
-| ★★★ | 技术报告 | [docs/report/REPORT.md](docs/report/REPORT.md) | 技术论文主稿（v1.1，学术论文体例）：中英文摘要、引言、相关工作、系统设计与实现、实验与结果、讨论与结论、参考文献与附录 A–D |
-| ★★★ | 主线 | [docs/edgellm-zcu102.md](docs/edgellm-zcu102.md) | 当前主线：EdgeLLM 架构、寄存器、内存/SD 布局、构建、风险 |
-| ★★ | 报告入口 | [docs/report/README.md](docs/report/README.md) | 报告状态、阅读导航、结构导航、飞书稿与更新规则 |
-| ★★ | 评测设计 | [docs/report/experiments/DESIGN.md](docs/report/experiments/DESIGN.md) | 指标口径、E1–E3 设计、prompt 集、CSV schema、判据 |
-| ★★ | 上板 | [docs/board-guide.md](docs/board-guide.md) | 上板手册：制卡、启动、串口输出、排障 |
-| ★★ | 规格 | [docs/board-reference.md](docs/board-reference.md) | ZCU102 官方规格速查（带来源） |
-| ★★ | 记录 | [docs/zcu104-pspl-to-zcu102.md](docs/zcu104-pspl-to-zcu102.md) | ZCU104→ZCU102 适配与复位极性/40 位地址排障 |
-| ★ | 历史 | [docs/history.md](docs/history.md) | 历史路线：M0/M1、llama.cpp、ReAct、Hummingbird、hls4ml、DPU |
-| ★ | 归档 | [docs/archive/README.md](docs/archive/README.md) | 只读归档：旧详细文档、llama-backend 与历史审计 |
+克隆仓库即可获得全部源码、脚本、报告和实验数据，但**不包含**大体积二进制产物：
+比特流/XSA/`BOOT.bin`/ELF（`build/` 与 `zcu102_app/out/` 被忽略）、模型包（约
+3.8 GB）和上游 RTL clone（`build/tmp/repos/llama-fpga`）。完整构建/上板复现需自备
+上述工具链、模型与上游代码，并重新核对 `docs/report/sources.md` 中的哈希。

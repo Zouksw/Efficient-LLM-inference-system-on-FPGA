@@ -6,7 +6,7 @@ AWQ 4-bit；本轮只聚焦 LLaMA2-7B 在 ZCU102 上的裸机部署与验证。
 
 来源：KV260 `llama-fpga` 的 EdgeLLM 应用移植。RTL 来自
 `build/tmp/repos/llama-fpga/`（gitignored 的上游 clone），BD 与 FP IP 重建脚本在
-`scripts/`。移植报告见 [edgellm/zcu102_app/REPORT.md](../edgellm/zcu102_app/REPORT.md)。
+`scripts/`。移植报告见 [zcu102_app/REPORT.md](../zcu102_app/REPORT.md)。
 
 ## 架构
 
@@ -93,9 +93,9 @@ tkz.bin           433,869 B                      sha256 50a52ef8…ece361
 
 | 路径 | 内容 |
 |---|---|
-| `edgellm/zcu102_app/src/` | `zcu102_sdk.c`、`lscript.ld`、平台桩 |
-| `edgellm/zcu102_app/scripts/` | `create_platform.py`、`create_app.py`、`make_boot_bin.ps1` |
-| `edgellm/zcu102_app/bif/BOOT.bif` | BIF 模板（脚本会生成绝对路径版本） |
+| `zcu102_app/src/` | `zcu102_sdk.c`、`lscript.ld`、平台桩 |
+| `zcu102_app/scripts/` | `create_platform.py`、`create_app.py`、`make_boot_bin.ps1` |
+| `zcu102_app/bif/BOOT.bif` | BIF 模板（脚本会生成绝对路径版本） |
 | `build/export/edgellm_bd.xsa` | BD 导出（1,081,664 B） |
 | `build/export/edgellm_300mhz.bit` | 300 MHz 比特流（26,510,998 B） |
 | `scripts/create_bd_edgellm_zcu102.tcl` | 用上游 RTL 重建 BD（300 MHz） |
@@ -118,7 +118,7 @@ call F:\FPGA\scripts\vitis_app_env.bat
 ### 1. 平台 + BSP + FSBL/PMUFW
 
 ```bat
-vitis -s F:\FPGA\edgellm\zcu102_app\scripts\create_platform.py
+vitis -s F:\FPGA\zcu102_app\scripts\create_platform.py
 ```
 
 期望 `PLATFORM_SETUP_OK`。平台 `zcu102_edgellm` 来自 `build/export/edgellm_bd.xsa`，
@@ -127,7 +127,7 @@ domain `standalone_psu_cortexa53_0`，UART0 作 stdout/stdin，`xilffs.fs_interf
 ### 2. 应用
 
 ```bat
-vitis -s F:\FPGA\edgellm\zcu102_app\scripts\create_app.py
+vitis -s F:\FPGA\zcu102_app\scripts\create_app.py
 ```
 
 期望 `APP_BUILD_OK` 和 `ELF=…`。若报 workspace 被占用，先停掉残留的 Vitis
@@ -137,8 +137,8 @@ vitis -s F:\FPGA\edgellm\zcu102_app\scripts\create_app.py
 ### 3. BOOT.bin
 
 ```powershell
-pwsh -File F:\FPGA\edgellm\zcu102_app\scripts\make_boot_bin.ps1 `
-  -Elf F:\FPGA\edgellm\zcu102_app\ws\zcu102_edgellm_app\build\zcu102_edgellm_app.elf `
+pwsh -File F:\FPGA\zcu102_app\scripts\make_boot_bin.ps1 `
+  -Elf F:\FPGA\zcu102_app\ws\zcu102_edgellm_app\build\zcu102_edgellm_app.elf `
   -Bit F:\FPGA\build\export\edgellm_300mhz.bit
 ```
 
@@ -219,10 +219,10 @@ FSBL 要清零 1.79 GiB `.bss`，`Hello World` 之前会有明显停顿，不是
   归档在 `edgellm_rst_bd/archive_20261214_pre_fix/`。
 - 应用/BOOT：基线 ELF 673,168 B；clock-test ELF 674,256 B；探针/生产共用
   app ELF 674,280 B（MD5 `39F52C36…`）。clock-test `BOOT.bin` 27,002,824 B，
-  MD5 `A56390D57282B342F07AF7D6F7B4A8A7`（保存在 `edgellm/zcu102_app/sd/`）；
+  MD5 `A56390D57282B342F07AF7D6F7B4A8A7`（保存在 `zcu102_app/sd/`）；
   探针 BOOT：修复前 `242DD8E9…`、修复后 `4F825F4E2E4531035315A5520EADBC5F`
   （已板级验证）；生产 BOOT `F370EEAC49A95C679B40F077692F96EC`
-  （27,002,824 B，`edgellm/zcu102_app/out/BOOT.bin`；2026-12-15 16:49 已写
+  （27,002,824 B，`zcu102_app/out/BOOT.bin`；2026-12-15 16:49 已写
   `LLAMA300` 卡并复核四件 MD5 全对，随后上板验证通过）。用探针 bit
   重打可精确复现 `4F825F4E…`、用生产 bit 重打精确复现 `F370EEAC…`，
   证明 BOOT 组装确定性且除 bitstream 外无其他变化。
@@ -275,16 +275,18 @@ FSBL 要清零 1.79 GiB `.bss`，`Hello World` 之前会有明显停顿，不是
   first half `0x7DBC0000`、second half `0x722B4000` 与 `llama0.bin`/
   `llama1.bin` 字节数逐字节相等。`create_bd_edgellm_zcu102.tcl` /
   `create_bd_edgellm_debug.tcl` 已加 `CONFIG.c_addr_width {40}` 和 xci
-  生成值校验。**带宽/功耗数据仍未测**。
+  生成值校验。E1/E2 已按 `W(n)` 口径反推有效带宽 15.35–15.67 GB/s（中位 15.58，`[估算]`）；
+  板级功耗仍未测（`⬜`）。
 
 ## 风险与待办
 
 > 重要度：★★ 支撑｜已知风险与后续测量边界；与报告 §11 对齐。
 
-1. **生产版已板级验证，性能测量待补**：`build/export/edgellm_300mhz.bit`
-   （`1DCCEFA6…`）与 XSA（`4B3E2BF4…`）已更新，生产 BOOT `F370EEAC…` 已写入
-   `LLAMA300` 卡并完成两轮对话验证（通顺英文、`</s>` 正常结束）。计时拆分版
-   BOOT `31B7E2B8…` 已写卡，上板看 `[timing]` 行取分项计时，再补带宽/功耗数据。
+1. **板级实验已完成，功耗待补**：`build/export/edgellm_300mhz.bit`（`1DCCEFA6…`）
+   与 XSA（`4B3E2BF4…`）已更新；当前实验 BOOT `8A64A523…` 完成 E1 15 轮
+   （decode 4.299–4.468 tok/s，中位 4.436）、E2 60 轮（decode 中位 4.458 tok/s，
+   4.341–4.485）与 E3 300 MHz 稳定性（四类各 15 轮 CV ≤0.60%）；290/280 MHz 与
+   板级功耗仍为 `⬜`。
 2. **修复已确认**：探针实测 logits 有限、`argmax=74af`、`decodeTk=29871`、
    输出通顺英文；无需再沿 residual → RMSNorm → lm_head 排查。
 3. **300 MHz 余量薄**：修复版生产版 WNS **+0.015** / WHS **+0.010**；修复版探针
@@ -292,8 +294,7 @@ FSBL 要清零 1.79 GiB `.bss`，`Hello World` 之前会有明显停顿，不是
    经 clk_wiz 提供（不是板载 Si570）。225 MHz 降频试验未改善坏输出，但若后续需要
    时序余量，先重建 280/270 MHz，不要超频。
 4. **LLaMA2-7B 硬编码**：32 层、32 头、32000 vocab、无 GQA；本轮只部署
-   LLaMA2-7B，不直接换权重。v5 GEMV / tiled GEMM 与 EdgeLLM 数据流不兼容，
-   不能混着接。
+   LLaMA2-7B，不直接换权重。
 5. **模型/卡**：KV260 LLaMA2-7B AWQ 包三件（`llama0.bin`/`llama1.bin`/`tkz.bin`）
    已在 `LLAMA300` 卡验证，并写入修复版探针 BOOT `4F825F4E…`；2026-12-15 已在
    该卡完成板级验证。`ZCU102` 卡是旧实验卡，正式生产测试前需按 LLaMA 四件重新

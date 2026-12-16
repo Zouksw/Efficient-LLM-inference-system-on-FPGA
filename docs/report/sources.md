@@ -41,8 +41,7 @@
 | `docs/zcu104-pspl-to-zcu102.md` | ZCU104→ZCU102 适配、复位 bug | §8.1 是 bring-up 的一手记录 |
 | `docs/board-guide.md` | 制卡、启动、串口、排障 | 上板操作以此为准 |
 | `docs/board-reference.md` | 官方规格速查 | 带宽/器件数字以此为准 |
-| `edgellm/zcu102_app/REPORT.md` | 移植工作报告 | 路径是旧工作区；证据仍可参考 |
-| `docs/llama2-7b/papers/supp-date25-llama2-7b-kv260.md` | DATE'25 精读笔记 | 开头自标“尚未经独立核对”；只能当索引 |
+| `zcu102_app/REPORT.md` | 移植工作报告 | 路径是旧工作区；证据仍可参考 |
 
 ## 5. 当前产物哈希（2026-12-15）
 
@@ -53,10 +52,10 @@
 | `build/export/edgellm_300mhz.bit`（12-11 旧生产版，归档） | 26,510,998 | `36F244B5E6D07EE92FD407B133AC5473` | `835D4809462288BEE7E0C340CEB038CFC977FA5EF222AFF75BF56532C381000B` |
 | `build/export/edgellm_300mhz.xsa`（12-11 旧生产版，归档） | 4,625,037 | `6E5A1B23CFC9DA5157F5B634FE24A97B` | `52C6B7B911B8F9B3E094077243842B18BDC14346ED24BD7E312E7B963DE1B945` |
 | `build/export/edgellm_bd.xsa` | 1,081,664 | `9E4963B1CB2E4EE350D3F08559969402` | — |
-| `edgellm/zcu102_app/sd/BOOT.bin`（本地 clock-test） | 27,002,824 | `A56390D57282B342F07AF7D6F7B4A8A7` | `D5C9E5FA4387C3F663AB7AC6797497AF551F9ACE0E724AC41C61D9F2DCF47B4B` |
-| `edgellm/zcu102_app/out/BOOT.bin`（计时拆分+长 prompt+prefill 流控，当前） | 27,006,920 | `8A64A523B75E9BDC0F209BCE2DCF95AD` | `DA0DA55DEB487FC89C649BBE0A0CA539FCF3290C666A875AC99CE3B9C071DE1D` |
+| `zcu102_app/sd/BOOT.bin`（本地 clock-test） | 27,002,824 | `A56390D57282B342F07AF7D6F7B4A8A7` | `D5C9E5FA4387C3F663AB7AC6797497AF551F9ACE0E724AC41C61D9F2DCF47B4B` |
+| `zcu102_app/out/BOOT.bin`（计时拆分+长 prompt+prefill 流控，当前） | 27,006,920 | `8A64A523B75E9BDC0F209BCE2DCF95AD` | `DA0DA55DEB487FC89C649BBE0A0CA539FCF3290C666A875AC99CE3B9C071DE1D` |
 | `out/BOOT.bin` 历史版（计时拆分+长 prompt） | 27,006,920 | `302C66993FC972FEBB70EE9196C20585` | `A39996D6A8CBD0EA331F10259FCED98F90DEAE1130810E71D2D71AF671FD5CF6` |
-| `edgellm/zcu102_app/out/BOOT.bin` 历史版 | 27,002,824 / 27,006,920 | `F370EEAC49A95C679B40F077692F96EC`（生产版）/ `31B7E2B8BCF301B24E15517DD3472674`（计时拆分首版） | `5D565DE0…`（生产版）；首版 SHA256 未留存 |
+| `zcu102_app/out/BOOT.bin` 历史版 | 27,002,824 / 27,006,920 | `F370EEAC49A95C679B40F077692F96EC`（生产版）/ `31B7E2B8BCF301B24E15517DD3472674`（计时拆分首版） | `5D565DE0…`（生产版）；首版 SHA256 未留存 |
 | 修复版探针 bit（`build/llama2-7b/vivado/edgellm_dbg_bd/edgellm_dbg_300mhz.bit`） | 26,510,998 | `5FDAEA4AEBB7A26DEA6408CECF8B2F17` | — |
 | 修复版探针 XSA | 4,611,810 | `004F762A593EB241A7E842D98F994D92` | — |
 | 修复版探针 BOOT（`build/llama2-7b/baremetal/out_dbg/BOOT.bin`） | 27,002,824 | `4F825F4E2E4531035315A5520EADBC5F` | — |
@@ -65,7 +64,7 @@
 | `.../sw/boot/fsbl.elf` | 673,544 | — | — |
 | `.../sw/boot/pmufw.elf` | 903,344 | — | — |
 
-> 构建时间线：16:51 的源码降频块无条件执行；17:14 生成 ELF + `BOOT.bin`，是 **225 MHz clock-test 镜像**（`edgellm/zcu102_app/out/make_boot_clk225.log`）。18:02 源码加入 `ENABLE_PL_CLK_TEST=0`，18:03 重编 ELF 为 300 MHz 默认；**本地 `sd/BOOT.bin` 尚未替换**，仍是 225 MHz 镜像。19:49 修复前探针 bit/BOOT（`7298DFCA…`/`242DD8E9…`）；22:49 修复版探针（`c_addr_width=40`）bit/XSA/BOOT（`5FDAEA4A…`/`004F762A…`/`4F825F4E…`），BOOT 已写 `LLAMA300` 卡，并于 2026-12-15 板级验证通过。12-11 生产版比特流是 32 位 datamover，已弃用；12-15 16:48 40 位生产版重建完成（bit `1DCCEFA6…`、XSA `4B3E2BF4…`、WNS +0.015 / WHS +0.010、DRC 0 Error），16:49 生产 BOOT `F370EEAC…` 写入 `LLAMA300` 卡并随后完成两轮板级对话验证（通顺英文、正常 `</s>`；粗口径生成约 4.10 / 4.23 tok/s）。12-15 晚 `zcu102_sdk.c` 加 `[timing]` 分项计时（ELF `840E9D4B…`、BOOT `31B7E2B8…`），在 `LLAMA300` 卡取得首轮分项实测（decode 4.454 tok/s）；随后 `MAX_PROMPT_LEN` 提到 2048 字符重编（ELF `CBCA4822…`、BOOT `302C6699…`，比特流仍 `1DCCEFA6…`），供 E1/E2 长 prompt 使用。E1 首轮在 `302C6699…` 上暴露 >64 prefill token 队列溢出卡死（T128），app 加流控后生成 ELF `D1B12617…` / BOOT `8A64A523…`（18:05 写 `LLAMA300` 卡，四件 MD5 复核 `VERIFY bad=0`）；18:22–18:36 自动串口 bench 完成 E1 15 轮复测（decode 4.299–4.468 tok/s、prefill 5.309–105.709 s、15/15 `flag=ok`/`eos=1`）。
+> 构建时间线：16:51 的源码降频块无条件执行；17:14 生成 ELF + `BOOT.bin`，是 **225 MHz clock-test 镜像**（`zcu102_app/out/make_boot_clk225.log`）。18:02 源码加入 `ENABLE_PL_CLK_TEST=0`，18:03 重编 ELF 为 300 MHz 默认；**本地 `sd/BOOT.bin` 尚未替换**，仍是 225 MHz 镜像。19:49 修复前探针 bit/BOOT（`7298DFCA…`/`242DD8E9…`）；22:49 修复版探针（`c_addr_width=40`）bit/XSA/BOOT（`5FDAEA4A…`/`004F762A…`/`4F825F4E…`），BOOT 已写 `LLAMA300` 卡，并于 2026-12-15 板级验证通过。12-11 生产版比特流是 32 位 datamover，已弃用；12-15 16:48 40 位生产版重建完成（bit `1DCCEFA6…`、XSA `4B3E2BF4…`、WNS +0.015 / WHS +0.010、DRC 0 Error），16:49 生产 BOOT `F370EEAC…` 写入 `LLAMA300` 卡并随后完成两轮板级对话验证（通顺英文、正常 `</s>`；粗口径生成约 4.10 / 4.23 tok/s）。12-15 晚 `zcu102_sdk.c` 加 `[timing]` 分项计时（ELF `840E9D4B…`、BOOT `31B7E2B8…`），在 `LLAMA300` 卡取得首轮分项实测（decode 4.454 tok/s）；随后 `MAX_PROMPT_LEN` 提到 2048 字符重编（ELF `CBCA4822…`、BOOT `302C6699…`，比特流仍 `1DCCEFA6…`），供 E1/E2 长 prompt 使用。E1 首轮在 `302C6699…` 上暴露 >64 prefill token 队列溢出卡死（T128），app 加流控后生成 ELF `D1B12617…` / BOOT `8A64A523…`（18:05 写 `LLAMA300` 卡，四件 MD5 复核 `VERIFY bad=0`）；18:22–18:36 自动串口 bench 完成 E1 15 轮复测（decode 4.299–4.468 tok/s、prefill 5.309–105.709 s、15/15 `flag=ok`/`eos=1`）。
 
 模型包：
 

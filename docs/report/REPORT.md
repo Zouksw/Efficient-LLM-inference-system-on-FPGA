@@ -695,7 +695,7 @@ Xil_Out32(BASE+0x80, 1);                 // clear latched argMaxVld/argMaxIndex
 | 裸机平台/BSP/应用与 bootgen | Vitis Unified 2026.1.1 | `G:\BaiduNetdiskDownload\2026.1.1` |
 | 主机脚本 | `uv` + Python | `C:\Users\86187\.local\bin\uv.exe` |
 
-两套 AMD 工具树不可混用：Vivado 树不含 `aarch64-none-elf-gcc`，裸机应用必须使用 Vitis Unified 环境（`scripts\vitis_app_env.bat`）。Vitis 工作区默认与平台共用 `edgellm/zcu102_app/ws`；应用构建需独占工作区，残留的 Java 进程或 `ws\_ide\.wsdata\.lock` 会导致 workspace in use。主机内存约 13.7 GB，单次实现峰值约 5.5 GB，构建期间不应并行启动第二个 Vivado 任务。
+两套 AMD 工具树不可混用：Vivado 树不含 `aarch64-none-elf-gcc`，裸机应用必须使用 Vitis Unified 环境（`scripts\vitis_app_env.bat`）。Vitis 工作区默认与平台共用 `zcu102_app/ws`；应用构建需独占工作区，残留的 Java 进程或 `ws\_ide\.wsdata\.lock` 会导致 workspace in use。主机内存约 13.7 GB，单次实现峰值约 5.5 GB，构建期间不应并行启动第二个 Vivado 任务。
 
 ### 8.2 BD 构建与关键缺陷修复
 
@@ -748,8 +748,8 @@ Xil_Out32(BASE+0x80, 1);                 // clear latched argMaxVld/argMaxIndex
 
 ```bat
 call F:\FPGA\scripts\vitis_app_env.bat
-vitis -s F:\FPGA\edgellm\zcu102_app\scripts\create_platform.py
-vitis -s F:\FPGA\edgellm\zcu102_app\scripts\create_app.py
+vitis -s F:\FPGA\zcu102_app\scripts\create_platform.py
+vitis -s F:\FPGA\zcu102_app\scripts\create_app.py
 ```
 
 - 平台 `zcu102_edgellm` 来自 `build/export/edgellm_bd.xsa`（1,081,664 B）；含比特流的 routed XSA 为 `build/export/edgellm_300mhz.xsa`（4,641,969 B，MD5 `4B3E2BF49B4FF7AF45ECF5AB67AECAE5`）；
@@ -761,17 +761,17 @@ vitis -s F:\FPGA\edgellm\zcu102_app\scripts\create_app.py
 `BOOT.bin` 由 `bootgen` 按 BIF 组装，FSBL/PMUFW 默认取自同一平台导出件，确保与 EdgeLLM XSA 同源：
 
 ```powershell
-pwsh -File F:\FPGA\edgellm\zcu102_app\scripts\make_boot_bin.ps1 `
-  -Elf F:\FPGA\edgellm\zcu102_app\ws\zcu102_edgellm_app\build\zcu102_edgellm_app.elf `
+pwsh -File F:\FPGA\zcu102_app\scripts\make_boot_bin.ps1 `
+  -Elf F:\FPGA\zcu102_app\ws\zcu102_edgellm_app\build\zcu102_edgellm_app.elf `
   -Bit F:\FPGA\build\export\edgellm_300mhz.bit
 ```
 
 构建过程中涉及多种 `BOOT.bin` 版本，分别用于调试、正确性验证与性能实验：
 
-- **clock-test 镜像**（`edgellm/zcu102_app/sd/BOOT.bin`）：27,002,824 B，MD5 `A56390D57282B342F07AF7D6F7B4A8A7`，17:14 生成，PL 约 225 MHz，不用于正式测试；
+- **clock-test 镜像**（`zcu102_app/sd/BOOT.bin`）：27,002,824 B，MD5 `A56390D57282B342F07AF7D6F7B4A8A7`，17:14 生成，PL 约 225 MHz，不用于正式测试；
 - **修复版探针 BOOT**（`build/llama2-7b/baremetal/out_dbg/BOOT.bin`）：27,002,824 B，MD5 `4F825F4E2E4531035315A5520EADBC5F`，与探针 ELF 同源，仅比特流为 40 位修复版；已于 2026-12-15 在 `LLAMA300` 开发板完成板级验证；
 - **40 位生产版 BOOT**（历史生产包，已由后续实验版替换）：27,002,824 B，MD5 `F370EEAC49A95C679B40F077692F96EC`，16:49 组装，使用探针基线 ELF `39F52C36…` 与生产版 40 位比特流 `1DCCEFA6…`；已于 2026-12-15 写入 `LLAMA300` 开发板并完成两轮板级验证（通顺英文、正常 `</s>`，按生成 token 折算约 4.10/4.23 tok/s，整轮粗粒度口径）`[实测]`。
-- **实验 BOOT**（`edgellm/zcu102_app/out/BOOT.bin` 当前内容）：27,006,920 B，MD5 `8A64A523B75E9BDC0F209BCE2DCF95AD`，使用同源 40 位比特流 `1DCCEFA6…` 与实验 ELF `D1B12617…`（`[timing]` 分项计时 + `MAX_PROMPT_LEN=2048` + prefill 写节流）；已于 2026-12-15 写入 `LLAMA300` 开发板并完成 E1 15 轮复测（15/15 有效、`eos=1`）。生产正确性基线仍由 `F370EEAC…` 两轮对话与分项计时首测共同覆盖；E1（15 轮）与 E2（60 轮）主结果均在该实验 BOOT 上完成（全部有效、`eos=1`）。
+- **实验 BOOT**（`zcu102_app/out/BOOT.bin` 当前内容）：27,006,920 B，MD5 `8A64A523B75E9BDC0F209BCE2DCF95AD`，使用同源 40 位比特流 `1DCCEFA6…` 与实验 ELF `D1B12617…`（`[timing]` 分项计时 + `MAX_PROMPT_LEN=2048` + prefill 写节流）；已于 2026-12-15 写入 `LLAMA300` 开发板并完成 E1 15 轮复测（15/15 有效、`eos=1`）。生产正确性基线仍由 `F370EEAC…` 两轮对话与分项计时首测共同覆盖；E1（15 轮）与 E2（60 轮）主结果均在该实验 BOOT 上完成（全部有效、`eos=1`）。
 
 BOOT 组装的可重复性已经过验证：使用探针 bit 重新组装可精确复现 `4F825F4E…`，使用生产 bit 可精确复现 `F370EEAC…`，说明组装结果可重复，且差异仅来自比特流段（修复前探针 BOOT 为 `242DD8E9…`）。
 
@@ -781,7 +781,7 @@ BOOT 组装的可重复性已经过验证：使用探针 bit 重新组装可精�
 |---|---:|---|---|
 | 生产版 40 位 bit `build/export/edgellm_300mhz.bit` | 26,510,998 | `1DCCEFA65092BE4E8746F5E0302423EE` | 2026-12-15 16:44 生产构建 |
 | 生产版 40 位 XSA `build/export/edgellm_300mhz.xsa` | 4,641,969 | `4B3E2BF49B4FF7AF45ECF5AB67AECAE5` | 2026-12-15 16:48 |
-| 生产版 40 位 BOOT `edgellm/zcu102_app/out/BOOT.bin` | 27,002,824 | `F370EEAC49A95C679B40F077692F96EC` | 已写入 `LLAMA300` 开发板并完成板级验证（Turn 0/1 通顺英文） |
+| 生产版 40 位 BOOT `zcu102_app/out/BOOT.bin` | 27,002,824 | `F370EEAC49A95C679B40F077692F96EC` | 已写入 `LLAMA300` 开发板并完成板级验证（Turn 0/1 通顺英文） |
 | 修复版探针 bit（`edgellm_dbg_bd`） | 26,510,998 | `5FDAEA4AEBB7A26DEA6408CECF8B2F17` | 已板级验证 |
 | 修复版探针 XSA | 4,611,810 | `004F762A593EB241A7E842D98F994D92` | — |
 | 修复版探针 BOOT（`out_dbg/BOOT.bin`） | 27,002,824 | `4F825F4E2E4531035315A5520EADBC5F` | 2026-12-15 板级验证通过 |
@@ -801,12 +801,12 @@ vivado -mode batch -source scripts\create_bd_edgellm_zcu102.tcl `
 
 # 2) 平台/BSP/ELF
 call G:\BaiduNetdiskDownload\2026.1.1\Vitis\settings64.bat
-vitis -s edgellm\zcu102_app\scripts\create_platform.py
-vitis -s edgellm\zcu102_app\scripts\create_app.py
+vitis -s zcu102_app\scripts\create_platform.py
+vitis -s zcu102_app\scripts\create_app.py
 
 # 3) BOOT.bin
-pwsh -File edgellm\zcu102_app\scripts\make_boot_bin.ps1 `
-  -Elf edgellm\zcu102_app\ws\zcu102_edgellm_app\build\zcu102_edgellm_app.elf `
+pwsh -File zcu102_app\scripts\make_boot_bin.ps1 `
+  -Elf zcu102_app\ws\zcu102_edgellm_app\build\zcu102_edgellm_app.elf `
   -Bit build\export\edgellm_300mhz.bit
 ```
 
@@ -987,7 +987,7 @@ Finish Decoding!
 |---|---|---|
 | 40 位生产版比特流/XSA | `build/export/edgellm_300mhz.bit`（1DCCEFA6…，26,510,998 B）；`.xsa`（4B3E2BF4…，4,641,969 B） | 已重建完成 `[实测]` |
 | 生产版时序/DRC | WNS +0.015 / WHS +0.010；DRC 0 Error；`EDGELLM_RESULT=OK` | 满足约束 `[实测]` |
-| 生产版 BOOT | `edgellm/zcu102_app/out/BOOT.bin`（当前 `8A64A523…` 计时拆分+长 prompt+prefill 流控，27,006,920 B；历史 `F370EEAC…`、`31B7E2B8…`、`302C6699…`） | `8A64A523…` 已写入 `LLAMA300` 开发板并完成 E1 15 轮与 E2 60 轮 `[实测]`；`F370EEAC…`/`31B7E2B8…` 均已板级验证；`302C6699…` 存在 >64 token 挂起 |
+| 生产版 BOOT | `zcu102_app/out/BOOT.bin`（当前 `8A64A523…` 计时拆分+长 prompt+prefill 流控，27,006,920 B；历史 `F370EEAC…`、`31B7E2B8…`、`302C6699…`） | `8A64A523…` 已写入 `LLAMA300` 开发板并完成 E1 15 轮与 E2 60 轮 `[实测]`；`F370EEAC…`/`31B7E2B8…` 均已板级验证；`302C6699…` 存在 >64 token 挂起 |
 | 生产版板级输出 | Turn 0/1 通顺英文、正常 `</s>`；`reg04[30:16]=0x74af`；整轮粗粒度吞吐约 4.10/4.23 tok/s；分项计时 Turn 0 纯 decode 4.454 tok/s（n=1）；E1 15 轮纯 decode 4.299–4.468 tok/s（中位 4.436）；E2 60 轮 4.341–4.485 tok/s（中位 4.458），E3 300 MHz 稳定 | 验证通过 `[实测]` |
 | 本地 `sd/BOOT.bin` | `A56390D5…`，17:14 的 225 MHz clock-test 镜像 | 非生产版本，不用于正式测试 |
 | 修复版探针板级验证 | `LLAMA300` 开发板，BOOT `4F825F4E…`，2026-12-15 | 验证通过 `[实测]` |
@@ -1225,13 +1225,13 @@ Tensor tag 与 Param tag 使用两套独立编号，不可混用；修改模型�
 |---|---|---|
 | 生产版 40 位比特流 | `build/export/edgellm_300mhz.bit` | 26,510,998 B，MD5 `1DCCEFA65092BE4E8746F5E0302423EE`；WNS +0.015 / WHS +0.010；xci 40/40；DRC 0 Error |
 | 生产版 40 位 XSA | `build/export/edgellm_300mhz.xsa` | 4,641,969 B，MD5 `4B3E2BF49B4FF7AF45ECF5AB67AECAE5` |
-| 生产版 40 位 BOOT | `edgellm/zcu102_app/out/BOOT.bin` | `8A64A523…` 27,006,920 B（计时拆分+长 prompt+prefill 流控，当前，已写入 `LLAMA300` 开发板并完成 E1 15 轮与 E2 60 轮）；`F370EEAC…` 27,002,824 B（已写入 `LLAMA300` 并两轮板级验证）；`31B7E2B8…` 27,006,920 B（计时拆分首版，已板级验证）；`302C6699…` 27,006,920 B（计时拆分 + `MAX_PROMPT_LEN=2048`，历史：>64 token 挂起） |
+| 生产版 40 位 BOOT | `zcu102_app/out/BOOT.bin` | `8A64A523…` 27,006,920 B（计时拆分+长 prompt+prefill 流控，当前，已写入 `LLAMA300` 开发板并完成 E1 15 轮与 E2 60 轮）；`F370EEAC…` 27,002,824 B（已写入 `LLAMA300` 并两轮板级验证）；`31B7E2B8…` 27,006,920 B（计时拆分首版，已板级验证）；`302C6699…` 27,006,920 B（计时拆分 + `MAX_PROMPT_LEN=2048`，历史：>64 token 挂起） |
 | 修复版探针比特流 | `build/llama2-7b/vivado/edgellm_dbg_bd/edgellm_dbg_300mhz.bit` | 26,510,998 B，MD5 `5FDAEA4AEBB7A26DEA6408CECF8B2F17`；WNS +0.013 / WHS +0.010 |
 | 修复版探针 XSA | `build/llama2-7b/vivado/edgellm_dbg_bd` | 4,611,810 B，MD5 `004F762A593EB241A7E842D98F994D92` |
 | 修复版探针 BOOT | `build/llama2-7b/baremetal/out_dbg/BOOT.bin` | 27,002,824 B，MD5 `4F825F4E2E4531035315A5520EADBC5F`；2026-12-15 板级验证通过 |
-| 应用 ELF | `edgellm/zcu102_app/ws/zcu102_edgellm_app/build/zcu102_edgellm_app.elf` | `39F52C36…` 674,280 B（探针读取版）；`840E9D4B…` 678,776 B（`[timing]`）；`CBCA4822…` 678,776 B（+`MAX_PROMPT_LEN=2048`）；`D1B12617…` 678,880 B（+prefill 流控，当前） |
+| 应用 ELF | `zcu102_app/ws/zcu102_edgellm_app/build/zcu102_edgellm_app.elf` | `39F52C36…` 674,280 B（探针读取版）；`840E9D4B…` 678,776 B（`[timing]`）；`CBCA4822…` 678,776 B（+`MAX_PROMPT_LEN=2048`）；`D1B12617…` 678,880 B（+prefill 流控，当前） |
 | 实验设计/记录/工具 | `docs/report/experiments/`、`tools/` | `DESIGN.md`、`E-2026-12-15-timing-split.md`、`prompts_e1.csv`、`prompts_e2.csv`、`results_e1.csv`、`results_e2.csv`；`tkz_tokenize.py --check` PASSED、`parse_timing_log.py --selftest` PASSED、`zcu102_bench.ps1`；E1 15 轮、E2 60 轮、E3 300 MHz 完成 |
-| 本地 clock-test BOOT | `edgellm/zcu102_app/sd/BOOT.bin` | 27,002,824 B，MD5 `A56390D57282B342F07AF7D6F7B4A8A7`；225 MHz 调试镜像 |
+| 本地 clock-test BOOT | `zcu102_app/sd/BOOT.bin` | 27,002,824 B，MD5 `A56390D57282B342F07AF7D6F7B4A8A7`；225 MHz 调试镜像 |
 | 历史 12-11 生产版 bit/XSA | `build/export/` 旧产物（归档） | bit 26,510,998 B，MD5 `36F244B5E6D07EE92FD407B133AC5473`；XSA 4,625,037 B，MD5 `6E5A1B23CFC9DA5157F5B634FE24A97B`；32 位地址已弃用 |
 | 修复前探针（历史） | `PROGRESS.md` / 调试网表 | bit `7298DFCA…`，WNS +0.020 / WHS +0.004；板级 logits 全 `7e00`（FP16 qNaN） |
 | 板级启动（2026-12-14） | `PROGRESS.md`；串口 | `Turn: 0`；`LOAD0/1` 读满；`BANK_SUM` 一致；`maxLayer=31` |

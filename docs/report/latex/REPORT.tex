@@ -1482,8 +1482,8 @@ Vivado / HLS / 综合实现 & Vivado 2026.1 & \code{E:\textbackslash{}\allowbrea
 
 \begin{Verbatim}
 call F:\FPGA\scripts\vitis_app_env.bat
-vitis -s F:\FPGA\edgellm\zcu102_app\scripts\create_platform.py
-vitis -s F:\FPGA\edgellm\zcu102_app\scripts\create_app.py
+vitis -s F:\FPGA\zcu102_app\scripts\create_platform.py
+vitis -s F:\FPGA\zcu102_app\scripts\create_app.py
 \end{Verbatim}
 
 \begin{itemize}
@@ -1501,8 +1501,8 @@ vitis -s F:\FPGA\edgellm\zcu102_app\scripts\create_app.py
 \code{BOOT.bin} 由 \code{bootgen} 按 BIF 组装，FSBL/PMUFW 默认取自同一平台导出件，确保与 EdgeLLM XSA 同源：
 
 \begin{Verbatim}
-pwsh -File F:\FPGA\edgellm\zcu102_app\scripts\make_boot_bin.ps1 `
-  -Elf F:\FPGA\edgellm\zcu102_app\ws\zcu102_edgellm_app\build\zcu102_edgellm_app.elf `
+pwsh -File F:\FPGA\zcu102_app\scripts\make_boot_bin.ps1 `
+  -Elf F:\FPGA\zcu102_app\ws\zcu102_edgellm_app\build\zcu102_edgellm_app.elf `
   -Bit F:\FPGA\build\export\edgellm_300mhz.bit
 \end{Verbatim}
 
@@ -1565,12 +1565,12 @@ vivado -mode batch -source scripts\create_bd_edgellm_zcu102.tcl `
 
 # 2) 平台/BSP/ELF
 call G:\BaiduNetdiskDownload\2026.1.1\Vitis\settings64.bat
-vitis -s edgellm\zcu102_app\scripts\create_platform.py
-vitis -s edgellm\zcu102_app\scripts\create_app.py
+vitis -s zcu102_app\scripts\create_platform.py
+vitis -s zcu102_app\scripts\create_app.py
 
 # 3) BOOT.bin
-pwsh -File edgellm\zcu102_app\scripts\make_boot_bin.ps1 `
-  -Elf edgellm\zcu102_app\ws\zcu102_edgellm_app\build\zcu102_edgellm_app.elf `
+pwsh -File zcu102_app\scripts\make_boot_bin.ps1 `
+  -Elf zcu102_app\ws\zcu102_edgellm_app\build\zcu102_edgellm_app.elf `
   -Bit build\export\edgellm_300mhz.bit
 \end{Verbatim}
 

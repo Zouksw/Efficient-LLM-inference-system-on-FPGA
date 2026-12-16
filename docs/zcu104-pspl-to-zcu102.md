@@ -232,12 +232,12 @@ vivado -mode batch -source scripts\create_bd_edgellm_zcu102.tcl
 
 # 2) 建平台/BSP/FSBL/PMUFW
 call G:\BaiduNetdiskDownload\2026.1.1\Vitis\settings64.bat
-vitis -s edgellm\zcu102_app\scripts\create_platform.py     # 期望 PLATFORM_SETUP_OK
-vitis -s edgellm\zcu102_app\scripts\create_app.py          # 期望 APP_BUILD_OK
+vitis -s zcu102_app\scripts\create_platform.py     # 期望 PLATFORM_SETUP_OK
+vitis -s zcu102_app\scripts\create_app.py          # 期望 APP_BUILD_OK
 
 # 3) 出 BOOT.bin
-pwsh -File edgellm\zcu102_app\scripts\make_boot_bin.ps1 `
-     -Elf edgellm\zcu102_app\ws\zcu102_edgellm_app\build\zcu102_edgellm_app.elf `
+pwsh -File zcu102_app\scripts\make_boot_bin.ps1 `
+     -Elf zcu102_app\ws\zcu102_edgellm_app\build\zcu102_edgellm_app.elf `
      -Bit build\export\edgellm_300mhz.bit
 ```
 
