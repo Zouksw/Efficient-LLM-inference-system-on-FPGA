@@ -9,6 +9,9 @@
 | `qwen3_8b_layout.py` / `qwen3_8b_physmap.py` / `qwen3_8b_slices.py` | GGUF 布局、物理内存映射、切片分析 |
 | `qwen3_8b_quality.py` / `qwen3_8b_single.cpp` / `qwen3_8b_cp_probe.cpp` | 量化质量、单算子对照与 copy 探针 |
 | `qwen3_8b_fetch.sh` | 按 sha256 重新拉取 Qwen3-8B Q2_K 等 GGUF |
+| `tkz_tokenize.py` | 主机侧 tokenizer（复现 PS `encode()`），`--check` 对照板级日志 |
+| `parse_timing_log.py` | 串口日志 → per-turn CSV 解析器，`--selftest` 自检 |
+| `zcu102_bench.ps1` | COM9 自动串口 bench：按 CSV prompt 发送并保存原始日志 |
 
 历史工具（llama.cpp 路线已归档，仅用于复现旧记录，不要接入当前流程）：
 
