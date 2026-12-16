@@ -34,7 +34,7 @@ hls4ml、DPU 等）已从当前工作树移除，可在 Git 历史提交 `c91710
 ## 目录结构
 
 ```text
-F:\FPGA\
+Efficient-LLM-inference-system-on-FPGA/
 ├── README.md                     # 本文件（项目总览、使用、部署）
 ├── LICENSE                       # MIT License
 ├── AGENTS.md / PROGRESS.md       # 开发约定 / 当前状态与产物哈希
@@ -60,7 +60,6 @@ F:\FPGA\
 │   ├── zcu102_bench.ps1          # COM9 自动串口 bench
 │   ├── serial_capture.ps1        # 串口日志采集
 │   ├── install-cp210x.bat / install-ftdi-driver.bat / restart-ftdi.bat
-│   ├── putty.exe                 # 本地工具（不入库）
 │   └── README.md
 ├── docs/                         # 核心文档与技术报告
 │   ├── README.md                 # 文档地图
@@ -77,14 +76,13 @@ F:\FPGA\
 │       ├── experiments/          # 实验设计、记录、prompt 与结果 CSV
 │       └── latex/                # LaTeX 源码（REPORT.tex）与编译说明
 ├── build/                        # 本地构建产物与模型包（gitignored，不入库）
-│   ├── models/                   # 本地量化/打包的 llama0.bin、llama1.bin、tkz.bin
+│   ├── models/                   # 量化/打包的 llama0.bin、llama1.bin、tkz.bin
 │   └── export/                   # edgellm_300mhz.bit/.xsa 等构建产物
-├── logs/                         # 本地串口/工具日志（gitignored，不入库）
-└── archive/                      # 本机历史侧线归档（gitignored，不入库）
+└── logs/                         # 本地串口/工具日志（gitignored，不入库）
 ```
 
-> `build/`、`logs/`、`archive/` 以及模型包（`llama0.bin`、`llama1.bin`、`tkz.bin`、
-> `*.gguf`）、比特流/XSA/`BOOT.bin`/ELF 均在 `.gitignore` 中，不会上传到仓库。
+> `build/`、`logs/` 以及模型包（`llama0.bin`、`llama1.bin`、`tkz.bin`、`*.gguf`）、
+> 比特流/XSA/`BOOT.bin`/ELF 均在 `.gitignore` 中，不会上传到仓库。
 
 ## 环境要求与依赖
 
@@ -92,8 +90,8 @@ F:\FPGA\
 |---|---|---|
 | 操作系统 | Windows + PowerShell 7（`pwsh`） | 构建/制卡脚本为 `.ps1`/`.bat`；Python 命令用 `uv` 驱动 |
 | Python 工具 | [uv](https://docs.astral.sh/uv/) | 使用 `uv run --no-project python ...`，不依赖系统 `python`/`python3` |
-| Vivado | Vivado + Vitis-for-HLS 2026.1 | 本机默认 `E:\Vivado\2026.1`；由 `scripts\vivado_env.bat` 加载（CORE 许可） |
-| Vitis | Vitis Unified 2026.1.1（含 Embedded/`aarch64-none-elf-gcc`） | 本机默认 `G:\BaiduNetdiskDownload\2026.1.1`；由 `scripts\vitis_app_env.bat` 加载；**不要与 Vivado 树在同一 cmd 混用** |
+| Vivado | Vivado + Vitis-for-HLS 2026.1 | 由 `scripts\vivado_env.bat` 加载（CORE 许可）；脚本内默认安装路径按实际环境修改 |
+| Vitis | Vitis Unified 2026.1.1（含 Embedded/`aarch64-none-elf-gcc`） | 由 `scripts\vitis_app_env.bat` 加载；脚本内默认安装路径按实际环境修改；**不要与 Vivado 树在同一 cmd 混用** |
 | 上游 RTL | `adamgallas/llama-fpga`，commit `bdd9020` | 需放在 `build\tmp\repos\llama-fpga`（BD 脚本读取 `DataPath_xN.v`，打包时使用 `python/model2bin.py`；仓库本身不含模型权重） |
 | 模型包 | `llama0.bin`（2,109,472,768 B）、`llama1.bin`（1,915,437,056 B）、`tkz.bin`（433,869 B） | 约 3.8 GB，不入库；推荐放在 `build\models\`，由完整精度 LLaMA2-7B-chat 经 AWQ 量化与打包生成（见部署步骤 2），哈希见 `docs/report/sources.md` |
 | 模型量化（可选） | 支持 CUDA 的 NVIDIA GPU + Python 3.10 环境 | 仅从完整精度模型自行生成模型包时需要；预先安装 CUDA 版 PyTorch，再安装 `autoawq[eval]==0.2.9`、`transformers==4.51.3`、`datasets==2.21.0`、`sentencepiece` |
@@ -102,9 +100,9 @@ F:\FPGA\
 | 串口 | J83 CP2108 **port0**（通常 COM9），115200 8N1 | 板卡无 Linux、无网络；控制台仅此串口 |
 | 可选 | TeX Live 2026（XeLaTeX、`latexmk`、ctex 等） | 仅在重编译 `docs/report/latex/REPORT.tex` 时需要 |
 
-> **路径约定**：脚本默认仓库位于 `F:\FPGA`，且部分脚本硬编码 `E:\Vivado\2026.1`、
-> `G:\BaiduNetdiskDownload\2026.1.1`。如路径不同请修改对应脚本或使用环境变量
-> `ZCU102_WS`、`ZCU102_XSA`、`ZCU102_XPFM`、`ZCU102_PLATFORM`。
+> **路径约定**：以下命令均以仓库根目录为当前目录，使用相对仓库根目录的路径；仓库可克隆到任意位置。
+> 部分脚本内的默认仓库路径与 Vivado/Vitis 安装路径按作者环境预置，运行前请按实际位置修改对应脚本，
+> 或使用环境变量 `ZCU102_WS`、`ZCU102_XSA`、`ZCU102_XPFM`、`ZCU102_PLATFORM` 覆盖。
 
 ## 基本使用示例
 
@@ -128,7 +126,8 @@ Finish Decoding!
 ### 步骤 1：准备源码与上游 RTL
 
 ```powershell
-git clone https://github.com/Zouksw/Efficient-LLM-inference-system-on-FPGA.git F:\FPGA
+git clone https://github.com/Zouksw/Efficient-LLM-inference-system-on-FPGA.git
+cd Efficient-LLM-inference-system-on-FPGA
 # 上游仓库仅提供 RTL 与打包脚本（DataPath_xN.v、model2bin.py），不包含模型权重
 git clone https://github.com/adamgallas/llama-fpga build\tmp\repos\llama-fpga
 git -C build\tmp\repos\llama-fpga checkout bdd9020
@@ -144,13 +143,13 @@ git -C build\tmp\repos\llama-fpga checkout bdd9020
    `meta-llama/Llama-2-7b-chat-hf`（FP16/BF16，需接受 Llama 2 许可），放到
    `models\Llama-2-7b-chat-hf\`。
 2. **准备量化环境**：使用带 CUDA 的 Python 环境（建议 Python 3.10，并预先按 PyTorch
-   官方说明安装与本机 CUDA 匹配的 CUDA 版 PyTorch），再安装上游 notebook 固定的依赖版本：
+   官方说明安装与实际 CUDA 环境匹配的 CUDA 版 PyTorch），再安装上游 notebook 固定的依赖版本：
 
    ```powershell
    pip install "autoawq[eval]==0.2.9" "transformers==4.51.3" "datasets==2.21.0" sentencepiece
    ```
 
-3. **AWQ 量化并打包为 `llama0.bin` / `llama1.bin`**：将以下脚本保存为
+3. **AWQ 量化并打包为 `llama0.bin` / `llama1.bin`**：将以下脚本保存为仓库根目录下的
    `quantize_and_pack.py` 并运行 `python quantize_and_pack.py`。参数对应 ZCU102
    单核 4 路 DMA 配置：`num_core=1`、`dma_split=[4,1]`、`SCALE_UP=4`、
    `QUANT_GROUP=128`、最大上下文 1024。
@@ -176,7 +175,7 @@ git -C build\tmp\repos\llama-fpga checkout bdd9020
    from awq import AutoAWQForCausalLM
    from transformers import AutoTokenizer
 
-   ROOT = Path(r"F:\FPGA")
+   ROOT = Path(__file__).resolve().parent
    model_path = str(ROOT / "models" / "Llama-2-7b-chat-hf")
    quant_path = str(ROOT / "models" / "Llama-2-7b-chat-hf-awq")
    out_dir = ROOT / "build" / "models"
@@ -239,10 +238,10 @@ git -C build\tmp\repos\llama-fpga checkout bdd9020
 
 ### 步骤 3：重建 BD 与比特流（如无现成产物）
 
-```powershell
-call E:\Vivado\2026.1\Vivado\settings64.bat
-vivado -mode batch -source scripts\create_bd_edgellm_zcu102.tcl `
-  -tclargs F:/FPGA/build/llama2-7b/vivado/edgellm_rst_bd bit
+```bat
+call scripts\vivado_env.bat
+vivado -mode batch -source scripts\create_bd_edgellm_zcu102.tcl ^
+  -tclargs build\llama2-7b\vivado\edgellm_rst_bd bit
 ```
 
 脚本使用上游 `DataPath_xN.v` 重建 ZCU102 BD/FP IP，并在 `.xci` 中校验
@@ -252,7 +251,7 @@ vivado -mode batch -source scripts\create_bd_edgellm_zcu102.tcl `
 ### 步骤 4：构建平台/BSP 与应用 ELF
 
 ```bat
-call F:\FPGA\scripts\vitis_app_env.bat
+call scripts\vitis_app_env.bat
 vitis -s zcu102_app\scripts\create_platform.py
 vitis -s zcu102_app\scripts\create_app.py
 ```
