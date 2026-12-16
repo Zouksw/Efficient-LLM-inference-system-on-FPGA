@@ -1398,7 +1398,7 @@ Vivado / HLS / 综合实现 & Vivado 2026.1 & \code{E:\textbackslash{}\allowbrea
 \endgroup
 \par
 
-两套 AMD 工具树不可混用：Vivado 树不含 \code{aarch64-none-elf-gcc}，裸机应用必须使用 Vitis Unified 环境（\code{scripts\textbackslash{}vitis\_app\_env.bat}）。Vitis 工作区默认与平台共用 \code{edgellm/zcu102\_app/ws}；应用构建需独占工作区，残留的 Java 进程或 \code{ws\textbackslash{}\_ide\textbackslash{}.wsdata\textbackslash{}.lock} 会导致 workspace in use。主机内存约 13.7 GB，单次实现峰值约 5.5 GB，构建期间不应并行启动第二个 Vivado 任务。
+两套 AMD 工具树不可混用：Vivado 树不含 \code{aarch64-none-elf-gcc}，裸机应用必须使用 Vitis Unified 环境（\code{scripts\textbackslash{}vitis\_app\_env.bat}）。Vitis 工作区默认与平台共用 \code{zcu102\_app/ws}；应用构建需独占工作区，残留的 Java 进程或 \code{ws\textbackslash{}\_ide\textbackslash{}.wsdata\textbackslash{}.lock} 会导致 workspace in use。主机内存约 13.7 GB，单次实现峰值约 5.5 GB，构建期间不应并行启动第二个 Vivado 任务。
 
 \subsection{BD 构建与关键缺陷修复}
 
@@ -1510,13 +1510,13 @@ pwsh -File F:\FPGA\zcu102_app\scripts\make_boot_bin.ps1 `
 
 \begin{itemize}
 
-  \item \textbf{clock-test 镜像}（\code{edgellm/\allowbreak{}zcu102\_\allowbreak{}app/\allowbreak{}sd/\allowbreak{}BOOT.bin}）：27,002,824 B，MD5 \code{A56390D57282B342\allowbreak{}F07AF7D6F7B4A8A7}，17:14 生成，PL 约 225 MHz，不用于正式测试；
+  \item \textbf{clock-test 镜像}（\code{zcu102\_\allowbreak{}app/\allowbreak{}sd/\allowbreak{}BOOT.bin}）：27,002,824 B，MD5 \code{A56390D57282B342\allowbreak{}F07AF7D6F7B4A8A7}，17:14 生成，PL 约 225 MHz，不用于正式测试；
 
   \item \textbf{修复版探针 BOOT}（\code{build/\allowbreak{}llama2-\allowbreak{}7b/\allowbreak{}baremetal/\allowbreak{}out\_\allowbreak{}dbg/\allowbreak{}BOOT.bin}）：27,002,824 B，MD5 \code{4F825F4E2E453103\allowbreak{}5315A5520EADBC5F}，与探针 ELF 同源，仅比特流为 40 位修复版；已于 2026-12-15 在 \code{LLAMA300} 开发板完成板级验证；
 
   \item \textbf{40 位生产版 BOOT}（历史生产包，已由后续实验版替换）：27,002,824 B，MD5 \code{F370EEAC49A95C67\allowbreak{}9B40F077692F96EC}，16:49 组装，使用探针基线 ELF \code{39F52C36\ldots{}} 与生产版 40 位比特流 \code{1DCCEFA6\ldots{}}；已于 2026-12-15 写入 \code{LLAMA300} 开发板并完成两轮板级验证（通顺英文、正常 \code{</s>}，按生成 token 折算约 4.10/4.23 tok/s，整轮粗粒度口径）\code{[实测]}。
 
-  \item \textbf{实验 BOOT}（\code{edgellm/\allowbreak{}zcu102\_\allowbreak{}app/\allowbreak{}out/\allowbreak{}BOOT.bin} 当前内容）：27,006,920 B，MD5 \code{8A64A523B75E9BDC\allowbreak{}0F209BCE2DCF95AD}，使用同源 40 位比特流 \code{1DCCEFA6\ldots{}} 与实验 ELF \code{D1B12617\ldots{}}（\code{[timing]} 分项计时 + \code{MAX\_PROMPT\_LEN=2048} + prefill 写节流）；已于 2026-12-15 写入 \code{LLAMA300} 开发板并完成 E1 15 轮复测（15/15 有效、\code{eos=1}）。生产正确性基线仍由 \code{F370EEAC\ldots{}} 两轮对话与分项计时首测共同覆盖；E1（15 轮）与 E2（60 轮）主结果均在该实验 BOOT 上完成（全部有效、\code{eos=1}）。
+  \item \textbf{实验 BOOT}（\code{zcu102\_\allowbreak{}app/\allowbreak{}out/\allowbreak{}BOOT.bin} 当前内容）：27,006,920 B，MD5 \code{8A64A523B75E9BDC\allowbreak{}0F209BCE2DCF95AD}，使用同源 40 位比特流 \code{1DCCEFA6\ldots{}} 与实验 ELF \code{D1B12617\ldots{}}（\code{[timing]} 分项计时 + \code{MAX\_PROMPT\_LEN=2048} + prefill 写节流）；已于 2026-12-15 写入 \code{LLAMA300} 开发板并完成 E1 15 轮复测（15/15 有效、\code{eos=1}）。生产正确性基线仍由 \code{F370EEAC\ldots{}} 两轮对话与分项计时首测共同覆盖；E1（15 轮）与 E2（60 轮）主结果均在该实验 BOOT 上完成（全部有效、\code{eos=1}）。
 
 \end{itemize}
 
@@ -1542,7 +1542,7 @@ BOOT 组装的可重复性已经过验证：使用探针 bit 重新组装可精�
 \textbf{\mbox{产物}} & \textbf{\mbox{字节}} & \textbf{MD5} & \textbf{\mbox{状态}} \\
 生产版 40 位 bit \code{build/\allowbreak{}export/\allowbreak{}edgellm\_\allowbreak{}300mhz.bit} & 26,510,998 & \code{1DCCEFA65092BE4E\allowbreak{}8746F5E0302423EE} & 2026-12-15 16:44 生产构建 \\
 生产版 40 位 XSA \code{build/\allowbreak{}export/\allowbreak{}edgellm\_\allowbreak{}300mhz.xsa} & 4,641,969 & \code{4B3E2BF49B4FF7AF\allowbreak{}45ECF5AB67AECAE5} & 2026-12-15 16:48 \\
-生产版 40 位 BOOT \code{edgellm/\allowbreak{}zcu102\_\allowbreak{}app/\allowbreak{}out/\allowbreak{}BOOT.bin} & 27,002,824 & \code{F370EEAC49A95C67\allowbreak{}9B40F077692F96EC} & 已写入 \code{LLAMA300} \mbox{开发板}并完成板级\mbox{验证}（Turn 0/\allowbreak{}1 通顺英文） \\
+生产版 40 位 BOOT \code{zcu102\_\allowbreak{}app/\allowbreak{}out/\allowbreak{}BOOT.bin} & 27,002,824 & \code{F370EEAC49A95C67\allowbreak{}9B40F077692F96EC} & 已写入 \code{LLAMA300} \mbox{开发板}并完成板级\mbox{验证}（Turn 0/\allowbreak{}1 通顺英文） \\
 \mbox{修复版}\mbox{探针} bit（\code{edgellm\_\allowbreak{}dbg\_\allowbreak{}bd}） & 26,510,998 & \code{5FDAEA4AEBB7A26D\allowbreak{}EA6408CECF8B2F17} & 已板级\mbox{验证} \\
 \mbox{修复版}\mbox{探针} XSA & 4,611,810 & \code{004F762A593EB241\allowbreak{}A7E842D98F994D92} & — \\
 \mbox{修复版}\mbox{探针} BOOT（\code{out\_\allowbreak{}dbg/\allowbreak{}BOOT.bin}） & 27,002,824 & \code{4F825F4E2E453103\allowbreak{}5315A5520EADBC5F} & 2026-12-15 板级\mbox{验证}通过 \\
@@ -1906,7 +1906,7 @@ E3 300~MHz \mbox{稳定}性 & 4 类各连续 15~轮~CV \ensuremath{\leq}0.60\%�
 \textbf{\mbox{项目}} & \textbf{\mbox{证据}/\allowbreak{}\mbox{产物}} & \textbf{\mbox{状态}} \\
 40 位生产版比特流/\allowbreak{}XSA & \code{build/\allowbreak{}export/\allowbreak{}edgellm\_\allowbreak{}300mhz.bit}（1DCCEFA6\ldots{}，26,510,998~B）；\code{.xsa}（4B3E2BF4\ldots{}，4,641,969~B） & 已重建完成 \code{\mbox{[实测]}} \\
 生产版时序/\allowbreak{}DRC & WNS +0.015 / WHS +0.010；DRC 0 Error；\code{EDGELLM\_\allowbreak{}RESULT=\allowbreak{}OK} & 满足约束 \code{\mbox{[实测]}} \\
-生产版 BOOT & \code{edgellm/\allowbreak{}zcu102\_\allowbreak{}app/\allowbreak{}out/\allowbreak{}BOOT.bin}（当前 \code{8A64A523\ldots{}} 计时拆分+长 prompt+prefill \mbox{流控}，27,006,920~B；历史 \code{F370EEAC\ldots{}}、\code{31B7E2B8\ldots{}}、\code{302C6699\ldots{}}） & \code{8A64A523\ldots{}} 已写入 \code{LLAMA300} \mbox{开发板}并完成 E1 15~轮与 E2 60~轮 \code{\mbox{[实测]}}；\code{F370EEAC\ldots{}}/\code{31B7E2B8\ldots{}} 均已板级\mbox{验证}；\code{302C6699\ldots{}} 存在 >64~token 挂起 \\
+生产版 BOOT & \code{zcu102\_\allowbreak{}app/\allowbreak{}out/\allowbreak{}BOOT.bin}（当前 \code{8A64A523\ldots{}} 计时拆分+长 prompt+prefill \mbox{流控}，27,006,920~B；历史 \code{F370EEAC\ldots{}}、\code{31B7E2B8\ldots{}}、\code{302C6699\ldots{}}） & \code{8A64A523\ldots{}} 已写入 \code{LLAMA300} \mbox{开发板}并完成 E1 15~轮与 E2 60~轮 \code{\mbox{[实测]}}；\code{F370EEAC\ldots{}}/\code{31B7E2B8\ldots{}} 均已板级\mbox{验证}；\code{302C6699\ldots{}} 存在 >64~token 挂起 \\
 生产版板级输出 & Turn 0/\allowbreak{}1 通顺英文、\mbox{正常} \code{</s>}；\code{reg04[\allowbreak{}30:16]\allowbreak{}=\allowbreak{}0x74af}；整轮粗粒度\mbox{吞吐}约 4.10/\allowbreak{}4.23 tok/\allowbreak{}s；分项计时 Turn 0 纯 decode 4.454 tok/\allowbreak{}s（n=1）；E1 15~轮纯 decode 4.299–4.468 tok/\allowbreak{}s（中位 4.436）；E2 60~轮 4.341–4.485 tok/\allowbreak{}s（中位 4.458），E3 300~MHz \mbox{稳定} & \mbox{验证}通过 \code{\mbox{[实测]}} \\
 本地 \code{sd/BOOT.bin} & \code{A56390D5\ldots{}}，17:14 的 225~MHz clock-\allowbreak{}test \mbox{镜像} & 非生产版本，不用于正式测试 \\
 \mbox{修复版}\mbox{探针}板级\mbox{验证} & \code{LLAMA300} \mbox{开发板}，BOOT \code{4F825F4E\ldots{}}，2026-12-15 & \mbox{验证}通过 \code{\mbox{[实测]}} \\
@@ -2412,13 +2412,13 @@ WNS/\allowbreak{}WHS & 最差建立/\allowbreak{}保持时间裕量 \\
 \textbf{\mbox{证据}} & \textbf{\mbox{路径}/\allowbreak{}\mbox{命令}} & \textbf{\mbox{结果}} \\
 生产版 40 位比特流 & \code{build/\allowbreak{}export/\allowbreak{}edgellm\_\allowbreak{}300mhz.bit} & 26,510,998~B，MD5 \code{1DCCEFA65092BE4E8746F5E0302423EE}；WNS +0.015 / WHS +0.010；xci 40/\allowbreak{}40；DRC 0 Error \\
 生产版 40 位 XSA & \code{build/\allowbreak{}export/\allowbreak{}edgellm\_\allowbreak{}300mhz.xsa} & 4,641,969~B，MD5 \code{4B3E2BF49B4FF7AF45ECF5AB67AECAE5} \\
-生产版 40 位 BOOT & \code{edgellm/\allowbreak{}zcu102\_\allowbreak{}app/\allowbreak{}out/\allowbreak{}BOOT.bin} & \code{8A64A523\ldots{}} 27,006,920~B（计时拆分+长 prompt+prefill \mbox{流控}，当前，已写入 \code{LLAMA300} \mbox{开发板}并完成 E1 15~轮与 E2 60~轮）；\code{F370EEAC\ldots{}} 27,002,824~B（已写入 \code{LLAMA300} 并两轮板级\mbox{验证}）；\code{31B7E2B8\ldots{}} 27,006,920~B（计时拆分首版，已板级\mbox{验证}）；\code{302C6699\ldots{}} 27,006,920~B（计时拆分 + \code{MAX\_\allowbreak{}PROMPT\_\allowbreak{}LEN=\allowbreak{}2048}，历史：>64~token 挂起） \\
+生产版 40 位 BOOT & \code{zcu102\_\allowbreak{}app/\allowbreak{}out/\allowbreak{}BOOT.bin} & \code{8A64A523\ldots{}} 27,006,920~B（计时拆分+长 prompt+prefill \mbox{流控}，当前，已写入 \code{LLAMA300} \mbox{开发板}并完成 E1 15~轮与 E2 60~轮）；\code{F370EEAC\ldots{}} 27,002,824~B（已写入 \code{LLAMA300} 并两轮板级\mbox{验证}）；\code{31B7E2B8\ldots{}} 27,006,920~B（计时拆分首版，已板级\mbox{验证}）；\code{302C6699\ldots{}} 27,006,920~B（计时拆分 + \code{MAX\_\allowbreak{}PROMPT\_\allowbreak{}LEN=\allowbreak{}2048}，历史：>64~token 挂起） \\
 \mbox{修复版}\mbox{探针}比特流 & \code{build/\allowbreak{}llama2-\allowbreak{}7b/\allowbreak{}vivado/\allowbreak{}edgellm\_\allowbreak{}dbg\_\allowbreak{}bd/\allowbreak{}edgellm\_\allowbreak{}dbg\_\allowbreak{}300mhz.bit} & 26,510,998~B，MD5 \code{5FDAEA4AEBB7A26DEA6408CECF8B2F17}；WNS +0.013 / WHS +0.010 \\
 \mbox{修复版}\mbox{探针} XSA & \code{build/\allowbreak{}llama2-\allowbreak{}7b/\allowbreak{}vivado/\allowbreak{}edgellm\_\allowbreak{}dbg\_\allowbreak{}bd} & 4,611,810~B，MD5 \code{004F762A593EB241A7E842D98F994D92} \\
 \mbox{修复版}\mbox{探针} BOOT & \code{build/\allowbreak{}llama2-\allowbreak{}7b/\allowbreak{}baremetal/\allowbreak{}out\_\allowbreak{}dbg/\allowbreak{}BOOT.bin} & 27,002,824~B，MD5 \code{4F825F4E2E4531035315A5520EADBC5F}；2026-12-15 板级\mbox{验证}通过 \\
-应用 ELF & \code{edgellm/\allowbreak{}zcu102\_\allowbreak{}app/\allowbreak{}ws/\allowbreak{}zcu102\_\allowbreak{}edgellm\_\allowbreak{}app/\allowbreak{}build/\allowbreak{}zcu102\_\allowbreak{}edgellm\_\allowbreak{}app.elf} & \code{39F52C36\ldots{}} 674,280~B（\mbox{探针}读取版）；\code{840E9D4B\ldots{}} 678,776~B（\code{[timing]}）；\code{CBCA4822\ldots{}} 678,776~B（+\code{MAX\_\allowbreak{}PROMPT\_\allowbreak{}LEN=\allowbreak{}2048}）；\code{D1B12617\ldots{}} 678,880~B（+prefill \mbox{流控}，当前） \\
+应用 ELF & \code{zcu102\_\allowbreak{}app/\allowbreak{}ws/\allowbreak{}zcu102\_\allowbreak{}edgellm\_\allowbreak{}app/\allowbreak{}build/\allowbreak{}zcu102\_\allowbreak{}edgellm\_\allowbreak{}app.elf} & \code{39F52C36\ldots{}} 674,280~B（\mbox{探针}读取版）；\code{840E9D4B\ldots{}} 678,776~B（\code{[timing]}）；\code{CBCA4822\ldots{}} 678,776~B（+\code{MAX\_\allowbreak{}PROMPT\_\allowbreak{}LEN=\allowbreak{}2048}）；\code{D1B12617\ldots{}} 678,880~B（+prefill \mbox{流控}，当前） \\
 实验设计/\allowbreak{}记录/\allowbreak{}工具 & \code{docs/\allowbreak{}report/\allowbreak{}experiments/}、\code{tools/} & \code{DESIGN.md}、\code{E-\allowbreak{}2026-\allowbreak{}12-\allowbreak{}15-\allowbreak{}timing-\allowbreak{}split.md}、\code{prompts\_\allowbreak{}e1.csv}、\code{prompts\_\allowbreak{}e2.csv}、\code{results\_\allowbreak{}e1.csv}、\code{results\_\allowbreak{}e2.csv}；\code{tkz\_\allowbreak{}tokenize.py\ \allowbreak{}-\allowbreak{}-\allowbreak{}check} PASSED、\code{parse\_\allowbreak{}timing\_\allowbreak{}log.py\ \allowbreak{}-\allowbreak{}-\allowbreak{}selftest} PASSED、\code{zcu102\_\allowbreak{}bench.ps1}；E1 15~轮、E2 60~轮、E3 300~MHz 完成 \\
-本地 clock-\allowbreak{}test BOOT & \code{edgellm/\allowbreak{}zcu102\_\allowbreak{}app/\allowbreak{}sd/\allowbreak{}BOOT.bin} & 27,002,824~B，MD5 \code{A56390D57282B342F07AF7D6F7B4A8A7}；225~MHz 调试\mbox{镜像} \\
+本地 clock-\allowbreak{}test BOOT & \code{zcu102\_\allowbreak{}app/\allowbreak{}sd/\allowbreak{}BOOT.bin} & 27,002,824~B，MD5 \code{A56390D57282B342F07AF7D6F7B4A8A7}；225~MHz 调试\mbox{镜像} \\
 历史 12-11 生产版 bit/\allowbreak{}XSA & \code{build/\allowbreak{}export/} 旧产物（\mbox{归档}） & bit 26,510,998~B，MD5 \code{36F244B5E6D07EE92FD407B133AC5473}；XSA 4,625,037~B，MD5 \code{6E5A1B23CFC9DA5157F5B634FE24A97B}；32 位地址已弃用 \\
 \mbox{修复}前\mbox{探针}（历史） & \code{PROGRESS.md} / 调试网表 & bit \code{7298DFCA\ldots{}}，WNS +0.020 / WHS +0.004；板级 logits 全 \code{7e00}（FP16 qNaN） \\
 板级启动（2026-12-14） & \code{PROGRESS.md}；串口 & \code{Turn:\ 0}；\code{LOAD0/1} 读满；\code{BANK\_SUM} 一致；\code{maxLayer=31} \\

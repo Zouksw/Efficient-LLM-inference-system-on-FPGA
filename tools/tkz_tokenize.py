@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_TKZ = ROOT / "edgellm" / "zcu102_app" / "sd" / "tkz.bin"
+DEFAULT_TKZ = ROOT / "zcu102_app" / "sd" / "tkz.bin"
 FALLBACK_TKZ = (
     ROOT / "build" / "tmp" / "edgellm" / "kv260_sd" / "llama_sd_k260" / "tkz.bin"
 )
