@@ -10,7 +10,7 @@ Environment overrides:
 
 Run:
   call G:\BaiduNetdiskDownload\2026.1.1\Vitis\settings64.bat
-  vitis -s F:\FPGA\edgellm\zcu102_app\scripts\create_platform.py
+  vitis -s F:\FPGA\zcu102_app\scripts\create_platform.py
 
 The script prints PLATFORM_SETUP_OK / PLATFORM_SETUP_FAILED because the
 `vitis -s` runner does not always propagate Python exceptions as exit status.
@@ -20,7 +20,7 @@ import os
 import sys
 import vitis
 
-APP_DIR = r"F:/FPGA/edgellm/zcu102_app"
+APP_DIR = r"F:/FPGA/zcu102_app"
 WS = os.environ.get("ZCU102_WS", APP_DIR + "/ws").strip()
 XSA = os.environ.get("ZCU102_XSA", r"F:/FPGA/build/export/edgellm_bd.xsa").strip()
 PLATFORM = os.environ.get("ZCU102_PLATFORM", "zcu102_edgellm").strip()

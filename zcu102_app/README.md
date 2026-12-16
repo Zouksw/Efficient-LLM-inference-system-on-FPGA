@@ -75,8 +75,8 @@ From `F:/FPGA/build/tmp/edgellm/kv260_sd/llama_sd_k260/` (sha256 in
 
 ```bat
 call F:\FPGA\scripts\vitis_app_env.bat
-set ZCU102_WS=F:/FPGA/edgellm/zcu102_app/ws
-vitis -s F:\FPGA\edgellm\zcu102_app\scripts\create_platform.py
+set ZCU102_WS=F:/FPGA/zcu102_app/ws
+vitis -s F:\FPGA\zcu102_app\scripts\create_platform.py
 ```
 
 Expected: `PLATFORM_SETUP_OK`. The script creates platform component
@@ -103,14 +103,14 @@ prebuilt one is only a fallback (see `make_boot_bin.ps1`).
 
 ```bat
 call F:\FPGA\scripts\vitis_app_env.bat
-set ZCU102_WS=F:/FPGA/edgellm/zcu102_app/ws
-vitis -s F:\FPGA\edgellm\zcu102_app\scripts\create_app.py
+set ZCU102_WS=F:/FPGA/zcu102_app/ws
+vitis -s F:\FPGA\zcu102_app\scripts\create_app.py
 ```
 
 Expected ELF (printed as `ELF=...`):
 
 ```
-F:\FPGA\edgellm\zcu102_app\ws\zcu102_edgellm_app\build\zcu102_edgellm_app.elf
+F:\FPGA\zcu102_app\ws\zcu102_edgellm_app\build\zcu102_edgellm_app.elf
 ```
 
 The ELF payload stays small (well under 1 MB; `region_0` is NOBITS). Verify:
@@ -131,8 +131,8 @@ The 300 MHz EdgeLLM bitstream is at
 defaults FSBL/PMUFW to the components generated from `edgellm_bd.xsa`:
 
 ```powershell
-pwsh -File F:\FPGA\edgellm\zcu102_app\scripts\make_boot_bin.ps1 `
-     -Elf F:\FPGA\edgellm\zcu102_app\ws\zcu102_edgellm_app\build\zcu102_edgellm_app.elf `
+pwsh -File F:\FPGA\zcu102_app\scripts\make_boot_bin.ps1 `
+     -Elf F:\FPGA\zcu102_app\ws\zcu102_edgellm_app\build\zcu102_edgellm_app.elf `
      -Bit F:\FPGA\build\export\edgellm_300mhz.bit
 ```
 

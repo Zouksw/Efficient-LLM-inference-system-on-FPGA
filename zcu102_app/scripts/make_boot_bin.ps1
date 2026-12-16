@@ -11,9 +11,9 @@
 param(
     [Parameter(Mandatory = $true)] [string] $Elf,
     [Parameter(Mandatory = $true)] [string] $Bit,
-    [string] $Fsbl  = 'F:\FPGA\edgellm\zcu102_app\ws\zcu102_edgellm\export\zcu102_edgellm\sw\boot\fsbl.elf',
-    [string] $Pmufw = 'F:\FPGA\edgellm\zcu102_app\ws\zcu102_edgellm\export\zcu102_edgellm\sw\boot\pmufw.elf',
-    [string] $Out    = 'F:\FPGA\edgellm\zcu102_app\out',
+    [string] $Fsbl  = 'F:\FPGA\zcu102_app\ws\zcu102_edgellm\export\zcu102_edgellm\sw\boot\fsbl.elf',
+    [string] $Pmufw = 'F:\FPGA\zcu102_app\ws\zcu102_edgellm\export\zcu102_edgellm\sw\boot\pmufw.elf',
+    [string] $Out    = 'F:\FPGA\zcu102_app\out',
     [string] $Bootgen = 'G:\BaiduNetdiskDownload\2026.1.1\Vivado\bin\bootgen.bat'
 )
 

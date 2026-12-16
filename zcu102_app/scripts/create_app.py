@@ -8,7 +8,7 @@ Prerequisites:
 
 Run:
   call G:\BaiduNetdiskDownload\2026.1.1\Vitis\settings64.bat
-  vitis -s F:\FPGA\edgellm\zcu102_app\scripts\create_app.py
+  vitis -s F:\FPGA\zcu102_app\scripts\create_app.py
 
 Environment overrides:
   ZCU102_WS       workspace directory   (default .../zcu102_app/ws)
@@ -25,7 +25,7 @@ import shutil
 import sys
 import vitis
 
-APP_DIR = r"F:/FPGA/edgellm/zcu102_app"
+APP_DIR = r"F:/FPGA/zcu102_app"
 WS = os.environ.get("ZCU102_WS", APP_DIR + "/ws").strip()
 PLATFORM = os.environ.get("ZCU102_PLATFORM", "zcu102_edgellm").strip()
 XPFM = os.environ.get("ZCU102_XPFM", "").strip()

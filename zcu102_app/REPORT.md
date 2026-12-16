@@ -5,7 +5,7 @@ ZCU102 EdgeLLM BD, provide the linker/BSP adaptation, and build the ELF if the
 toolchain allows. No board access; no tok/s claims; cloned repo untouched.
 
 > Paths below refer to the original workspace `F:\FPGA\build\tmp\edgellm\zcu102_app`.
-> The tracked source tree now lives at `F:\FPGA\edgellm\zcu102_app`; build outputs
+> The tracked source tree now lives at `F:\FPGA\zcu102_app`; build outputs
 > stay under `build/`. The evidence is otherwise unchanged.
 
 ## Result

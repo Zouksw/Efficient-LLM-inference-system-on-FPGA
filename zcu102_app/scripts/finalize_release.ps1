@@ -19,7 +19,7 @@
     只收敛比特流，不组装 SD 卡（用于先行检查）。
 
 .EXAMPLE
-    pwsh -File edgellm\zcu102_app\scripts\finalize_release.ps1 `
+    pwsh -File zcu102_app\scripts\finalize_release.ps1 `
         -BuildDir build\llama2-7b\vivado\edgellm_rst_bd
 #>
 [CmdletBinding()]

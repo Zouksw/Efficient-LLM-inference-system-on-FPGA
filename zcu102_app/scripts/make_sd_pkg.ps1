@@ -1,6 +1,6 @@
 # make_sd_pkg.ps1 - assemble the ZCU102 EdgeLLM SD-card set (FAT32, single partition).
 #
-#   pwsh -File edgellm\zcu102_app\scripts\make_sd_pkg.ps1 -Bit build\export\edgellm_300mhz.bit
+#   pwsh -File zcu102_app\scripts\make_sd_pkg.ps1 -Bit build\export\edgellm_300mhz.bit
 #
 # Produces, in -Out:
 #   BOOT.bin      FSBL + PMUFW + bitstream + app ELF (via make_boot_bin.ps1)
@@ -14,9 +14,9 @@
 
 param(
     [Parameter(Mandatory = $true)] [string] $Bit,
-    [string] $Elf  = 'F:\FPGA\edgellm\zcu102_app\ws\zcu102_edgellm_app\build\zcu102_edgellm_app.elf',
+    [string] $Elf  = 'F:\FPGA\zcu102_app\ws\zcu102_edgellm_app\build\zcu102_edgellm_app.elf',
     [string] $Model = 'F:\FPGA\build\tmp\edgellm\kv260_sd\llama_sd_k260',
-    [string] $Out   = 'F:\FPGA\edgellm\zcu102_app\sd'
+    [string] $Out   = 'F:\FPGA\zcu102_app\sd'
 )
 
 $ErrorActionPreference = 'Stop'
