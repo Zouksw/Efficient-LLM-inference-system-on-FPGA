@@ -1,0 +1,6 @@
+id,category,prompt,prompt_tokens
+C1,code,Write a Python function that returns the factorial of n.,20
+C2,code,用 Python 写一个二分查找函数。,24
+C3,code,Complete this SQL query: SELECT name FROM users WHERE ,19
+C4,code,Write a C function that reverses a string in place.,20
+C5,code,"What does this code print? x = [1,2,3]; print(x[::-1])",31

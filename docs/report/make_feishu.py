@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Generate the Feishu-friendly copy of REPORT.md.
 
-Feishu docx does not render Mermaid, so the three `flowchart` blocks are
-rewritten as tables.  The seven-column comparison table is split into two
-narrower tables so it stays readable on a phone.  Bare code fences get an
-explicit `text` language so Feishu creates a code block instead of a quote.
+Feishu docx does not render Mermaid, so the two diagram blocks (system
+architecture, DataPath dataflow) are rewritten as tables.  Bare
+code fences get an explicit `text` language so Feishu creates a code block
+instead of a quote.  Everything else is copied verbatim from the paper-style
+source.
 
 The canonical source stays docs/report/REPORT.md; edit that file, then rerun:
 
@@ -21,7 +22,7 @@ SRC = ROOT / "docs" / "report" / "REPORT.md"
 DST = ROOT / "docs" / "report" / "REPORT.feishu.md"
 
 MERMAID_TABLES = [
-    # 5.1 总体框图
+    # 图 1：总体架构
     """| 路径 | 组件 | 说明 |
 |---|---|---|
 | SD 卡 J100 → PS | `BOOT.bin`、`llama0/1.bin`、`tkz.bin` | FAT32 单分区；PS 用 FATFS 读入 |
@@ -30,51 +31,17 @@ MERMAID_TABLES = [
 | PL ↔ PS DDR | `DataPath_xN` 4×128-bit HP → `smartconnect_hp0..3` | 权重 / KV / 激活走 HP0..3 |
 | PS ↔ 主机 | J83 UART0，115200 8N1 | 打印 token / 状态 |
 | PS DDR4 | 4 GiB：低 2 GiB + 高 2 GiB | 模型 / KV / 激活 |""",
-    # 6.x DataPath 流水
+    # 图 2：DataPath 数据流
     """| 阶段 | 模块 | 作用 |
 |---|---|---|
-| 命令 | `GenMemCmd` | 生成层 / 权重 / KV 的读命令 |
-| 搬运 | AXI DataMover | 从 4×HP 读权重 / 激活 |
-| 解包 | `BusIn` | 4-bit 解包 + scale/zero 反量化 |
-| 矩阵乘 | DOT 引擎 | 128-lane FP16 点积 |
-| 注意力 | Attention | RoPE / QK / Softmax / KV8 |
-| 归一化 | RMSNorm / MLP / 残差 | 层内后处理 |
-| 输出 | LM Head + GreedySampler | argmax → token 回 PS |""",
-    # 13.1 ReAct 循环
-    """| 步骤 | 角色 | 动作 |
-|---|---|---|
-| 1 | 问题 Q | 输入问题 / 任务 |
-| 2 | Prompt | 拼上历史轨迹 |
-| 3 | LLM | 生成 `Thought` / `Action` |
-| 4 | 环境 | 执行 `Action`（Wikipedia replay 或 live），返回 `Observation` |
-| 5 | 循环 | 把 `Observation` 追加到 Prompt，回到第 3 步 |
-| 6 | 结束 | 输出 `Finish`，计算 Answer / EM·F1 |""",
+| 命令 | `GenMemCmdLenAlign` | 生成层 / 权重 / KV 的读命令 |
+| 搬运 | `SplitAxiDatamover`（4×`AxiDatamover128b40`） | 从 4×HP 读权重 / 激活 |
+| 分发/解包 | `AxiBusDistributor` + `BusInSubModNew` | tag 分发 / 解包 / 反量化 |
+| 矩阵乘 | `MulAddSGNew` + `Fp32AccEngine` | 128-lane FP16 DOT/AXPY + FP32 累加 |
+| 注意力 | `AttnSubMod` | RoPE / QK / Softmax / KV8 |
+| 归一化/MLP | `NormSubModNew`（`RMSNormFp32`）/ MLP / 残差 | 层内后处理 |
+| 采样 | `LmHead` + `GreedySampler` | argmax → token → AXI-Lite → PS |""",
 ]
-
-COMPARE_HEADER = "| 平台 | 模型/量化 | Decode tok/s | 带宽 | 利用率 | 功耗 | 来源 |"
-COMPARE_TABLE = """| 平台 | 模型/量化 | Decode tok/s | 来源 |
-|---|---|---:|---|
-| ZCU102 EdgeLLM | LLaMA2-7B W4/KV8 | 输出无效，无有效 tok/s | 本文 `[实测]` |
-| KV260（DATE'25） | LLaMA2-7B W4/KV8 | 4.9 | `[论文]` |
-| ZCU104 PL | LLaMA2-7B W4 | ~4 | 上游 README `[文档]` |
-| ZCU104 PS+PL | LLaMA2-7B W4 | 8–9 | 上游 README `[文档]` |
-| Alveo U250 | LLaMA2-7B W4 | 18–19 | 上游 README `[文档]` |
-| 主机 CPU i9-13900HX | LLaMA2-7B Q4_K_M | ⬜ | 待测 |
-| 主机 GPU RTX 4060 | LLaMA2-7B Q4_K_M | ⬜ | 待测 |
-| ZCU102 A53 CPU | Qwen3-0.6B Q4 | 4.8 | 旧线调试 `[文档]` |
-
-带宽 / 利用率 / 功耗单列：
-
-| 平台 | 带宽 | 利用率 | 功耗 |
-|---|---|---|---|
-| ZCU102 EdgeLLM | 17.06–19.2 GB/s | — | — |
-| KV260（DATE'25） | 19.2 GB/s | 84.5% | 6.57 W 估算 |
-| ZCU104 PL | 4 GB DDR4 | — | — |
-| ZCU104 PS+PL | 双通道 | — | — |
-| Alveo U250 | 4 通道 | — | — |
-| 主机 CPU i9-13900HX | — | — | — |
-| 主机 GPU RTX 4060 | — | — | — |
-| ZCU102 A53 CPU | — | — | — |"""
 
 
 def replace_mermaid(lines: list[str]) -> list[str]:
@@ -86,6 +53,8 @@ def replace_mermaid(lines: list[str]) -> list[str]:
             while i < len(lines) and lines[i].strip() != "```":
                 i += 1
             i += 1  # closing fence
+            if block >= len(MERMAID_TABLES):
+                raise SystemExit(f"unexpected extra mermaid block #{block + 1}")
             out.append(MERMAID_TABLES[block])
             block += 1
             continue
@@ -95,24 +64,6 @@ def replace_mermaid(lines: list[str]) -> list[str]:
         raise SystemExit(
             f"expected {len(MERMAID_TABLES)} mermaid blocks, found {block}"
         )
-    return out
-
-
-def split_compare_table(lines: list[str]) -> list[str]:
-    out: list[str] = []
-    i = 0
-    replaced = 0
-    while i < len(lines):
-        if lines[i].strip() == COMPARE_HEADER:
-            while i < len(lines) and lines[i].strip().startswith("|"):
-                i += 1
-            out.append(COMPARE_TABLE)
-            replaced += 1
-            continue
-        out.append(lines[i])
-        i += 1
-    if replaced != 1:
-        raise SystemExit(f"expected one comparison table, replaced {replaced}")
     return out
 
 
@@ -145,17 +96,16 @@ def main() -> None:
             lines = lines[1:]
 
     lines = replace_mermaid(lines)
-    lines = split_compare_table(lines)
     lines = language_tags(lines)
 
     # Note right after the version blockquote (the last leading '>' line).
     insert_at = 0
-    for idx, line in enumerate(lines[:20]):
+    for idx, line in enumerate(lines[:25]):
         if line.startswith(">"):
             insert_at = idx + 1
     note = (
         "> 飞书展示稿：由 `docs/report/REPORT.md` 生成；飞书不渲染 Mermaid，"
-        "原 3 张流程图已改为表格，7 列对比表已拆成两张窄表。"
+        "原 2 张图（系统架构、DataPath 数据流）已改写为对应表格。"
     )
     lines.insert(insert_at, note)
 
@@ -185,8 +135,6 @@ def main() -> None:
                 in_fence = False
     if bare_open:
         problems.append(f"bare opening fences={bare_open}")
-    if "| 平台 | 模型/量化 | Decode tok/s | 带宽 | 利用率 | 功耗 | 来源 |" in text:
-        problems.append("wide comparison table left")
 
     table_bad = 0
     block: list[str] = []
@@ -197,13 +145,17 @@ def main() -> None:
                 start = i
             block.append(line)
         else:
-            if len(block) >= 2 and len({b.count("|") for b in block}) > 1:
-                table_bad += 1
-                problems.append(f"table at {start} has mixed pipe counts")
+            if len(block) >= 2:
+                norm = [b.replace("\\|", "") for b in block]
+                if len({b.count("|") for b in norm}) > 1:
+                    table_bad += 1
+                    problems.append(f"table at {start} has mixed pipe counts")
             block = []
-    if block and len(block) >= 2 and len({b.count("|") for b in block}) > 1:
-        table_bad += 1
-        problems.append(f"table at {start} has mixed pipe counts")
+    if block and len(block) >= 2:
+        norm = [b.replace("\\|", "") for b in block]
+        if len({b.count("|") for b in norm}) > 1:
+            table_bad += 1
+            problems.append(f"table at {start} has mixed pipe counts")
 
     print(f"FEISHU_SRC {SRC} lines={len(SRC.read_text(encoding='utf-8').splitlines())}")
     print(f"FEISHU_OUT {DST} lines={len(text.splitlines())} chars={len(text)}")

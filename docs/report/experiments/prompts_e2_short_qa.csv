@@ -1,0 +1,6 @@
+id,category,prompt,prompt_tokens
+S1,short_qa,What is the capital of France?,15
+S2,short_qa,用一句话解释什么是闪电。,29
+S3,short_qa,Who wrote Romeo and Juliet?,16
+S4,short_qa,为什么天空是蓝色的？,23
+S5,short_qa,Name the largest planet in the solar system.,17

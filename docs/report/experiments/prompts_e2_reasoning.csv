@@ -1,0 +1,6 @@
+id,category,prompt,prompt_tokens
+R1,reasoning,"If a train travels 60 km in 45 minutes, what is its speed in km/h?",32
+R2,reasoning,A bat and a ball cost 1.10 dollars in total. The bat costs 1.00 dollar more than the ball. How much does the ball cost?,45
+R3,reasoning,若 3 个工人 3 小时砌 3 堵墙，9 个工人 9 小时砌几堵墙？,57
+R4,reasoning,"What is the next number in the sequence 2, 6, 12, 20, 30?",34
+R5,reasoning,Alice is taller than Bob. Carol is shorter than Bob. Who is the tallest?,27

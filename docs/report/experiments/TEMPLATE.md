@@ -1,6 +1,8 @@
 # 实验记录模板
 
 > 复制本文件为 `E-<日期>-<代号>.md`，只填有原始证据的格子；没有数据就保留 `⬜`。
+> 指标口径、prompt 集、采集流程与 CSV schema 见同目录 `DESIGN.md`；`[timing]` 行由
+> `tools/parse_timing_log.py` 解析为 CSV。**硬约束**：`prompt_tokens + gen_tokens ≤ 1024`。
 
 ## 0. 元数据
 
@@ -44,7 +46,7 @@
 | Decode tok/s | | | | |
 | 带宽利用率 | | | | |
 
-固定 prompt 集（20 条）的结果放 `results.csv`，正文只放汇总。
+固定 prompt 集的结果放 `results_e1.csv`（上下文扫描）或 `results_e2.csv`（主结果），正文只放汇总。
 
 ## 3. E3：频率/稳定性
 
@@ -54,30 +56,9 @@
 | 290 MHz | | | | |
 | 280 MHz | | | | |
 
-## 4. E5：主机 CPU/GPU 基线
+## 4. 结论
 
-| 平台 | 模型/量化 | Prompt tokens | Generated tokens | Decode tok/s | 功耗 | 备注 |
-|---|---|---|---:|---:|---:|---|
-| i9-13900HX | LLaMA2-7B Q4_K_M | | | | | |
-| RTX 4060 Laptop | LLaMA2-7B Q4_K_M | | | | | |
-
-## 5. ReAct T1/T2
-
-| 项 | T1（PetaLinux/Qwen3-0.6B） | T2（EdgeLLM/LLaMA2-7B） |
-|---|---|---|
-| 任务 | HotpotQA / FEVER | FEVER（短程） |
-| 题量 | 100 / 100 | 20–50 |
-| EM | ⬜ | ⬜ |
-| F1 | ⬜ | ⬜ |
-| 平均步数 | ⬜ | ⬜ |
-| 平均调用数 | ⬜ | ⬜ |
-| badcall 率 | ⬜ | ⬜ |
-| 平均墙钟/题 | ⬜ | ⬜ |
-| 平均 decode tok/s | ⬜ | ⬜ |
-
-## 6. 结论
-
-- 本次是否达到预期（4–5 tok/s）：
+- 本次是否达到 roofline 预期：
 - 主要瓶颈：
 - 是否可复现（同哈希、同命令）：
 - 下一步：

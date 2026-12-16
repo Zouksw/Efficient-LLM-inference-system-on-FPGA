@@ -1,0 +1,9 @@
+id,model_file,family,params,quant,ftype,prefill_tps,decode_tps,launch_args,mem_available_kb,date,build,prompt,runs,notes,source_log
+CQ1,Qwen3-0.6B-Q4_K_M.gguf,Qwen3,0.6B,Q4_K_M,Q4_K - Medium,8.5,4.8,-n 128 -c 2048 -t 4,3676852,2025-05-29,b1-f5027fb,请用一句话介绍你自己,1,thinking 输出被 -n 128 截断,logs/cpu-qwen-sweep-20250529-191040.log
+CQ2,qwen2.5-0.5b-instruct-q4_k_m.gguf,Qwen2.5,0.5B,Q4_K_M,Q4_K - Medium,7.8,5.2,-n 128 -c 2048 -t 4,3620888,2025-05-29,b1-f5027fb,请用一句话介绍你自己,1,短答中文,logs/cpu-qwen-sweep-20250529-191040.log
+CQ3,qwen2.5-1.5b-instruct-q4_k_m.gguf,Qwen2.5,1.5B,Q4_K_M,Q4_K - Medium,3.0,2.1,-n 128 -c 2048 -t 4,3610708,2025-05-29,b1-f5027fb,请用一句话介绍你自己,1,短答中文,logs/cpu-qwen-sweep-20250529-191040.log
+CQ4,Qwen3-1.7B-Q4_K_M.gguf,Qwen3,1.7B,Q4_K_M,Q4_K - Medium,2.8,1.9,-n 128 -c 2048 -t 4,3604764,2025-05-29,b1-f5027fb,请用一句话介绍你自己,1,thinking 输出被 -n 128 截断,logs/cpu-qwen-sweep-20250529-191040.log
+CQ5,Qwen3-0.6B-Q5_K_M.gguf,Qwen3,0.6B,Q5_K_M,Q5_K - Medium,6.8,4.2,-n 128 -c 2048 -t 4,3602688,2025-05-29,b1-f5027fb,请用一句话介绍你自己,1,thinking 输出被 -n 128 截断,logs/cpu-qwen-sweep-20250529-191040.log
+CQ6,Qwen3-0.6B-Q8_0.gguf,Qwen3,0.6B,Q8_0,Q8_0,7.7,4.9,-n 128 -c 2048 -t 4,3612284,2025-05-29,b1-f5027fb,请用一句话介绍你自己,1,thinking 输出被 -n 128 截断,logs/cpu-qwen-sweep-20250529-191040.log
+CQ7,qwen2.5-3b-instruct-q4_k_m.gguf,Qwen2.5,3B,Q4_K_M,Q4_K - Medium,1.4,1.1,-n 128 -c 2048 -t 4,3600148,2025-05-29,b1-f5027fb,请用一句话介绍你自己,1,短答中文,logs/cpu-qwen-sweep-20250529-191040.log
+CQ8,Qwen3-4B-Instruct-2507-Q4_K_M.gguf,Qwen3,4B,Q4_K_M,Q4_K - Medium,1.1,0.9,-n 128 -c 2048 -t 4 -b 256 -ub 128,3604208,2025-05-29,b1-f5027fb,请用一句话介绍你自己,1,另加 -b 256 -ub 128；短答中文,logs/cpu-qwen-sweep-20250529-191040.log
