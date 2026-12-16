@@ -98,7 +98,7 @@ FRESULT response;
 
 u32 wr_tot;
 
-XTime tEnd, tCur;
+XTime tEnd, tCur, tFirst;
 u64 tUsed;
 
 #define VOCAB_SIZE 32000
@@ -123,16 +123,16 @@ float global_vocab_scores[VOCAB_SIZE];
 char str_buffer[1024];
 char vocab_space[177865+32000];
 //int prompt_tokens[1024]={1,   518, 25580, 29962, 24948,   592,  1554, 1048, 12537, 14156, 518, 29914, 25580, 29962};
-int prompt_tokens[1024];
+int prompt_tokens[4096];
 int num_prompt_tokens = 14;
 
-#define MAX_PROMPT_LEN 64
+#define MAX_PROMPT_LEN 2048
 #define MAX_DECODE_LEN 1000
 #define NUM_TURN 16
 
 char *tokenizer_path = "tkz.bin";
 char prompt[MAX_PROMPT_LEN];
-char rendered_prompt[512];
+char rendered_prompt[4096];
 
 int compare_tokens(const void *a, const void *b);
 void build_tokenizer(Tokenizer* t, char* tokenizer_path, int vocab_size);
@@ -351,6 +351,7 @@ int main()
 		encode(&tokenizer, rendered_prompt, 1, 0, prompt_tokens, &num_prompt_tokens);
 		XTime_GetTime(&tEnd);
 		tUsed = ((tEnd - tCur) * 1000000) / (COUNTS_PER_SECOND);
+		long enc_us = (long)tUsed;
 		printf("Encoding Process Elapsed %ld us\n", tUsed);
 		printf("LLM Response:\n");
 
@@ -362,12 +363,33 @@ int main()
 
 		token_cnt = 0;
 		XTime_GetTime(&tCur);
-		for(int i=0;i<num_prompt_tokens-1;i++) {
+		/*
+		 * Prefill write pacing. AxiLiteCtrl pulses io.tokenIndex (a Flow, no
+		 * back-pressure) on every 0x00 write, and StateGen / GenCfg /
+		 * KvScaleZeroPacker / VecOutBuf each queue it in a 64-deep FIFO that
+		 * pops once per completed token (a 32-layer pass). Writing more than
+		 * 64 prompt tokens back-to-back overflows those FIFOs silently and
+		 * hangs the PL (seen at n=127 on 2026-12-15; n=25/55 worked).
+		 * Wait for the token counter (reg04[15:0]) to advance after each
+		 * write so at most one token is in flight; supports prompts > 64.
+		 */
+		for(int i=0;i<num_prompt_tokens;i++) {
+			u32 before = Xil_In32(EDGELLM_BASE_ADDR+0x04) & 0xffffu;
+			u32 spins = 0;
 			token_cnt++;
-			Xil_Out32(EDGELLM_BASE_ADDR, 0x00030000+prompt_tokens[i]);
+			if(i == num_prompt_tokens-1)
+				Xil_Out32(EDGELLM_BASE_ADDR, 0x00050000+prompt_tokens[i]);
+			else
+				Xil_Out32(EDGELLM_BASE_ADDR, 0x00030000+prompt_tokens[i]);
+			while((((Xil_In32(EDGELLM_BASE_ADDR+0x04)) & 0xffffu) == before) && spins < 200000000u) {
+				spins++;
+			}
+			if(spins >= 200000000u) {
+				printf("[warn] prefill token %d timeout: tokenCnt=%u\r\n",
+				       i, (unsigned)(Xil_In32(EDGELLM_BASE_ADDR+0x04) & 0xffffu));
+				break;
+			}
 		}
-		token_cnt++;
-		Xil_Out32(EDGELLM_BASE_ADDR, 0x00050000+prompt_tokens[num_prompt_tokens-1]);
 
 		currTk = 0;
 		prev_token = 0;
@@ -385,6 +407,9 @@ int main()
 					u32 lc = Xil_In32(EDGELLM_BASE_ADDR+0x20) & 0xff;
 					if(lc > maxLayer) maxLayer = lc;
 				}
+			}
+			if(i == 0){
+				XTime_GetTime(&tFirst);
 			}
 			decodeTk = (currTk>>16) & 0x7fff;
 			if(i == 0){
@@ -425,6 +450,18 @@ int main()
 
 		float ps_tps = 1000000.0 / ((float)(tUsed) / token_cnt);
 		printf("\nElapsed PS %ld us, tps %f, total token: %d\n", tUsed, ps_tps, token_cnt);
+		{
+			/* Split wall-clock time: encode (tokenizer), prefill (prompt feed
+			 * until first generated token ready), decode (remaining tokens). */
+			u64 tPre = ((tFirst - tCur) * 1000000) / (COUNTS_PER_SECOND);
+			u64 tDec = ((tEnd - tFirst) * 1000000) / (COUNTS_PER_SECOND);
+			int gen_cnt = token_cnt - num_prompt_tokens;
+			int dec_steps = (gen_cnt > 1) ? (gen_cnt - 1) : 0;
+			float pre_tps = (tPre > 0) ? (1000000.0 * (float)num_prompt_tokens / (float)tPre) : 0.0f;
+			float dec_tps = (tDec > 0 && dec_steps > 0) ? (1000000.0 * (float)dec_steps / (float)tDec) : 0.0f;
+			printf("[timing] encode_us=%ld prefill_us=%ld decode_us=%ld prompt_tokens=%d gen_tokens=%d decode_steps=%d prefill_tps=%.3f decode_tps=%.3f\n",
+			       enc_us, (long)tPre, (long)tDec, num_prompt_tokens, gen_cnt, dec_steps, pre_tps, dec_tps);
+		}
 		printf("Finish Decoding!\n");
 		sleep(1);
     }

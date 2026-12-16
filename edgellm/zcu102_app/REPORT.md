@@ -161,8 +161,8 @@ Note: `create_app.py` needs exclusive access to `ws`. Stop stale Vitis
 
 - **FSBL/PMUFW provenance (resolved).** `make_boot_bin.ps1` now defaults to
   `ws\zcu102_edgellm\export\zcu102_edgellm\sw\boot\fsbl.elf` and `pmufw.elf`,
-  both generated from `edgellm_bd.xsa`. The Qwen boot components are no longer
-  used for this image.
+  both generated from `edgellm_bd.xsa`. Boot components from other platforms or
+  older experiments are not used for this image.
 - **High DDR assumption.** The app requires the full 2 GiB at `0x8_0000_0000`
   (llama0.bin is 1.965 GiB). A board with a different SODIMM still reports
   4 GiB, but only the dynamic-SPD FSBL path guarantees the full range is

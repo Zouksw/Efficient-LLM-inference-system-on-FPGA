@@ -95,9 +95,9 @@ OS `standalone`, processor `psu_cortexa53_0` -> BSP settings as above ->
 *Build*.
 
 Note: the platform's own FSBL is generated from the EdgeLLM XSA and is the one
-to use in `BOOT.bin`. Do not reuse the Qwen FSBL for a final image unless the
-PS block has been diffed; the prebuilt one is only a fallback (see
-`make_boot_bin.ps1`).
+to use in `BOOT.bin`. Do not reuse FSBL components from other platforms or
+older experiments for a final image unless the PS block has been diffed; the
+prebuilt one is only a fallback (see `make_boot_bin.ps1`).
 
 ### 2. Create and build the application
 
